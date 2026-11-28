@@ -43,6 +43,8 @@ spec:
               [ -n "${OPENFGA_STORE_ID:-}" ] || { echo "MISSING REQUIRED SECRET: OPENFGA_STORE_ID" >&2; m=1; };
               [ -n "${OPENFGA_MODEL_ID:-}" ] || { echo "MISSING REQUIRED SECRET: OPENFGA_MODEL_ID" >&2; m=1; };
               [ -n "${ACCOUNT_DATABASE_URL:-}" ] || { echo "MISSING REQUIRED SECRET: ACCOUNT_DATABASE_URL" >&2; m=1; };
+              [ -n "${OPENROUTER_API_KEY:-}" ] || { echo "MISSING REQUIRED SECRET: OPENROUTER_API_KEY" >&2; m=1; };
+              printf %s "${STAFF_MEMORY_KEY:-}" | grep -Eq '^[0-9a-fA-F]{64}$' || { echo "MISSING REQUIRED SECRET: STAFF_MEMORY_KEY (64 hex characters)" >&2; m=1; };
               [ "$m" = 0 ] && echo secrets-ok
           resources:
             requests: { cpu: 10m, memory: 16Mi }
@@ -71,6 +73,9 @@ spec:
             # Authentik issuer with the clinic client id as an audience. No fake clinic here: CLINIC_FAKE_PORT is refused
             # when NODE_ENV=production.
             - { name: SCHEDULING_API_URL, value: "http://scheduling-api.scheduling-api.svc" }
+            # The staff assistant's conversations, sealed per person with STAFF_MEMORY_KEY, in one SQLite file on the
+            # claim below that both pods mount (one node: a ReadWriteOnce claim is shared by every pod on it).
+            - { name: STAFF_MEMORY_URL, value: "file:/var/lib/clinic/assistant/staff-memory.db" }
           startupProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 5, failureThreshold: 30 }
           readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10 }
           livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 20, failureThreshold: 6 }
@@ -87,6 +92,9 @@ spec:
             readOnlyRootFilesystem: true
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
+            - { name: assistant-memory, mountPath: /var/lib/clinic/assistant }
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: assistant-memory
+          persistentVolumeClaim: { claimName: clinic-assistant-memory }

@@ -6,6 +6,7 @@ resources:
   - harbor-pull-externalsecret.yaml
   - externalsecret.yaml
   - account-db.yaml
+  - assistant-memory-pvc.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml

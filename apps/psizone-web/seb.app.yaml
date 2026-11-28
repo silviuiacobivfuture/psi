@@ -66,7 +66,9 @@ secrets:
     keys:
       - name: OPENROUTER_API_KEY
         source: { kind: literal }
-        readers: [{ kind: external-secret, secret: psizone-web/psizone-web-env, env: OPENROUTER_API_KEY }]
+        readers:
+          - { kind: external-secret, secret: psizone-web/psizone-web-env, env: OPENROUTER_API_KEY }
+          - { kind: external-secret, secret: clinic/clinic-env, env: OPENROUTER_API_KEY }
       - name: CMS_API_KEY
         source: { kind: literal }
         readers: [{ kind: external-secret, secret: psizone-web/psizone-web-env, env: CMS_API_KEY }]

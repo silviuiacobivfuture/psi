@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { staffMemoryFrom } from "./assistant/memory";
 import { readEnv } from "./env";
 
 const root = new URL("../../../", import.meta.url);
@@ -88,5 +89,78 @@ describe("the console's deployment points at scheduling-api, and the two policie
 		expect(() => readEnv({ NODE_ENV: "production", SCHEDULING_API_URL: url })).toThrow(
 			/SESSION_SECRET/,
 		);
+	});
+});
+
+/**
+ * The staff assistant answers only with a model key, a memory key and a memory store; without the key it opens and
+ * says it is unavailable, which is exactly how it stayed silent while the public guide answered. So the deployment
+ * supplies all three, from OpenBao per key, checked by assert-secrets, and on a volume that outlives a pod.
+ */
+describe("the console's deployment gives the staff assistant its model key and its sealed memory", () => {
+	const secret = read("gitops/services/clinic/base/externalsecret.yaml");
+	const deployment = read("gitops/services/clinic/base/deployment.yaml");
+	const kustomization = read("gitops/services/clinic/base/kustomization.yaml");
+	const prod = read("gitops/services/clinic/overlays/prod/kustomization.yaml");
+	const declaration = read("apps/clinic/seb.app.yaml");
+	const url = /name: STAFF_MEMORY_URL, value: "([^"]+)"/.exec(deployment)?.[1];
+	const dataKeys = [
+		...secret.matchAll(/- secretKey: (\w+)\n\s+remoteRef: \{ key: ([^,]+), property: (\w+) \}/g),
+	];
+
+	it("both keys come from OpenBao per key: the estate's OpenRouter key and the console's own memory key", () => {
+		expect(secret).toContain('OPENROUTER_API_KEY: "{{ .openrouter_key }}"');
+		expect(secret).toContain('STAFF_MEMORY_KEY: "{{ .staff_memory_key }}"');
+		expect(dataKeys.map((m) => [m[1], m[2], m[3]])).toEqual(
+			expect.arrayContaining([
+				["openrouter_key", "apps/psizone-web/env", "OPENROUTER_API_KEY"],
+				["staff_memory_key", "apps/clinic/env", "STAFF_MEMORY_KEY"],
+			]),
+		);
+		expect(secret).not.toMatch(/^\s+dataFrom:/m);
+	});
+	it("assert-secrets refuses to start without either, by name; the memory key must be 64 hex characters", () => {
+		expect(deployment).toContain('echo "MISSING REQUIRED SECRET: OPENROUTER_API_KEY"');
+		expect(deployment).toContain(
+			'echo "MISSING REQUIRED SECRET: STAFF_MEMORY_KEY (64 hex characters)"',
+		);
+	});
+	it("the memory is a file on a mounted claim declared beside the deployment, never the read-only root", () => {
+		const path = /^file:(\/.+)\/[^/]+\.db$/.exec(url ?? "")?.[1];
+		expect(path).toBeDefined();
+		const mount = new RegExp(`- \\{ name: (\\S+), mountPath: ${path} \\}`).exec(deployment)?.[1];
+		expect(mount).toBeDefined();
+		const claim = new RegExp(
+			`- name: ${mount}\\n\\s+persistentVolumeClaim: \\{ claimName: (\\S+) \\}`,
+		).exec(deployment)?.[1];
+		expect(claim).toBe("clinic-assistant-memory");
+		expect(read("gitops/services/clinic/base/assistant-memory-pvc.yaml")).toMatch(
+			/kind: PersistentVolumeClaim\nmetadata:\n {2}name: clinic-assistant-memory\n/,
+		);
+		expect(kustomization).toContain("assistant-memory-pvc.yaml");
+	});
+	it("what the deployment supplies is what the assistant accepts in production: memory on, at that file", () => {
+		const memory = staffMemoryFrom({
+			NODE_ENV: "production",
+			OPENROUTER_API_KEY: "k",
+			STAFF_MEMORY_KEY: "a".repeat(64),
+			STAFF_MEMORY_URL: url,
+		});
+		expect(memory?.url).toBe(url);
+		expect(memory?.root.length).toBe(32);
+	});
+	it("production seals with its own memory key, never dev's: the overlay repoints that entry and only that one", () => {
+		const index = dataKeys.findIndex((m) => m[1] === "staff_memory_key");
+		expect(index).toBeGreaterThanOrEqual(0);
+		expect(prod).toContain(
+			`{ op: replace, path: /spec/data/${index}/remoteRef/key, value: apps/clinic-prod/env }`,
+		);
+		const openrouter = dataKeys.findIndex((m) => m[1] === "openrouter_key");
+		expect(prod).not.toContain(`/spec/data/${openrouter}/remoteRef`);
+	});
+	it("the declaration lists both keys as required and checked, so the doctor sees a missing one", () => {
+		for (const key of ["OPENROUTER_API_KEY", "STAFF_MEMORY_KEY"]) {
+			expect(declaration.match(new RegExp(`- ${key}\\n`, "g"))?.length).toBe(3);
+		}
 	});
 });

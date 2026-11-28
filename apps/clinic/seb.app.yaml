@@ -41,6 +41,8 @@ components:
           - OPENFGA_STORE_ID
           - OPENFGA_MODEL_ID
           - ACCOUNT_DATABASE_URL
+          - OPENROUTER_API_KEY
+          - STAFF_MEMORY_KEY
         initContainers: [assert-secrets]
         probes:
           startup: { path: /healthz, port: 3000 }
@@ -59,6 +61,8 @@ externalSecrets:
       - OPENFGA_STORE_ID
       - OPENFGA_MODEL_ID
       - ACCOUNT_DATABASE_URL
+      - OPENROUTER_API_KEY
+      - STAFF_MEMORY_KEY
   - name: authentik-clinic-oidc
     namespace: authentik
     target: authentik-clinic-oidc
@@ -86,6 +90,9 @@ secrets:
       - name: OPENFGA_TOKEN
         source: { kind: literal }
         readers: [{ kind: external-secret, secret: clinic/clinic-env, env: OPENFGA_TOKEN }]
+      - name: STAFF_MEMORY_KEY
+        source: { kind: literal }
+        readers: [{ kind: external-secret, secret: clinic/clinic-env, env: STAFF_MEMORY_KEY }]
 oidc:
   client: clinic
   kind: confidential
@@ -118,6 +125,8 @@ health:
         - OPENFGA_STORE_ID
         - OPENFGA_MODEL_ID
         - ACCOUNT_DATABASE_URL
+        - OPENROUTER_API_KEY
+        - STAFF_MEMORY_KEY
     - label: clinic OIDC client (Authentik)
       externalSecret: authentik/authentik-clinic-oidc
       secret: authentik-clinic-oidc

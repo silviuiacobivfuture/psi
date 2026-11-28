@@ -14,15 +14,13 @@
     email: turcu_daniela@icloud.com
     type: internal
     is_active: true
+# adi_rar (created 2026-11-11 from a mistyped address, never signed in) is removed (owner,
+# 2026-11-27): Adrian has one account, `adrian`. Declared absent so no apply recreates it; once
+# gone from the live Authentik, this entry can be removed.
 - model: authentik_core.user
-  state: created
+  state: absent
   identifiers:
     username: adi_rar
-  attrs:
-    name: Adi
-    email: adi_rar@yahoo.com
-    type: internal
-    is_active: true
 - model: authentik_core.user
   state: created
   identifiers:
@@ -87,12 +85,6 @@
       mail_account: daniela
 - model: authentik_core.user
   identifiers:
-    username: adi_rar
-  attrs:
-    attributes:
-      upn: adi@psizone.ro
-      mail_address: adi@psizone.ro
-      mail_account: adi
 - model: authentik_core.user
   identifiers:
     username: nicholas.turcu
@@ -129,6 +121,8 @@
   attrs:
     attributes:
       upn: adrian@psizone.ro
+      mail_address: adi@psizone.ro
+      mail_account: adi
 # The console journeys' robot `playwright` (SEB's entry: created only, email playwright@<BASE_DOMAIN>).
 # psi's account was created before psi's identity filled that address, under another estate's domain,
 # and a created-only entry never corrects it: the journeys secret (secret/apps/autorizare/e2e,
