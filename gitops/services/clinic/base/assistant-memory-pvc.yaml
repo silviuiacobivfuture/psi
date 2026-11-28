@@ -1,0 +1,16 @@
+# The staff assistant's memory (STAFF_MEMORY_URL in deployment.yaml): one SQLite file of conversations, each sealed
+# per person with STAFF_MEMORY_KEY and deleted after the organisation's retention (30 days unless it says otherwise).
+# Business data, so Hetzner block storage (10Gi is the smallest volume), never the node disk; both console pods mount
+# it (ReadWriteOnce is per node, and the cluster is one node: the HPA is capped at 2 for the same reason). Guarded
+# against Argo's prune by the prune-guard component; Velero's schedule backs it up with the node agent (kopia).
+# The dev overlay keeps its copy on local-path (see overlays/dev/kustomization.yaml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: clinic-assistant-memory
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: hcloud-volumes
+  resources:
+    requests:
+      storage: 10Gi
