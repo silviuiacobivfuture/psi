@@ -1,6 +1,7 @@
 import type { PayloadRequest } from "payload";
 import { z } from "zod";
 import { L, type Label } from "../labels";
+import { keepingLocale } from "./locale-safe";
 
 /** Where People profiles are read and made (Payload's `people` collection in the CMS). */
 export interface PeopleStore {
@@ -38,42 +39,53 @@ export async function profileFor(
 const Found = z.object({ docs: z.array(z.object({ id: z.union([z.number(), z.string()]) })) });
 const Made = z.object({ id: z.union([z.number(), z.string()]) });
 
-/** The People store over this request's Payload, inside its transaction. */
+/**
+ * The People store over this request's Payload, inside its transaction. Every call keeps the
+ * request's locale: Payload writes `req.locale` on each Local API call that passes `req`, and the
+ * profile's English credentials (locale "en") would otherwise turn the rest of the save that made
+ * it — an article being created in Romanian — into an English write.
+ */
 export function peopleStore(req: PayloadRequest): PeopleStore {
 	return {
 		async byUser(userId) {
 			const found = Found.parse(
-				await req.payload.find({
-					collection: "people",
-					where: { user: { equals: userId } },
-					limit: 1,
-					depth: 0,
-					overrideAccess: true,
-					req,
-				}),
+				await keepingLocale(req, () =>
+					req.payload.find({
+						collection: "people",
+						where: { user: { equals: userId } },
+						limit: 1,
+						depth: 0,
+						overrideAccess: true,
+						req,
+					}),
+				),
 			);
 			return found.docs[0]?.id ?? null;
 		},
 		async create(p) {
 			const made = Made.parse(
-				await req.payload.create({
+				await keepingLocale(req, () =>
+					req.payload.create({
+						collection: "people",
+						locale: "ro",
+						data: { name: p.name, user: p.user, credentials: p.credentials.ro },
+						depth: 0,
+						overrideAccess: true,
+						req,
+					}),
+				),
+			);
+			await keepingLocale(req, () =>
+				req.payload.update({
 					collection: "people",
-					locale: "ro",
-					data: { name: p.name, user: p.user, credentials: p.credentials.ro },
+					id: made.id,
+					locale: "en",
+					data: { credentials: p.credentials.en },
 					depth: 0,
 					overrideAccess: true,
 					req,
 				}),
 			);
-			await req.payload.update({
-				collection: "people",
-				id: made.id,
-				locale: "en",
-				data: { credentials: p.credentials.en },
-				depth: 0,
-				overrideAccess: true,
-				req,
-			});
 			return made.id;
 		},
 	};
