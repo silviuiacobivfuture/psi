@@ -92,7 +92,7 @@ describe("the article schema", () => {
 		expect(() => Article.parse({ ...draft, provenance: [] })).toThrow();
 	});
 
-	it("refuses a published health article without a clinical reviewer", () => {
+	it("publishes a health article with or without a clinical reviewer (review is optional)", () => {
 		const health = {
 			slug: "x",
 			brand: "psizone",
@@ -107,7 +107,8 @@ describe("the article schema", () => {
 			author: { name: "A", credentials: { ro: "Psiholog", en: "Psychologist" } },
 			sources: [{ label: { ro: "S", en: "S" }, href: "https://example.org" }],
 		};
-		expect(() => Article.parse({ ...health, reviewer: null })).toThrow();
+		expect(Article.parse({ ...health, reviewer: null })).toMatchObject({ reviewer: null });
+		expect(() => Article.parse({ ...health, reviewer: null, author: null })).toThrow();
 		expect(
 			Article.parse({
 				...health,

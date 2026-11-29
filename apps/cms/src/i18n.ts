@@ -33,6 +33,7 @@ const roStrings = {
 	saveDraft: "Salvează ciorna",
 	draftSaved: "Ciorna este salvată.",
 	publishAction: "Publică pe site",
+	publishedDone: "Publicat pe site.",
 	draftKept:
 		"Ciorna este salvată. Doar publicarea a fost refuzată; motivul este în mesajul de mai sus.",
 	approvers: "Pot aproba",
@@ -114,6 +115,7 @@ const enStrings: typeof roStrings = {
 	saveDraft: "Save draft",
 	draftSaved: "The draft is saved.",
 	publishAction: "Publish on the site",
+	publishedDone: "Published on the site.",
 	draftKept: "The draft is saved. Only publishing was refused; the reason is in the message above.",
 	approvers: "May approve",
 	noApprovers: "Nobody may approve this text yet.",

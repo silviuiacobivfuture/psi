@@ -129,6 +129,14 @@ function person(p: PayloadArticle["author"]): { name: string; credentials: unkno
 		: null;
 }
 
+/** A health article's reviewer and review date, when one reviewed it (optional since 29 Nov 2026). */
+function reviewerOf(
+	doc: PayloadArticle,
+): { name: string; credentials: unknown; reviewedAt: string | undefined } | null {
+	const r = person(doc.reviewer);
+	return r === null ? null : { ...r, reviewedAt: day(doc.reviewedAt) };
+}
+
 function absolute(url: string, cmsUrl: string): string {
 	return url.startsWith("http://") || url.startsWith("https://") ? url : `${cmsUrl}${url}`;
 }
@@ -176,8 +184,7 @@ export function toArticleInput(doc: PayloadArticle, cmsUrl: string): unknown {
 			kind,
 			publishedAt: day(doc.publishedAt),
 			author: kind === "editorial" ? (team === undefined ? null : { team }) : person(doc.author),
-			reviewer:
-				kind === "editorial" ? null : { ...person(doc.reviewer), reviewedAt: day(doc.reviewedAt) },
+			reviewer: kind === "editorial" ? null : reviewerOf(doc),
 		};
 	}
 	if (body.length === 0) return { ...base, status: "in-review", author: null, reviewer: null };

@@ -9,8 +9,6 @@ export interface ArticleDraft {
 	sources?: ReadonlyArray<unknown> | null;
 	authorTeam?: string | null;
 	author?: unknown;
-	reviewer?: unknown;
-	reviewedAt?: string | null;
 	aiDrafted?: boolean | null;
 	provenance?: ReadonlyArray<unknown> | null;
 }
@@ -21,8 +19,8 @@ const present = (v: unknown): boolean =>
 /**
  * What an article still lacks before it may be published (the blog's rule, @psi/content's
  * schema): every published article has a standfirst and a body; a health article also a named
- * author, a clinical reviewer with the review's date (both set by the reviewer's approval, never
- * typed in) and at least one source; an editorial one is signed by the team; an AI-drafted one
+ * author (the signed-in writer by default) and at least one source — a clinical reviewer is
+ * optional information, never a condition; an editorial one is signed by the team; an AI-drafted one
  * names its provenance. Returns the missing fields' names; empty = publishable. The publication
  * date is stamped on first publication.
  */
@@ -33,8 +31,6 @@ export function missingForPublish(a: ArticleDraft): MissingField[] {
 	if (!a.body || a.body.length === 0) out.push("body");
 	if (a.kind === "health") {
 		if (!present(a.author)) out.push("author");
-		if (!present(a.reviewer)) out.push("reviewer");
-		if (!present(a.reviewedAt)) out.push("reviewedAt");
 		if (!a.sources || a.sources.length === 0) out.push("sources");
 	}
 	if (a.kind === "editorial" && !present(a.authorTeam)) out.push("authorTeam");
@@ -50,8 +46,6 @@ const Draft = z
 		sources: z.array(z.unknown()).nullish(),
 		authorTeam: z.string().nullish(),
 		author: z.unknown(),
-		reviewer: z.unknown(),
-		reviewedAt: z.string().nullish(),
 		aiDrafted: z.boolean().nullish(),
 		provenance: z.array(z.unknown()).nullish(),
 	})

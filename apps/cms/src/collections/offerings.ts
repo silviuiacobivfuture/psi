@@ -18,8 +18,8 @@ import { validator, validSlug } from "./validate";
 import { BRANDS } from "./vocabulary";
 
 /**
- * Prices go through the same workflow as articles: an editor writes, a publisher (never the
- * author) approves both languages, a publisher publishes. Not clinical. What a price must hold is
+ * Prices are published like articles: whoever may publish on the brand publishes them in one
+ * click, with no review (owner, 29 Nov 2026). Not clinical. What a price must hold is
  * @psi/cms-client's `Price`: the sites render only what parses.
  */
 export const offeringReview: ReviewSpec = {
@@ -30,7 +30,7 @@ export const offeringReview: ReviewSpec = {
 	requiredLocales: ["ro", "en"],
 	signsReviewer: false,
 	stampsPublishedAt: false,
-	required: () => true,
+	required: () => false,
 	clinical: () => false,
 	missing: (doc) => {
 		const p = Price.safeParse({
@@ -128,11 +128,6 @@ export const Offerings: CollectionConfig = {
 			type: "text",
 			localized: true,
 			label: { ro: "Notă la preț", en: "Price note" },
-		},
-		{
-			name: "reviewPanel",
-			type: "ui",
-			admin: { position: "sidebar", components: { Field: "/components/ReviewPanel#ReviewPanel" } },
 		},
 		brandField(BRANDS),
 		{

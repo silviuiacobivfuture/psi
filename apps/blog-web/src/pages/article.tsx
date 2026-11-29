@@ -63,7 +63,7 @@ function structuredData(a: Article, locale: Locale, url: string, origin: string)
 					: { name: a.author.name, type: "Person" }
 				: undefined,
 		reviewedBy:
-			a.status === "published" && a.kind === "health"
+			a.status === "published" && a.kind === "health" && a.reviewer !== null
 				? { name: a.reviewer.name, reviewedAt: a.reviewer.reviewedAt }
 				: undefined,
 		about: topicLabel(a.topic, locale),

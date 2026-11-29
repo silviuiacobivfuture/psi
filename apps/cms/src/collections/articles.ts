@@ -84,9 +84,10 @@ const slugFromTitle: FieldHook = ({ value, siblingData }) => {
 };
 
 /**
- * Every article is approved before it is published: a health article by a clinical reviewer
- * (`clinical_review`), any other by a publisher (`publish`). Both locales are reviewed: the blog
- * publishes only articles written in Romanian and English.
+ * Publishing an article needs no review (owner, 29 Nov 2026): whoever may publish on the brand
+ * publishes it in one click, a health article included. The reviewer and review date stay as
+ * optional information on the byline. The blog still publishes only articles written in Romanian
+ * and English, complete (publishable.ts).
  */
 export const articleReview: ReviewSpec = {
 	slug: "articles",
@@ -115,7 +116,7 @@ export const articleReview: ReviewSpec = {
 	requiredLocales: ["ro", "en"],
 	signsReviewer: true,
 	stampsPublishedAt: true,
-	required: () => true,
+	required: () => false,
 	clinical: (doc) => doc.kind === "health",
 	missing: (doc) => missingForPublish(asArticleDraft(doc)),
 };
@@ -241,14 +242,6 @@ export const Articles: CollectionConfig = {
 					],
 				},
 			],
-		},
-		{
-			name: "reviewPanel",
-			type: "ui",
-			admin: {
-				position: "sidebar",
-				components: { Field: "/components/ReviewPanel#ReviewPanel" },
-			},
 		},
 		{
 			name: "slug",

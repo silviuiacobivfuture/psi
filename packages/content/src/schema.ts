@@ -8,7 +8,8 @@ import { Localized } from "./locale";
  * - `in-review`: a backlog title only; nothing clinical is shown until a clinician approves it;
  * - `draft`: a written, unreviewed text, shown only where drafts are allowed (staging), noindex;
  * - `published` editorial: about how we work, no clinical reviewer;
- * - `published` health: a named author, a named clinical reviewer, a review date and sources.
+ * - `published` health: a named author and sources; a clinical reviewer (with the review's date)
+ *   when one reviewed it — optional since 29 Nov 2026, publishing needs no review.
  */
 export const TOPICS = [
 	"autism",
@@ -170,12 +171,12 @@ export const PublishedEditorial = z.object({
 	reviewer: z.null(),
 });
 
-/** A health article cannot be published without a named author, a clinical reviewer and a date. */
+/** A health article is published with a named author and sources; a reviewer when one reviewed it. */
 const PublishedHealth = z.object({
 	...PublishedBase,
 	kind: z.literal("health"),
 	author: Person,
-	reviewer: Person.extend({ reviewedAt: IsoDate }),
+	reviewer: Person.extend({ reviewedAt: IsoDate }).nullable(),
 	sources: z.array(Source).min(1),
 });
 

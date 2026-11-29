@@ -50,9 +50,10 @@ describe("articleFromPayload: the CMS → blog contract", () => {
 		expect(m.article.body[1]).toEqual({ type: "list", items: [both("a", "a"), both("b", "b")] });
 	});
 
-	it("refuses a published health article without a clinical reviewer", () => {
+	it("maps a published health article nobody reviewed: no reviewer on the byline", () => {
 		const m = articleFromPayload(doc({ reviewer: null, reviewedAt: null }), CMS);
-		expect(m).toMatchObject({ ok: false, id: "7" });
+		if (!m.ok) throw new Error(m.reason);
+		expect(m.article).toMatchObject({ status: "published", kind: "health", reviewer: null });
 	});
 
 	it("refuses a published health article without sources", () => {
@@ -198,7 +199,7 @@ describe("readCmsArticles", () => {
 			const body =
 				page === "1"
 					? { docs: [doc()], hasNextPage: true, nextPage: 2 }
-					: { docs: [doc({ id: 8, slug: "x", reviewer: null })], hasNextPage: false };
+					: { docs: [doc({ id: 8, slug: "x", sources: [] })], hasNextPage: false };
 			return new Response(JSON.stringify(body), { status: 200 });
 		};
 		const r = await readCmsArticles({ cmsUrl: CMS, drafts: false, fetch: fake });

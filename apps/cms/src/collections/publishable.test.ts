@@ -7,12 +7,10 @@ const health = {
 	body: [{}],
 	sources: [{}],
 	author: 1,
-	reviewer: 2,
-	reviewedAt: "2026-11-10",
 };
 
 describe("missingForPublish", () => {
-	it("accepts a complete health article", () => {
+	it("accepts a complete health article, with no reviewer and no review date", () => {
 		expect(missingForPublish(health)).toEqual([]);
 	});
 	it("names every missing part of a bare article", () => {
@@ -20,8 +18,6 @@ describe("missingForPublish", () => {
 	});
 	it.each([
 		["author", { author: null }],
-		["reviewer", { reviewer: undefined }],
-		["reviewedAt", { reviewedAt: "" }],
 		["sources", { sources: [] }],
 		["body", { body: [] }],
 		["standfirst", { standfirst: "   " }],
@@ -29,7 +25,7 @@ describe("missingForPublish", () => {
 		expect(missingForPublish({ ...health, ...patch })).toEqual([field]);
 	});
 	it("asks an editorial article for its team, not a reviewer", () => {
-		const editorial = { ...health, kind: "editorial" as const, reviewer: null, sources: [] };
+		const editorial = { ...health, kind: "editorial" as const, sources: [] };
 		expect(missingForPublish(editorial)).toEqual(["authorTeam"]);
 		expect(missingForPublish({ ...editorial, authorTeam: "Echipa" })).toEqual([]);
 	});
