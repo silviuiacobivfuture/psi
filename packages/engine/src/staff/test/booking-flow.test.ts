@@ -293,6 +293,7 @@ describe("pressing twice answers once", () => {
 		const views: StaffViews = {
 			exchange: ({ id }) => ({ selector: "#log", mode: "append", html: `<i id="x-${id}"></i>` }),
 			chip: () => ({ html: "<i></i>" }),
+			chipGone: () => ({ html: "<i></i>" }),
 			text: ({ text }) => ({ html: `<p>${text}</p>` }),
 			card: () => ({ html: "<b></b>" }),
 			refusal: ({ reason }) => ({ html: `<s data-refusal="${reason}"></s>` }),

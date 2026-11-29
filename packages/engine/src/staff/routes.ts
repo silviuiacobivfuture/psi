@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { type Context, Hono } from "hono";
 import { type SSEStreamingApi, streamSSE } from "hono/streaming";
 import { z } from "zod";
+import { createChipBoard } from "./chip-board";
 import type { StaffEngine } from "./engine";
 import { type StaffEvent, StaffPageSchema } from "./events";
 import type { StaffLocaleSchema } from "./model";
@@ -122,9 +123,14 @@ export function createStaffAssistantRoutes(
 				for (let next = await iterator.next(); !next.done; next = await iterator.next())
 					yield next.value;
 			})();
+			const chips = createChipBoard(views, id);
+			let ended = false;
 			try {
 				await drain(all);
 			} finally {
+				// Whatever way the turn ended (a broken stream, an abort), the page shows it ended: no spinning chip, no dots.
+				for (const patch of chips.settle()) await write(stream, patch).catch(() => undefined);
+				if (!ended) await write(stream, views.done({ id })).catch(() => undefined);
 				await signal({ busy: false }).catch(() => undefined);
 			}
 
@@ -135,15 +141,7 @@ export function createStaffAssistantRoutes(
 						case "thinking":
 							break;
 						case "tool":
-							await write(
-								stream,
-								views.chip({
-									id,
-									callId: event.callId,
-									label: event.label,
-									phase: event.phase,
-								}),
-							);
+							for (const patch of chips.on(event)) await write(stream, patch);
 							break;
 						case "text":
 							text += event.delta;
@@ -160,6 +158,8 @@ export function createStaffAssistantRoutes(
 							await write(stream, views.refusal({ id, reason: event.reason }));
 							break;
 						case "done":
+							ended = true;
+							for (const patch of chips.settle()) await write(stream, patch);
 							await write(stream, views.done({ id }));
 							break;
 						default: {

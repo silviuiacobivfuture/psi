@@ -19,13 +19,20 @@ export interface ViewPatch {
 export interface StaffViews {
 	/** The person's message and the empty answer it will fill. */
 	exchange(x: { id: string; message: string }): ViewPatch;
-	/** A tool's chip: first as running, then replaced by its outcome. */
+	/**
+	 * A tool's chip, collapsed by outcome: `fresh` appends it to the turn's chips, otherwise it replaces the chip with
+	 * that id (the same outcome again, now `count` times). A running chip stands for every call of its tool still running.
+	 */
 	chip(x: {
 		id: string;
 		callId: string;
 		label: string;
 		phase: "running" | "done" | "refused";
+		count: number;
+		fresh: boolean;
 	}): ViewPatch;
+	/** A running chip whose calls all finished: it leaves the page. */
+	chipGone(x: { callId: string }): ViewPatch;
 	/** The answer's text so far. */
 	text(x: { id: string; text: string }): ViewPatch;
 	card(x: { id: string; card: StaffCard }): ViewPatch;

@@ -1,6 +1,6 @@
 import { RequestContext } from "@mastra/core/request-context";
 import { z } from "zod";
-import { SESSION_KEY, type StaffSession } from "../session";
+import { newBrake, SESSION_KEY, type StaffSession } from "../session";
 import { type FakeStaffPort, openTestSession } from "../testing";
 import { STAFF_TOOLS } from "../tool-ids";
 import { staffTools } from "../tools";
@@ -24,12 +24,18 @@ const Runnable = z.object({
 	),
 });
 
-/** Runs one staff tool the way Mastra does: the input parsed with the tool's schema, then executed. */
+/**
+ * Runs one staff tool the way Mastra does: the input parsed with the tool's schema, then executed. Each call is its own
+ * turn as far as the turn's brakes go (a cap, a refusal met twice, one change per message: see turn-brakes.test.ts),
+ * so a test of a tool is not a test of the brakes.
+ */
 export async function call(
 	session: StaffSession,
 	key: ToolKey,
 	input: Record<string, unknown> = {},
 ): Promise<z.infer<typeof Output> & Record<string, unknown>> {
+	Object.assign(session.brake, newBrake(""));
+	session.calls.clear();
 	const tools = await staffTools({
 		requestContext: new RequestContext([[SESSION_KEY, session]]),
 	});

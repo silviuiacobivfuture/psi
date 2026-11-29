@@ -5,7 +5,7 @@ import { DISCOVERY_TOOLS } from "../parity/discovery";
 import { baseKeys } from "../parity/needs";
 import type { RouteLike } from "../parity/routes";
 import type { createReadCache } from "../read-cache";
-import { SESSION_KEY } from "../session";
+import { newBrake, SESSION_KEY } from "../session";
 import { FakeStaffPort } from "../testing";
 import { staffTools } from "../tools";
 import { sessionFor } from "./helpers";
@@ -56,8 +56,12 @@ export async function opened(
 	session.caps = caps.ok ? baseKeys(caps.value.permissions) : undefined;
 	session.config = port.config;
 	const tools = await staffTools({ requestContext: new RequestContext([[SESSION_KEY, session]]) });
-	const run = async (id: string, input: Record<string, unknown> = {}): Promise<unknown> =>
-		Executable.parse(tools[id]).execute(input, {});
+	// Each call its own turn as far as the turn's brakes go (helpers.ts `call`): these tests are about discovery.
+	const run = async (id: string, input: Record<string, unknown> = {}): Promise<unknown> => {
+		Object.assign(session.brake, newBrake(""));
+		session.calls.clear();
+		return Executable.parse(tools[id]).execute(input, {});
+	};
 	const discover = async (input: Record<string, unknown> = {}) =>
 		Listed.parse(await run(DISCOVERY_TOOLS.discover, input));
 	const ids = async (input: Record<string, unknown> = {}): Promise<Array<string>> => {

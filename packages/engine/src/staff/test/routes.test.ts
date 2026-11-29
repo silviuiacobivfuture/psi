@@ -11,11 +11,11 @@ const views: StaffViews = {
 		mode: "append",
 		html: `<div id="x-${id}">${message}</div>`,
 	}),
-	chip: ({ id, callId, label, phase }) => ({
-		selector: `#chips-${id}`,
-		mode: "append",
-		html: `<i id="c-${callId}" data-p="${phase}">${label}</i>`,
+	chip: ({ id, callId, label, phase, count, fresh }) => ({
+		...(fresh ? { selector: `#chips-${id}`, mode: "append" as const } : {}),
+		html: `<i id="c-${callId}" data-p="${phase}" data-n="${count ?? 1}">${label}</i>`,
 	}),
+	chipGone: ({ callId }) => ({ html: `<i id="c-${callId}" data-gone></i>` }),
 	text: ({ id, text }) => ({ html: `<p id="t-${id}">${text}</p>` }),
 	card: ({ id, card }) => ({
 		selector: `#cards-${id}`,
@@ -89,6 +89,28 @@ describe("the assistant's routes", () => {
 		expect(text).toContain('data-p="running"');
 		expect(text).toContain('data-p="done"');
 		expect(text).toContain('data-card="agenda"');
+	});
+
+	it("repeated attempts collapse into one chip with a count, and no chip is left running when the turn ends", async () => {
+		const tries = ["nope-1", "nope-2", "nope-3", "nope-4", "nope-5"].map((appointmentId) => ({
+			kind: "tool" as const,
+			query: "",
+			tool: "staffCancelAppointment",
+			input: { appointmentId },
+		}));
+		const app = await mount(new FakeStaffPort(), [...tries, { kind: "text", chunks: ["Nimic."] }]);
+		const text = await (
+			await app.request("/chat", { method: "POST", headers: HEADERS, body: body("anulează") })
+		).text();
+		const outcomeIds = new Set(
+			[...text.matchAll(/<i id="(c-[^"]+)" data-p="refused"/g)].map((m) => m[1]),
+		);
+		expect(outcomeIds.size).toBe(1);
+		expect(text).toMatch(/data-p="refused" data-n="5"/);
+		const runningIds = [...text.matchAll(/<i id="(c-[^"]+)" data-p="running"/g)].map((m) => m[1]);
+		expect(runningIds.length).toBeGreaterThan(0);
+		for (const r of runningIds) expect(text).toContain(`<i id="${r}" data-gone>`);
+		expect(text).toContain("data-done");
 	});
 
 	it("without a signed-in person the turn is a refusal and the model is never asked", async () => {

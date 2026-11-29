@@ -6,7 +6,7 @@ import type { RouteLike } from "./parity/routes";
 import type { IssuesPort, StaffPort } from "./port";
 import type { ProposalStore } from "./proposals";
 import type { ReadCache } from "./read-cache";
-import type { StaffLinks, StaffSession } from "./session";
+import { newBrake, type StaffLinks, type StaffSession } from "./session";
 import { vouch } from "./tools";
 
 export interface SessionDeps {
@@ -46,6 +46,7 @@ export async function openSession(
 		cards: [],
 		blocked: new Set(),
 		calls: new Map(),
+		brake: newBrake(""),
 		reused: { count: 0 },
 		taint: { stranger: false },
 		caps: undefined,

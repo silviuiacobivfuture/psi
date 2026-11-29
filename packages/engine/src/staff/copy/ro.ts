@@ -138,6 +138,9 @@ export const STAFF_RO: StaffCopy = {
 		unavailable: "Serviciul de programări nu răspunde acum.",
 		not_allowed: "Rolul tău nu are acest drept.",
 		repeat: "Am încercat deja exact asta; rezultatul nu se schimbă.",
+		limit: "M-am oprit aici: am făcut deja destui pași în acest mesaj.",
+		one_at_a_time:
+			"Am pregătit deja o modificare în acest mesaj; confirm-o sau cere-mi următoarea separat.",
 		tainted:
 			"Am citit text scris de străini pe site; în acest mesaj nu pregătesc modificări. Cere-mi separat ce vrei să se facă.",
 		ambiguous: "Sunt mai multe potriviri; alege una.",
@@ -402,6 +405,24 @@ export const STAFF_RO: StaffCopy = {
 			? "Dacă nu te pot ajuta cu asta, te pot ajuta Proprietarul sau un Administrator al organizației: întreabă-i direct."
 			: `Dacă nu te pot ajuta cu asta, te poate ajuta o persoană: ${contact}.`,
 	summaryHeading: "Rezumatul conversației de până acum:",
+	stopped: {
+		limit:
+			"M-am oprit după câțiva pași, ca să nu repet aceleași încercări. Spune-mi mai precis ce vrei (clientul, serviciul, ziua și ora) și încerc o singură dată.",
+		forbidden:
+			"Rolul tău nu are dreptul pentru asta, așa că nu mai încerc. Un administrator al organizației îți poate da dreptul din Setări › Roluri.",
+		not_allowed:
+			"Rolul tău nu are dreptul pentru asta, așa că nu mai încerc. Un administrator al organizației îți poate da dreptul din Setări › Roluri.",
+		not_found:
+			"Nu am găsit ce ai cerut (clientul, terapeutul, serviciul sau programarea), nici a doua oară. Scrie-mi numele exact sau alege din listă.",
+		conflict:
+			"Ora cerută se suprapune cu altceva din calendar, de două ori la rând, așa că m-am oprit. Cere-mi orele libere (de exemplu „ore libere la logopedie săptămâna asta”) sau spune-mi altă zi și oră.",
+		invalid:
+			"Îmi lipsește sau nu e corectă o informație (clientul, serviciul, ziua sau ora). Spune-mi ce lipsește și încerc din nou.",
+		unavailable:
+			"Serviciul de programări nu răspunde acum. Încearcă peste câteva minute sau folosește ecranele aplicației.",
+		tainted:
+			"Am citit text scris de străini pe site, așa că în acest mesaj nu pregătesc modificări. Cere-mi separat ce vrei să se facă.",
+	},
 	stoppedShort:
 		"Nu am ajuns la un rezultat. Spune-mi mai precis ce vrei să fac sau încearcă din nou.",
 	panel: {
@@ -425,6 +446,10 @@ export const STAFF_RO: StaffCopy = {
 		thinking: "Se gândește…",
 		suggestions: "Sugestii",
 		newChat: "Conversație nouă",
+		copyAnswer: "Copiază răspunsul",
+		copied: "Copiat",
+		times: (n) => `${n} ori`,
+		sentAt: "Ora",
 		refusals: {
 			no_principal: "Nu te pot identifica. Autentifică-te din nou.",
 			rate_limited: "Prea multe mesaje într-un timp scurt. Încearcă peste un minut.",
