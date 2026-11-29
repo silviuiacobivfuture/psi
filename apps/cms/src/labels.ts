@@ -56,6 +56,8 @@ export const L = {
 	reviewedAt: { ro: "Revizuit la", en: "Reviewed on" },
 	publishedAt: { ro: "Publicat la", en: "Published on" },
 	user: { ro: "Contul din CMS", en: "CMS account" },
+	/** The credentials of a profile made for an account the first time it signs a text. */
+	teamCredentials: { ro: "Echipa editorială", en: "Editorial team" },
 } satisfies Record<string, Label | { singular: Label; plural: Label }>;
 
 /** Validation and refusal messages returned to the editor, in the admin's language. */
@@ -101,25 +103,6 @@ export const V = {
 		ro: "o intrare are nevoie de un brand înainte de publicare",
 		en: "an entry needs a brand before it is published",
 	},
-	cannotPublish: { ro: "nu se poate publica", en: "cannot publish" },
-	notApproved: { ro: "nu este aprobat", en: "not approved" },
-	notApprovedClinical: {
-		ro: "nu este aprobat de un revizor clinic",
-		en: "not approved by a clinical reviewer",
-	},
-	changedSinceApproval: {
-		ro: "textul s-a schimbat după aprobare",
-		en: "the text changed after it was approved",
-	},
-	noLocale: {
-		ro: "nicio limbă nu are titlu: nu există ce publica",
-		en: "no locale has a title: nothing to publish",
-	},
-	bothLocales: {
-		ro: "blogul publică doar articole scrise în ambele limbi",
-		en: "the blog publishes articles written in both languages only",
-	},
-	missing: { ro: "lipsește", en: "missing" },
 	unknownRoute: { ro: "rută de revizuire necunoscută", en: "unknown review route" },
 	notReviewed: { ro: "această colecție nu este revizuită", en: "this collection is not reviewed" },
 	signIn: { ro: "autentificați-vă mai întâi", en: "sign in first" },
@@ -148,10 +131,6 @@ export const V = {
 		ro: "autorul nu își poate revizui propriul text",
 		en: "the author cannot review their own text",
 	},
-	reviewerProfile: {
-		ro: "contul dvs. nu are o fișă în Persoane (nume, calificări): blogul îl semnează cu ea",
-		en: "your account has no People profile (name, credentials): the blog signs the article with it",
-	},
 	notSubmittable: {
 		ro: "doar o ciornă sau un text cu modificări cerute se trimite la revizuire",
 		en: "only a draft or a text with changes requested goes to review",
@@ -164,6 +143,105 @@ export const V = {
 
 export type Problem = keyof typeof V;
 
+/**
+ * The fields a document may still lack before publishing, as the editor sees them (and where).
+ * The reviewer's signature (`reviewer`, `reviewedAt`) is set by the approval, never filled in, so
+ * the refusal speaks of the approval instead of naming those two.
+ */
+export const FIELD_NAMES = {
+	kind: { ro: "Tip", en: "Kind" },
+	standfirst: { ro: "Șapou", en: "Standfirst" },
+	body: { ro: "Conținut", en: "Body" },
+	author: { ro: "Autor (fila Semnătură)", en: "Author (Byline tab)" },
+	authorTeam: { ro: "Echipa (fila Semnătură)", en: "Team (Byline tab)" },
+	sources: { ro: "Surse (fila Surse și proveniență)", en: "Sources (Sources and provenance tab)" },
+	provenance: {
+		ro: "Proveniența faptelor (fila Surse și proveniență)",
+		en: "Where the facts come from (Sources and provenance tab)",
+	},
+	price: { ro: "Preț", en: "Price" },
+	reviewer: { ro: "Revizor", en: "Reviewer" },
+	reviewedAt: { ro: "Data revizuirii", en: "Review date" },
+} satisfies Record<string, Label>;
+export type MissingField = keyof typeof FIELD_NAMES;
+
+/** The content languages, named in the admin's language. */
+export const LOCALE_NAMES = {
+	ro: { ro: "română", en: "Romanian" },
+	en: { ro: "engleză", en: "English" },
+} satisfies Record<string, Label>;
+
+/**
+ * The publish refusal (review/refusal.ts), written for Payload's error toast: it shows the text
+ * before the FIRST colon as the heading and splits the rest at every comma into a list. So the
+ * heading has no colon, and no item holds a comma (lists inside an item are joined with words).
+ * `{x}` is replaced by a field, a language list or a list of people.
+ */
+export const P = {
+	head: { ro: "Nu se poate publica încă", en: "Not published yet" },
+	fillIn: { ro: "completați câmpul {x}", en: "fill in {x}" },
+	awaitsClinical: {
+		ro: "lipsește aprobarea unui revizor clinic pentru {x}",
+		en: "a clinical reviewer's approval is missing for {x}",
+	},
+	awaitsEditorial: {
+		ro: "lipsește aprobarea unui publicator pentru {x}",
+		en: "a publisher's approval is missing for {x}",
+	},
+	changed: {
+		ro: "textul în {x} s-a schimbat după aprobare și trebuie aprobat din nou",
+		en: "the {x} text changed after it was approved and needs approving again",
+	},
+	unsigned: {
+		ro: "aprobarea nu a semnat articolul (revizor și dată) și trebuie cerută din nou",
+		en: "the approval did not sign the article (reviewer and date) and must be asked for again",
+	},
+	missingLocale: {
+		ro: "lipsește versiunea în {x} (se publică doar texte scrise în ambele limbi)",
+		en: "the {x} version is missing (only texts written in both languages are published)",
+	},
+	noLocale: {
+		ro: "nicio limbă nu are titlu (nu există ce publica)",
+		en: "no language has a title (there is nothing to publish)",
+	},
+	stepClinical: {
+		ro: "apăsați „Trimite la revizuire” în panoul Revizuire; un revizor clinic aprobă apoi fiecare limbă și semnează articolul",
+		en: "press “Submit for review” in the Review panel; a clinical reviewer then approves each language and signs the article",
+	},
+	stepEditorial: {
+		ro: "apăsați „Trimite la revizuire” în panoul Revizuire; un publicator aprobă apoi fiecare limbă",
+		en: "press “Submit for review” in the Review panel; a publisher then approves each language",
+	},
+	inReview: {
+		ro: "textul este trimis la revizuire și așteaptă aprobarea",
+		en: "the text is submitted for review and awaits approval",
+	},
+	changesRequested: {
+		ro: "revizorul a cerut modificări: corectați textul și trimiteți-l din nou la revizuire",
+		en: "the reviewer asked for changes: correct the text and submit it for review again",
+	},
+	mayApprove: { ro: "pot aproba: {x}", en: "may approve: {x}" },
+	nobodyClinical: {
+		ro: "nimeni nu are încă dreptul de a aproba pe acest brand: un administrator acordă rolul „Revizor clinic”",
+		en: "nobody may approve on this brand yet: an administrator grants the “Clinical reviewer” role",
+	},
+	nobodyEditorial: {
+		ro: "nimeni nu are încă dreptul de a aproba pe acest brand: un administrator acordă rolul „Publicator”",
+		en: "nobody may approve on this brand yet: an administrator grants the “Publisher” role",
+	},
+	and: { ro: " și ", en: " and " },
+	or: { ro: " sau ", en: " or " },
+} satisfies Record<string, Label>;
+
+/** A label in the admin's language (Romanian unless English). */
+export function inLanguage(label: Label, language: string): string {
+	return language === "en" ? label.en : label.ro;
+}
+
+/** A refusal item in the admin's language, its `{x}` filled. */
+export function sentence(key: keyof typeof P, language: string, x = ""): string {
+	return inLanguage(P[key], language).replace("{x}", x);
+}
 /** The message for a problem in the editor's admin language (Romanian unless English). */
 export function say(problem: Problem, language: string): string {
 	return language === "en" ? V[problem].en : V[problem].ro;

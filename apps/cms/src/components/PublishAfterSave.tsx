@@ -3,15 +3,16 @@ import { getTranslation } from "@payloadcms/translations";
 import {
 	FormSubmit,
 	PopupList,
+	toast,
 	useDocumentInfo,
-	useEditDepth,
 	useForm,
 	useFormModified,
-	useHotkey,
 	useLocale,
 	useTranslation,
 } from "@payloadcms/ui";
 import { type ReactElement, useCallback } from "react";
+import type { CustomKey } from "../i18n";
+import { afterPublish } from "./save-first";
 import { useSaveFirst } from "./use-save-first";
 
 /**
@@ -20,8 +21,11 @@ import { useSaveFirst } from "./use-save-first";
  * approved, a missing field) the form is left unmodified and autosave never stores what was typed,
  * so the person's edit vanished at the next reload. This one saves the text as a draft first and
  * then publishes it (save-first.ts): a refused publish leaves the edit stored, and the gate's
- * message says why it is not live yet. Otherwise it is Payload's: same label, same rule for when it
- * is enabled, Ctrl/⌘+S saves the draft, and "publish in this language" stays in its menu.
+ * message says why it is not live yet. Otherwise it is Payload's: the same rule for when it is
+ * enabled, and "publish in this language" stays in its menu. It is the SECOND button, styled
+ * secondary and labelled "Publică pe site": the first is Save draft (SaveDraftAlways.tsx, which
+ * also owns Ctrl/⌘+S). A refused publish adds that the draft is kept, so it never reads as a
+ * failed save.
  */
 export function PublishAfterSave(): ReactElement | null {
 	const {
@@ -35,32 +39,36 @@ export function PublishAfterSave(): ReactElement | null {
 	} = useDocumentInfo();
 	const { submit } = useForm();
 	const modified = useFormModified();
-	const editDepth = useEditDepth();
 	const locale = useLocale();
-	const { i18n, t } = useTranslation();
-	const { actions, saveDraft, run } = useSaveFirst();
+	const { i18n, t } = useTranslation<object, CustomKey>();
+	const { actions, run } = useSaveFirst();
 
 	const publishTo = useCallback(
-		(action: string): Promise<void> =>
-			run(async () => {
+		async (action: string): Promise<void> => {
+			let published = false;
+			const outcome = await run(async () => {
 				const result = await submit({
 					action,
 					method: "PATCH",
 					overrides: { _status: "published" },
 				});
-				if (result?.res.ok !== true) return;
+				published = result?.res.ok === true;
+				if (!published) return;
 				setUnpublishedVersionCount(0);
 				setMostRecentVersionIsAutosaved(false);
 				setHasPublishedDoc(true);
-			}).then(() => undefined),
-		[run, submit, setHasPublishedDoc, setMostRecentVersionIsAutosaved, setUnpublishedVersionCount],
+			});
+			if (afterPublish(outcome, published) === "draft-kept") toast.info(t("psi:draftKept"));
+		},
+		[
+			run,
+			submit,
+			t,
+			setHasPublishedDoc,
+			setMostRecentVersionIsAutosaved,
+			setUnpublishedVersionCount,
+		],
 	);
-
-	useHotkey({ cmdCtrlKey: true, editDepth, keyCodes: ["s"] }, (e) => {
-		e.preventDefault();
-		e.stopPropagation();
-		if (modified) void saveDraft();
-	});
 
 	if (!hasPublishPermission || actions === null) return null;
 	const canPublish =
@@ -69,6 +77,7 @@ export function PublishAfterSave(): ReactElement | null {
 	return (
 		<FormSubmit
 			buttonId="action-save"
+			buttonStyle="secondary"
 			disabled={!canPublish}
 			onClick={() => void publishTo(actions.publish)}
 			size="medium"
@@ -87,7 +96,7 @@ export function PublishAfterSave(): ReactElement | null {
 				</PopupList.ButtonGroup>
 			)}
 		>
-			{t("version:publishChanges")}
+			{t("psi:publishAction")}
 		</FormSubmit>
 	);
 }

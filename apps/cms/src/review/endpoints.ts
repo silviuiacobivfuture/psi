@@ -4,10 +4,20 @@ import { can, subjectOf } from "../authz/access";
 import { BRANDS, type Brand } from "../authz/types";
 import { type Problem, say } from "../labels";
 import { allApproved } from "./decide";
+import { type DecisionProblem, decisionRefusal, submitRefusal } from "./door";
 import { REVIEW_ACTION } from "./gate";
 import { contentHash } from "./hash";
 import { keepingLocale } from "./locale-safe";
-import { flattenLocale, LOCALES, LocaleValue, type ReviewSpec, reviewedContent } from "./spec";
+import { peopleStore, profileFor } from "./profile";
+import {
+	flattenLocale,
+	LOCALES,
+	LocaleValue,
+	type ReviewSpec,
+	reviewedContent,
+	STAGES,
+	type Stage,
+} from "./spec";
 import { appendTrail } from "./trail";
 
 /**
@@ -19,9 +29,10 @@ import { appendTrail } from "./trail";
  *
  * Approval needs `clinical_review` on the brand for a clinical text, `publish` otherwise, and the
  * reviewer is never the author. It stores who, when and the sha256 of exactly the content
- * approved; a clinical approval also signs the article with the reviewer's People profile. When
- * every locale is approved the text is `approved` and a publisher may publish it. Every decision
- * is appended to the editorial log.
+ * approved; a clinical approval also signs the article with the reviewer's People profile (made
+ * from the account's name the first time: profile.ts). Submitting a text with no author names
+ * the submitter, by the same profile. When every locale is approved the text is `approved` and a
+ * publisher may publish it. Every decision is appended to the editorial log.
  */
 
 const Doc = z
@@ -29,12 +40,24 @@ const Doc = z
 		id: z.union([z.string(), z.number()]),
 		brand: z.enum(BRANDS),
 		authorUser: z.union([z.number(), z.string(), z.object({ id: z.unknown() })]).nullish(),
-		workflow: z.object({ stage: z.string().nullish() }).passthrough().nullish(),
+		author: z.unknown(),
+		workflow: z
+			.object({ stage: z.enum(STAGES).nullish() })
+			.passthrough()
+			.nullish(),
 	})
 	.passthrough();
 const Body = z.object({ notes: z.string().trim().max(4000).optional() });
 const Name = z.object({ name: z.string().nullish(), email: z.string().nullish() });
-const Person = z.object({ docs: z.array(z.object({ id: z.union([z.number(), z.string()]) })) });
+
+/** The HTTP status of each decision refusal. */
+const STATUS = {
+	rejectNeedsNotes: 400,
+	noClinicalReview: 403,
+	noEditorialReview: 403,
+	authorCannotReview: 403,
+	notInReview: 409,
+} as const satisfies Record<DecisionProblem, number>;
 
 function refuse(status: number, problem: Problem, language: string): Response {
 	return Response.json({ error: say(problem, language) }, { status });
@@ -70,21 +93,6 @@ async function load(
 	);
 }
 
-/** The People profile linked to this CMS account: what the blog prints as the reviewer. */
-async function profileOf(req: PayloadRequest, userId: string): Promise<string | number | null> {
-	const found = Person.parse(
-		await req.payload.find({
-			collection: "people",
-			where: { user: { equals: userId } },
-			limit: 1,
-			depth: 0,
-			overrideAccess: true,
-			req,
-		}),
-	);
-	return found.docs[0]?.id ?? null;
-}
-
 function submitEndpoint(specs: ReadonlyArray<ReviewSpec>): Endpoint {
 	return {
 		path: "/review/:collection/:id/submit",
@@ -99,11 +107,18 @@ function submitEndpoint(specs: ReadonlyArray<ReviewSpec>): Endpoint {
 			const subject = subjectOf(req.user);
 			if (subject === null) return refuse(401, "signIn", lang);
 			const doc = Doc.parse(await load(req, spec, p.data.id, "ro"));
-			if (!(await can(req, "write", doc.brand))) return refuse(403, "noWrite", lang);
-			const stage = doc.workflow?.stage ?? "draft";
-			if (stage !== "draft" && stage !== "changes_requested") {
-				return refuse(409, "notSubmittable", lang);
-			}
+			const stage: Stage = doc.workflow?.stage ?? "draft";
+			const refusal = submitRefusal({ stage, mayWrite: await can(req, "write", doc.brand) });
+			if (refusal !== null) return refuse(refusal === "noWrite" ? 403 : 409, refusal, lang);
+			// The author defaults to the person who submits the text (their People profile).
+			const author =
+				spec.signsReviewer && (doc.author === null || doc.author === undefined)
+					? await profileFor(peopleStore(req), {
+							...Name.parse(req.user ?? {}),
+							id: subject.userId,
+							email: subject.email,
+						})
+					: null;
 			await req.payload.update({
 				collection: spec.slug,
 				id: p.data.id,
@@ -115,6 +130,7 @@ function submitEndpoint(specs: ReadonlyArray<ReviewSpec>): Endpoint {
 						submittedAt: new Date().toISOString(),
 						submittedBy: Number(subject.userId),
 					},
+					...(author === null ? {} : { author }),
 				},
 				overrideAccess: true,
 				context: { [REVIEW_ACTION]: true },
@@ -156,37 +172,42 @@ function decideEndpoint(specs: ReadonlyArray<ReviewSpec>): Endpoint {
 			const body = Body.safeParse(req.data ?? {});
 			if (!body.success) return refuse(400, "notesText", lang);
 			const notes = body.data.notes ?? "";
-			if (p.data.action === "reject" && notes === "") return refuse(400, "rejectNeedsNotes", lang);
 
 			const raw = z.record(z.unknown()).parse(await load(req, spec, p.data.id, p.data.locale));
 			const doc = Doc.parse(raw);
 			const clinical = spec.clinical(raw);
 			const brand: Brand = doc.brand;
-			if (!(await can(req, clinical ? "clinical_review" : "publish", brand))) {
-				return refuse(403, clinical ? "noClinicalReview" : "noEditorialReview", lang);
-			}
 			const submitter = z
 				.object({ submittedBy: z.union([z.number(), z.string()]).nullish() })
 				.passthrough()
 				.nullish()
 				.parse(doc.workflow)?.submittedBy;
-			if (
-				idOf(doc.authorUser) === subject.userId ||
-				(submitter !== null && submitter !== undefined && String(submitter) === subject.userId)
-			) {
-				return refuse(403, "authorCannotReview", lang);
-			}
-			if (doc.workflow?.stage !== "in_review") return refuse(409, "notInReview", lang);
+			const refusal = decisionRefusal({
+				action: p.data.action,
+				notes,
+				clinical,
+				mayDecide: await can(req, clinical ? "clinical_review" : "publish", brand),
+				ownText:
+					idOf(doc.authorUser) === subject.userId ||
+					(submitter !== null && submitter !== undefined && String(submitter) === subject.userId),
+				stage: doc.workflow?.stage ?? "draft",
+			});
+			if (refusal !== null) return refuse(STATUS[refusal], refusal, lang);
 			const signs = clinical && spec.signsReviewer;
-			const person = signs ? await profileOf(req, subject.userId) : null;
-			if (signs && p.data.action === "approve" && person === null) {
-				return refuse(409, "reviewerProfile", lang);
-			}
+			const approve = p.data.action === "approve";
+			// The approval signs the article with the reviewer's People profile (made if missing).
+			const person =
+				signs && approve
+					? await profileFor(peopleStore(req), {
+							...Name.parse(req.user ?? {}),
+							id: subject.userId,
+							email: subject.email,
+						})
+					: null;
 
 			const hash = contentHash(reviewedContent(spec, raw));
 			const now = new Date().toISOString();
 			const who = Name.parse(req.user ?? {});
-			const approve = p.data.action === "approve";
 			const review = {
 				state: approve ? ("approved" as const) : ("changes_requested" as const),
 				reviewerUser: Number(subject.userId),

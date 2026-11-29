@@ -4,7 +4,7 @@ import { withBreakGlass, withoutRetired } from "./index";
 import { interimAuthorizer, parseAssignments } from "./interim";
 import { ROLES } from "./manifest";
 import { openFgaAuthorizer } from "./openfga";
-import type { Subject } from "./types";
+import { BRANDS, type Subject } from "./types";
 
 const person = (email: string, groups: string[] = [], sub: string | null = "s1"): Subject => ({
 	userId: "1",
@@ -43,6 +43,16 @@ describe("the manifest's roles", () => {
 		expect(editor?.has("publish")).toBe(false);
 		expect(editor?.has("clinical_review")).toBe(false);
 		expect(ROLES.get("cms:clinical_reviewer")?.has("write")).toBe(false);
+	});
+	it("let the clinical reviewer and the administrator approve a health text", async () => {
+		expect(ROLES.get("cms:clinical_reviewer")?.has("clinical_review")).toBe(true);
+		expect(ROLES.get("cms:admin")?.has("clinical_review")).toBe(true);
+		// psi's assignment shape (owner, 29 Nov 2026: every psi account is a full administrator).
+		const a = interimAuthorizer("group:platform-admins=cms:admin", () => undefined);
+		expect(await a.brands(person("x@psi.ro", ["platform-admins"]), "clinical_review")).toEqual([
+			...BRANDS,
+		]);
+		expect(await a.brands(person("x@psi.ro"), "clinical_review")).toEqual([]);
 	});
 });
 
