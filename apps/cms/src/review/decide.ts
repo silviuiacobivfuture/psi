@@ -1,4 +1,3 @@
-import { say } from "../labels";
 import { contentHash } from "./hash";
 import { hasLocale, type Locale, type ReviewSpec, reviewedContent, reviewOf } from "./spec";
 
@@ -11,20 +10,6 @@ export type Refusal =
 	| { locale: Locale; reason: "changed-since-approval" }
 	| { locale: Locale; reason: "missing-locale" }
 	| { locale: null; reason: "no-locale" };
-
-/** One refusal in the editor's admin language, e.g. `ro: not approved by a clinical reviewer`. */
-export function describeRefusal(r: Refusal, language: string, clinical: boolean): string {
-	switch (r.reason) {
-		case "not-approved":
-			return `${r.locale}: ${say(clinical ? "notApprovedClinical" : "notApproved", language)}`;
-		case "changed-since-approval":
-			return `${r.locale}: ${say("changedSinceApproval", language)}`;
-		case "missing-locale":
-			return `${r.locale}: ${say("bothLocales", language)}`;
-		case "no-locale":
-			return say("noLocale", language);
-	}
-}
 
 /** Whether one locale's approval still matches its content. */
 export function freshlyApproved(spec: ReviewSpec, doc: Record<string, unknown>): boolean {

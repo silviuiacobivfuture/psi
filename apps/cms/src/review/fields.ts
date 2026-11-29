@@ -92,10 +92,12 @@ export const reviewField: Field = {
 };
 
 /**
- * The edit view's buttons for a reviewed collection (admin.components.edit): Publish saves the
- * text as a draft before publishing, so a publish the gate refuses never loses an edit
- * (components/PublishAfterSave.tsx).
+ * The edit view's buttons for a reviewed collection (admin.components.edit): Save draft first and
+ * always available (components/SaveDraftAlways.tsx; the collections also set autosave's
+ * `showSaveDraftButton`, or Payload hides it), then Publish, which saves the text as a draft before
+ * publishing, so a publish the gate refuses never loses an edit (components/PublishAfterSave.tsx).
  */
 export const reviewedEditButtons = {
+	SaveDraftButton: "/components/SaveDraftAlways#SaveDraftAlways",
 	PublishButton: "/components/PublishAfterSave#PublishAfterSave",
 } as const;

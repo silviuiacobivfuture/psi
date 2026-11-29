@@ -10,7 +10,13 @@ import { People } from "../collections/people";
 import { ReviewEvents } from "../collections/review-events";
 import { Users } from "../collections/users";
 import { reviewedEditButtons } from "../review/fields";
-import { documentActions, type SaveFirstSteps, saveFirst } from "./save-first";
+import {
+	afterPublish,
+	documentActions,
+	newDraftAction,
+	type SaveFirstSteps,
+	saveFirst,
+} from "./save-first";
 
 /** The steps as a log: what ran, in order, and what each answered. */
 function recorder(modified: boolean, draftStored: boolean) {
@@ -112,6 +118,65 @@ describe("every reviewed collection publishes through the save-first button", ()
 		expect(map).toContain(`"${path}"`);
 		expect(map).toMatch(
 			/import \{ PublishAfterSave as \w+ \} from ["']\.\.\/\.\.\/\.\.\/components\/PublishAfterSave["']/,
+		);
+	});
+});
+
+describe("after Publish, the editor is told the draft is kept when publishing is refused", () => {
+	it.each([
+		["saved-then-acted", true, "published"],
+		["acted", true, "published"],
+		["saved-then-acted", false, "draft-kept"],
+		["acted", false, "draft-kept"],
+		["kept-unsaved", false, "unsaved"],
+	] as const)("%s, published %s → %s", (outcome, published, expected) => {
+		expect(afterPublish(outcome, published)).toBe(expected);
+	});
+});
+
+describe("every reviewed collection shows Save draft as its first, always-available button", () => {
+	const REVIEWED = [Articles, KnowledgeEntries, Offerings];
+	const OTHERS = [Users, People, Media, ReviewEvents, AnalyticsDaily];
+	const path = reviewedEditButtons.SaveDraftButton;
+
+	it("is the always-available draft button", () => {
+		expect(path).toBe("/components/SaveDraftAlways#SaveDraftAlways");
+	});
+
+	it.each(REVIEWED.map((c) => [c.slug, c] as const))("%s registers it", (_slug, c) => {
+		expect(c.admin?.components?.edit?.SaveDraftButton).toBe(path);
+	});
+
+	it.each(OTHERS.map((c) => [c.slug, c] as const))("%s keeps Payload's own", (_slug, c) => {
+		expect(c.admin?.components?.edit?.SaveDraftButton).toBeUndefined();
+	});
+
+	it.each(
+		REVIEWED.map((c) => [c.slug, c] as const),
+	)("%s renders it even with autosave on (Payload hides it otherwise)", (_slug, c) => {
+		const drafts =
+			c.versions !== undefined && typeof c.versions === "object" ? c.versions.drafts : false;
+		const autosave = typeof drafts === "object" ? drafts.autosave : false;
+		if (typeof autosave === "object") expect(autosave.showSaveDraftButton).toBe(true);
+		else expect(drafts).not.toBe(false);
+	});
+
+	it("is in the admin's import map", () => {
+		const map = readFileSync(
+			fileURLToPath(new URL("../app/(payload)/admin/importMap.js", import.meta.url)),
+			"utf8",
+		);
+		expect(map).toContain(`"${path}"`);
+		expect(map).toMatch(
+			/import \{ SaveDraftAlways as \w+ \} from ["']\.\.\/\.\.\/\.\.\/components\/SaveDraftAlways["']/,
+		);
+	});
+});
+
+describe("Save draft on a document not created yet", () => {
+	it("creates it as a draft, in the edited locale, as Payload's own button does", () => {
+		expect(newDraftAction("/api", "knowledge-entries", "ro")).toBe(
+			"/api/knowledge-entries?locale=ro&depth=0&fallback-locale=null&draft=true",
 		);
 	});
 });

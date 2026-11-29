@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { MissingField } from "../labels";
 
 /** The parts of an article (one locale) the publishing rule reads. */
 export interface ArticleDraft {
@@ -25,8 +26,8 @@ const present = (v: unknown): boolean =>
  * names its provenance. Returns the missing fields' names; empty = publishable. The publication
  * date is stamped on first publication.
  */
-export function missingForPublish(a: ArticleDraft): string[] {
-	const out: string[] = [];
+export function missingForPublish(a: ArticleDraft): MissingField[] {
+	const out: MissingField[] = [];
 	if (!present(a.kind)) out.push("kind");
 	if (!present(a.standfirst)) out.push("standfirst");
 	if (!a.body || a.body.length === 0) out.push("body");

@@ -1,5 +1,6 @@
 import type { CollectionSlug } from "payload";
 import { z } from "zod";
+import type { MissingField } from "../labels";
 
 export const LOCALES = ["ro", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -40,7 +41,7 @@ export interface ReviewSpec {
 	/** Whether publishing sets `publishedAt` when it is empty (the first publication). */
 	stampsPublishedAt: boolean;
 	/** What the document still lacks before it may be published: field names. */
-	missing(doc: Record<string, unknown>): string[];
+	missing(doc: Record<string, unknown>): MissingField[];
 }
 
 const Review = z

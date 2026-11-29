@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import {
 	type DocumentActions,
 	documentActions,
+	newDraftAction,
 	type SaveFirstOutcome,
 	saveFirst,
 } from "./save-first";
@@ -11,7 +12,7 @@ import {
 export interface SaveFirst {
 	/** This document's REST addresses; null before it exists (autosaved collections create it on open). */
 	actions: DocumentActions | null;
-	/** Stores the form as a draft; true once the server stored it. */
+	/** Stores the form as a draft (creating the document when it does not exist yet); true once stored. */
 	saveDraft(): Promise<boolean>;
 	/** Runs `act` on the stored text: the form is saved as a draft first when it holds changes. */
 	run(act: () => Promise<void>): Promise<SaveFirstOutcome>;
@@ -28,13 +29,21 @@ export function useSaveFirst(): SaveFirst {
 		id === undefined || id === null || collectionSlug === undefined
 			? null
 			: documentActions(config.routes.api, collectionSlug, id, locale);
-	const draft = actions?.draft ?? null;
+	const draft =
+		actions !== null
+			? { action: actions.draft, method: "PATCH" as const }
+			: collectionSlug !== undefined
+				? {
+						action: newDraftAction(config.routes.api, collectionSlug, locale),
+						method: "POST" as const,
+					}
+				: null;
 
 	const saveDraft = useCallback(async (): Promise<boolean> => {
 		if (draft === null) return false;
 		const result = await submit({
-			action: draft,
-			method: "PATCH",
+			action: draft.action,
+			method: draft.method,
 			overrides: { _status: "draft" },
 			skipValidation: true,
 			disableSuccessStatus: true,

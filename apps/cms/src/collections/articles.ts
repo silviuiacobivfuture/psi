@@ -135,7 +135,7 @@ export const Articles: CollectionConfig = {
 		preview: (doc, { locale }) => previewUrl(doc.id, locale),
 		components: { edit: reviewedEditButtons },
 	},
-	versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 50 },
+	versions: { drafts: { autosave: { interval: 1500, showSaveDraftButton: true } }, maxPerDoc: 50 },
 	access: brandAccess(BRANDS),
 	hooks: {
 		beforeChange: [reviewGate(articleReview)],
