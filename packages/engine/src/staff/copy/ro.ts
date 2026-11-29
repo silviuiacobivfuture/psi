@@ -123,6 +123,16 @@ export const STAFF_RO: StaffCopy = {
 			"Abilitățile organizației: urmează-le pe cele potrivite când apare unul dintre cuvintele lor.",
 	},
 	chip: (tool, phase) => CHIPS[tool][phase === "running" ? 0 : phase === "done" ? 1 : 2],
+	chipWhy: {
+		not_found: "Nu am găsit",
+		conflict: "Ora e ocupată",
+		invalid: "Lipsește o informație",
+		unavailable: "Serviciul nu răspunde",
+		repeat: "Deja încercat",
+		tainted: "Fără modificări aici",
+		limit: "Oprit: prea mulți pași",
+		one_at_a_time: "Câte una pe rând",
+	},
 	chipFound: (tool, count) => {
 		const what = FOUND[tool];
 		if (what === undefined) return undefined;

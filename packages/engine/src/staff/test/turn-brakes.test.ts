@@ -73,6 +73,29 @@ describe("a turn's brakes", () => {
 		expect(events.filter((e) => e.type === "card" && e.card.kind === "proposal")).toHaveLength(0);
 	});
 
+	it('a refusal that is not about permission says so on its chip: never "not allowed" for a time that is taken or a thing not found', async () => {
+		const engine = await engineWith([
+			call("staffCancelAppointment", { appointmentId: "nope-1" }),
+			{ kind: "text", chunks: ["Nu am găsit programarea."] },
+		]);
+		const events = await collect(engine.chat(romanian(), { message: "anulează programarea" }));
+		const labels = tools(events, "refused").map((e) => (e.type === "tool" ? e.label : ""));
+		expect(labels).toEqual([RO.chipWhy.not_found]);
+		expect(labels.join(" ")).not.toContain("nu e permis");
+	});
+
+	it("a refusal for permission keeps the tool's own words", async () => {
+		const engine = await engineWith([
+			call("staffFindClient", { query: "maria" }),
+			{ kind: "text", chunks: ["Nu am voie."] },
+		]);
+		const port = romanian();
+		port.denied.add("findClients");
+		const events = await collect(engine.chat(port, { message: "caută maria" }));
+		const labels = tools(events, "refused").map((e) => (e.type === "tool" ? e.label : ""));
+		expect(labels).toEqual([RO.chip("findClient", "refused")]);
+	});
+
 	it("an identical call is never run twice", async () => {
 		const engine = await engineWith([
 			call("staffAgenda", { from: "2026-12-01" }),

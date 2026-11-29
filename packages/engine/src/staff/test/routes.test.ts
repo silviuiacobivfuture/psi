@@ -105,8 +105,10 @@ describe("the assistant's routes", () => {
 		const outcomeIds = new Set(
 			[...text.matchAll(/<i id="(c-[^"]+)" data-p="refused"/g)].map((m) => m[1]),
 		);
-		expect(outcomeIds.size).toBe(1);
-		expect(text).toMatch(/data-p="refused" data-n="5"/);
+		// Two outcomes, each one chip: "not found" twice, then "stopped" for the three the brakes refused.
+		expect(outcomeIds.size).toBe(2);
+		expect(text).toMatch(/data-p="refused" data-n="2"/);
+		expect(text).toMatch(/data-p="refused" data-n="3"/);
 		const runningIds = [...text.matchAll(/<i id="(c-[^"]+)" data-p="running"/g)].map((m) => m[1]);
 		expect(runningIds.length).toBeGreaterThan(0);
 		for (const r of runningIds) expect(text).toContain(`<i id="${r}" data-gone>`);

@@ -9,11 +9,12 @@ import { forgetAnswer } from "../memory";
 import { usageOf as modelUsageOf, USAGE_WAIT_MS, type UsageSource } from "../usage";
 import { matchActions } from "./actions";
 import { modelKeyOf, type StaffUsage, skillsFor, toolAllowance } from "./assistant-config";
+import type { ToolKey } from "./copy";
 import type { StaffCard, StaffEvent, StaffTurnInput } from "./events";
 import { stripTags, withoutFence } from "./fence";
 import { staffNotes } from "./prompt";
 import { finishedShort, isEmptyCard, withoutUnbackedClaims } from "./reply-guards";
-import { asksForSeveral, SESSION_KEY, type StaffSession } from "./session";
+import { asksForSeveral, RefusedOutputSchema, SESSION_KEY, type StaffSession } from "./session";
 import { outputCapOf, stepChoice } from "./step-budget";
 import { toolKeyOf } from "./tool-ids";
 
@@ -90,6 +91,19 @@ function wasRefused(result: unknown): boolean {
 		"status" in result &&
 		result.status === "refused"
 	);
+}
+
+/**
+ * A refused chip's words: the tool's own ("Programarea nu e permisă") only when the refusal is about permission;
+ * otherwise why it was refused ("Ora e ocupată"), so a taken time never reads as a missing right.
+ */
+function refusedLabel(session: StaffSession, key: ToolKey, result: unknown): string {
+	const refusal = RefusedOutputSchema.safeParse(result);
+	if (!refusal.success) return session.copy.chip(key, "refused");
+	const { reason } = refusal.data;
+	return reason === "forbidden" || reason === "not_allowed"
+		? session.copy.chip(key, "refused")
+		: session.copy.chipWhy[reason];
 }
 
 /**
@@ -236,9 +250,10 @@ export async function* runTurn(args: TurnArgs): AsyncGenerator<StaffEvent, void,
 							callId: chunk.payload.toolCallId,
 							tool,
 							phase: refused ? "refused" : "done",
-							label:
-								(found === undefined ? undefined : session.copy.chipFound(toolKey, found)) ??
-								session.copy.chip(toolKey, refused ? "refused" : "done"),
+							label: refused
+								? refusedLabel(session, toolKey, chunk.payload.result)
+								: ((found === undefined ? undefined : session.copy.chipFound(toolKey, found)) ??
+									session.copy.chip(toolKey, "done")),
 						};
 					}
 					for (const card of session.cards.splice(0)) {

@@ -57,6 +57,12 @@ export type RefusalKey =
 	| "ambiguous"
 	| "no_match";
 
+/** The refusals that are not about permission, each with its own short chip words. */
+export type ChipWhyKey = Exclude<
+	RefusalKey,
+	"forbidden" | "not_allowed" | "ambiguous" | "no_match"
+>;
+
 /** Why a turn stopped calling tools (the cap, or one refusal met twice): each said to the person in plain words. */
 export type StoppedKey = "limit" | PortRefusal | "not_allowed" | "tainted";
 export type ConfirmKey =
@@ -138,6 +144,8 @@ export interface StaffCopy {
 		skillsHeading: string;
 	};
 	chip(tool: ToolKey, phase: "running" | "done" | "refused"): string;
+	/** A refused chip's words when the refusal is not about permission: why, short ("Ora e ocupată"). */
+	chipWhy: Readonly<Record<ChipWhyKey, string>>;
 	/** What a finished chip says when the tool found nothing, or found some: undefined keeps the plain "done" words. */
 	chipFound(tool: ToolKey, count: number): string | undefined;
 	refusal: Readonly<Record<RefusalKey, string>>;

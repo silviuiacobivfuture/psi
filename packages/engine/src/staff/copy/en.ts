@@ -122,6 +122,16 @@ export const STAFF_EN: StaffCopy = {
 			"The organisation's skills: follow the fitting one when one of its words appears.",
 	},
 	chip: (tool, phase) => CHIPS[tool][phase === "running" ? 0 : phase === "done" ? 1 : 2],
+	chipWhy: {
+		not_found: "Not found",
+		conflict: "That time is taken",
+		invalid: "Something is missing",
+		unavailable: "The service is not answering",
+		repeat: "Already tried",
+		tainted: "No changes here",
+		limit: "Stopped: too many steps",
+		one_at_a_time: "One at a time",
+	},
 	chipFound: (tool, count) => {
 		const what = FOUND[tool];
 		if (what === undefined) return undefined;
