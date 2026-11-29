@@ -8,7 +8,8 @@
  * - Enter sends, Shift+Enter is a new line; the field grows with its text;
  * - the log follows the newest message unless the person scrolled up to read (in the capsule, the
  *   sheet's body is what scrolls; its keys, field and keyboard fit are the capsule's own script);
- * - on a phone the panel's height follows the visual viewport, so the keyboard never hides the field.
+ * - on a phone the panel's height follows the visual viewport, so the keyboard never hides the field;
+ * - the copy button under an answer puts its text on the clipboard.
  */
 const panel = document.getElementById("staff-assistant");
 const trigger = document.querySelector("[data-staff-trigger]");
@@ -85,3 +86,25 @@ if (panel instanceof HTMLElement && window.visualViewport) {
 	viewport.addEventListener("resize", fitHeight);
 	fitHeight();
 }
+
+// The copy button under an answer: the answer's text goes to the clipboard, and a screen reader hears it once. A
+// button, so Enter and Space press it like a click.
+document.addEventListener("click", (event) => {
+	const target = event.target;
+	const button = target instanceof Element ? target.closest("button[data-sa-copy]") : null;
+	if (!(button instanceof HTMLButtonElement)) return;
+	const answer = document.getElementById(button.dataset.saCopy ?? "");
+	if (answer === null || !navigator.clipboard) return;
+	const status = button.parentElement?.querySelector("[data-sa-copy-status]");
+	navigator.clipboard.writeText(answer.innerText.trim()).then(
+		() => {
+			button.classList.add("is-copied");
+			if (status) status.textContent = button.dataset.saCopied ?? "";
+			window.setTimeout(() => {
+				button.classList.remove("is-copied");
+				if (status) status.textContent = "";
+			}, 2000);
+		},
+		() => undefined,
+	);
+});

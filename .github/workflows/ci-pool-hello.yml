@@ -1,0 +1,32 @@
+# The shared CI pool's smoke job on the pool "shared": one job on one pool worker, reading no
+# secret and reaching nothing of an estate. psi takes part as a PUBLIC estate (SEB
+# docs/ci-pool/INTERFACES.md, decision 15): the worker joins no mesh, no OpenBao, no registry.
+# It proves the chain: the App's webhook, a worker made with the pool's label and prefix, a
+# fresh single-use runner on this repository, the job, the worker deleted. Run by hand only.
+# psi's real builds join the pool later through psi's own opt-in, not through this file.
+name: ci-pool-hello
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  hello:
+    runs-on: [self-hosted, seb-ci-pool, seb-ci-pool-shared]
+    timeout-minutes: 15
+    steps:
+      - name: The worker
+        run: |
+          set -eu
+          echo "runner ${RUNNER_NAME} at $(date -u +%FT%TZ)"
+          uname -a
+          nproc
+          free -h
+          node -v
+          go version
+          docker version --format '{{.Server.Version}}'
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: The checkout
+        run: git log -1 --format='%H %s'

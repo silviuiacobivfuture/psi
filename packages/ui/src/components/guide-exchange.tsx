@@ -10,6 +10,7 @@ import {
 import type { JSX } from "hono/jsx/jsx-runtime";
 import type { GuideLabels } from "./guide-labels";
 import { GuideMessage, type GuideMessageAction, type GuideSource } from "./guide-message";
+import { InlineMarkdown, type LinkPolicy } from "./markdown";
 
 /** What the guide is doing while it prepares an answer (the engine's optional `thinking.stage`). */
 export type ThinkingStage = NonNullable<Extract<GuideEvent, { type: "thinking" }>["stage"]>;
@@ -115,27 +116,18 @@ function safeHref(href: string): string | undefined {
 	return /^\/(?![/\\])[^\s"'<>\\]*$/.test(href) || /^#[\w-]*$/.test(href) ? href : undefined;
 }
 
+/** The guide's links: a path on this site, never another origin or a script (any other link keeps only its label). */
+const guideLink: LinkPolicy = (href) => {
+	const safe = safeHref(href);
+	return safe === undefined ? undefined : { href: safe, external: false };
+};
+
 /**
- * The little markdown a model writes inline, as elements (never as HTML): `**bold**` and
- * `[label](/path)` for a path on this site; any other link keeps only its label.
+ * The little markdown a model writes inline, as elements (never as HTML), through the one renderer every assistant
+ * shares (`./markdown`): `**bold**`, `*italic*`, `` `code` `` and `[label](/path)` for a path on this site.
  */
 export function Inline({ text }: { text: string }): JSX.Element {
-	const parts: Array<string | JSX.Element> = [];
-	const pattern = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
-	let last = 0;
-	for (const m of text.matchAll(pattern)) {
-		const at = m.index ?? 0;
-		if (at > last) parts.push(text.slice(last, at));
-		const [, bold, label, href] = m;
-		if (bold !== undefined) parts.push(<strong>{bold}</strong>);
-		else if (label !== undefined) {
-			const safe = href === undefined ? undefined : safeHref(href);
-			parts.push(safe === undefined ? label : <a href={safe}>{label}</a>);
-		}
-		last = at + m[0].length;
-	}
-	if (last < text.length) parts.push(text.slice(last));
-	return <>{parts}</>;
+	return <InlineMarkdown text={text} link={guideLink} />;
 }
 
 /**

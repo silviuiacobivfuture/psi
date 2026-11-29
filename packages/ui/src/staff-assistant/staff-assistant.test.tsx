@@ -209,7 +209,11 @@ describe("links", () => {
 });
 
 describe("the views the routes draw with", () => {
-	const views = staffViews(STAFF_EN.panel, BASE);
+	const views = staffViews(STAFF_EN.panel, BASE, {
+		timeZone: "Europe/Bucharest",
+		locale: "en-GB",
+		now: () => Date.UTC(2026, 10, 30, 7, 5),
+	});
 
 	it("the exchange is appended to the log with its message escaped and a thinking indicator", () => {
 		const patch = views.exchange({ id: "x1", message: "<b>hi</b>" });
@@ -220,17 +224,59 @@ describe("the views the routes draw with", () => {
 		expect(patch.html).toContain(STAFF_EN.panel.thinking);
 	});
 
+	it("each side is its own bubble, and the person's message carries its time in the clinic's zone", () => {
+		const html = views.exchange({ id: "x1", message: "hi" }).html;
+		expect(html).toContain('class="sa-msg sa-msg--you"');
+		expect(html).toContain('class="sa-msg sa-msg--bot"');
+		expect(html.match(/class="sa-bubble"/g)).toHaveLength(2);
+		expect(html).toContain('<time class="sa-time" datetime="2026-11-30T07:05:00.000Z">');
+		expect(html).toContain(">09:05</time>");
+		expect(html).toContain(`${STAFF_EN.panel.sentAt} `);
+	});
+
 	it("a chip is appended while running and then replaced in place", () => {
-		const running = views.chip({ id: "x1", callId: "call1", label: "Looking…", phase: "running" });
-		const done = views.chip({ id: "x1", callId: "call1", label: "Found", phase: "done" });
+		const one = { count: 1, fresh: true } as const;
+		const running = views.chip({
+			id: "x1",
+			callId: "call1",
+			label: "Looking…",
+			phase: "running",
+			...one,
+		});
+		const done = views.chip({
+			id: "x1",
+			callId: "call1",
+			label: "Found",
+			phase: "done",
+			count: 1,
+			fresh: false,
+		});
 		expect(running).toMatchObject({ selector: "#sa-chips-x1", mode: "append" });
 		expect(done.selector).toBeUndefined();
 		expect(running.html).toContain('id="sa-chip-call1"');
 		expect(done.html).toContain('id="sa-chip-call1"');
 		expect(done.html).not.toContain("sa-chip__spin");
-		expect(views.chip({ id: "x1", callId: "c", label: "No", phase: "refused" }).html).toContain(
-			"sa-chip--refused",
-		);
+		expect(
+			views.chip({ id: "x1", callId: "c", label: "No", phase: "refused", ...one }).html,
+		).toContain("sa-chip--refused");
+	});
+
+	it("the same outcome again is one chip with its count, said in words to a screen reader; a finished running chip leaves", () => {
+		const again = views.chip({
+			id: "x1",
+			callId: "c2",
+			label: "Not allowed",
+			phase: "refused",
+			count: 7,
+			fresh: false,
+		});
+		expect(again.selector).toBeUndefined();
+		expect(again.html).toContain('<span aria-hidden="true">×7</span>');
+		expect(again.html).toContain(`<span class="sa-sr">${STAFF_EN.panel.times(7)}</span>`);
+		expect(
+			views.chip({ id: "x1", callId: "c2", label: "x", phase: "done", count: 1, fresh: true }).html,
+		).not.toContain("×");
+		expect(views.chipGone({ callId: "c1" }).html).toBe('<span id="sa-chip-c1" hidden=""></span>');
 	});
 
 	it("the text replaces itself by id, in paragraphs, escaped", () => {
@@ -241,7 +287,14 @@ describe("the views the routes draw with", () => {
 	});
 
 	it("done clears the indicator; a refusal explains in the person's words", () => {
-		expect(views.done({ id: "x1" })).toMatchObject({ selector: "#sa-dots-x1", mode: "outer" });
+		const done = views.done({ id: "x1" });
+		expect(done).toMatchObject({ selector: "#sa-foot-x1", mode: "outer" });
+		expect(done.html).not.toContain("sa-dots");
+		expect(done.html).toContain('data-sa-copy="sa-text-x1"');
+		expect(done.html).toContain(`aria-label="${STAFF_EN.panel.copyAnswer}"`);
+		expect(done.html).toContain('type="button"');
+		expect(done.html).toContain('aria-live="polite"');
+		expect(done.html).toContain(">09:05</time>");
 		const refusal = views.refusal({ id: "x1", reason: "rate_limited" });
 		expect(refusal.html).toContain(esc(STAFF_EN.panel.refusals.rate_limited));
 		expect(refusal.html).toContain('role="alert"');
@@ -292,5 +345,51 @@ describe("the page script", () => {
 	it("is current: regenerate with `pnpm --filter @psi/ui build:staff-client`", () => {
 		const source = readFileSync(fileURLToPath(new URL("./client.ts", import.meta.url)), "utf8");
 		expect(STAFF_ASSISTANT_JS).toBe(compileClients([source]));
+	});
+});
+
+describe("the answer's text is markdown, drawn safely", () => {
+	const views = staffViews(STAFF_RO.panel, BASE);
+	const answer = (text: string): string => views.text({ id: "x9", text }).html;
+
+	it("a list with bold labels is a real list with bold items, after its paragraph", () => {
+		const html = answer(
+			"**Agenda** de azi:\n- **09:00** Logopedie\n- **10:00** Neurofeedback\n\nAlt paragraf.",
+		);
+		expect(html).toContain("<p><strong>Agenda</strong> de azi:</p>");
+		expect(html).toContain(
+			"<ul><li><strong>09:00</strong> Logopedie</li><li><strong>10:00</strong> Neurofeedback</li></ul>",
+		);
+		expect(html).toContain("<p>Alt paragraf.</p>");
+		expect(html).not.toContain("**");
+	});
+	it("numbered lists, line breaks, inline code and a table", () => {
+		const html = answer(
+			"1. Unu\n2. Doi\n\nRând unu\nrând doi `cod`\n\n| Ora | Client |\n|---|---|\n| 08:20 | Ana |",
+		);
+		expect(html).toContain("<ol><li>Unu</li><li>Doi</li></ol>");
+		expect(html).toContain("<p>Rând unu<br/>rând doi <code>cod</code></p>");
+		expect(html).toContain('<th scope="col">Ora</th>');
+		expect(html).toContain("<td>08:20</td><td>Ana</td>");
+	});
+	it("a console path is a link, an outside https address opens apart with no opener, anything else is only its label", () => {
+		const html = answer(
+			"[Ana](/clients/c1) [ghid](https://example.org/x) [rău](javascript:alert(1)) [mic](//evil.example)",
+		);
+		expect(html).toContain('<a href="/clients/c1">Ana</a>');
+		expect(html).toContain(
+			'<a href="https://example.org/x" target="_blank" rel="noopener noreferrer">ghid</a>',
+		);
+		expect(html).not.toContain("javascript:");
+		expect(html).not.toContain("evil.example");
+		expect(html).toContain("rău");
+	});
+	it("raw HTML and script in a reply are text, never markup", () => {
+		const html = answer('<script>alert(1)</script> <img src=x onerror="alert(2)"> **<b>x</b>**');
+		expect(html).not.toContain("<script");
+		expect(html).not.toContain("<img");
+		expect(html).not.toContain("<b>");
+		expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+		expect(html).toContain("<strong>&lt;b&gt;x&lt;/b&gt;</strong>");
 	});
 });

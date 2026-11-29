@@ -49,6 +49,8 @@ export interface StaffSession {
 	readonly calls: Map<string, number>;
 	/** Changes asked for again this turn that already had an open card: they count as prepared, with no second card. */
 	readonly reused: { count: number };
+	/** The turn's brakes on calling tools (see `guardedRun`). */
+	readonly brake: TurnBrake;
 	/** What this turn has read that strangers wrote (website requests): while set, no change is prepared but marking those requests handled. */
 	readonly taint: { stranger: boolean };
 	/** What the person may do here, loaded once per turn; undefined when the service could not say. */
@@ -59,6 +61,42 @@ export interface StaffSession {
 	allow: ReadonlySet<string> | undefined;
 	/** This person's recent reads (short-lived, never shared, forgotten on any change of theirs). */
 	readonly reads: ReadCache;
+}
+
+/** Why a turn stopped calling tools: the cap, or the same refusal twice. */
+export type StopReason = "limit" | PortRefusal | "not_allowed" | "tainted";
+
+/**
+ * The brakes of one turn: how many tools it called, which refusals it met, whether it stopped, how many changes it
+ * prepared, and whether the person asked for several in the message.
+ */
+export interface TurnBrake {
+	calls: number;
+	readonly refusals: Map<string, number>;
+	stop: StopReason | undefined;
+	prepared: number;
+	several: boolean;
+}
+
+/** Most tool calls one turn may make; past it the turn answers with what it has. */
+export const MAX_CALLS_PER_TURN = 6;
+
+/** A message that asks for more than one thing ("a1 și a2", "trei programări", "every Monday"): it may prepare several changes. */
+const SEVERAL =
+	/(^|[\s,(])(și|si|and|plus|toate|toți|toti|fiecare|ambele|both|all|each|every|mai multe|several|două|doua|trei|patru|cinci|two|three|four|five|serie|series|săptămânal|saptamanal|weekly)(?=$|[\s,.!?)])/i;
+
+export function asksForSeveral(message: string): boolean {
+	return SEVERAL.test(message);
+}
+
+export function newBrake(message: string): TurnBrake {
+	return {
+		calls: 0,
+		refusals: new Map(),
+		stop: undefined,
+		prepared: 0,
+		several: asksForSeveral(message),
+	};
 }
 
 const AmbiguousSchema = z.object({
@@ -78,6 +116,8 @@ export const RefusedOutputSchema = z.object({
 		"not_allowed",
 		"repeat",
 		"tainted",
+		"limit",
+		"one_at_a_time",
 	]),
 	explanation: z.string(),
 });
@@ -98,8 +138,8 @@ export type ToolRun<O> =
 			subjects?: ReadonlyArray<string>;
 	  };
 
-/** The same tool with the same input more often than this in one turn is a loop, not progress. */
-const MAX_SAME_CALLS = 2;
+/** The same tool with the same input more often than this in one turn is a loop, not progress: never twice. */
+const MAX_SAME_CALLS = 1;
 
 function repeated(session: StaffSession, id: string, input: unknown): number {
 	const key = `${id}:${JSON.stringify(input)}`;
@@ -140,22 +180,28 @@ export async function guardedRun<O>(
 	/** What a final refusal blocks for the rest of the turn: the tool, or (a discovery call) the one thing it named. */
 	blockAs: string = id,
 ): Promise<O | RefusedOutput> {
-	const refuse = (reason: PortRefusal | "not_allowed" | "repeat" | "tainted"): RefusedOutput => ({
+	const refuse = (
+		reason: PortRefusal | "not_allowed" | "repeat" | "tainted" | "limit" | "one_at_a_time",
+	): RefusedOutput => ({
 		status: "refused",
 		reason,
 		explanation: session.copy.refusal[reason],
 	});
-	const again = input === undefined ? 0 : repeated(session, id, input);
-	if (session.blocked.has(blockAs) || again > MAX_SAME_CALLS) {
-		await record(session, {
-			tool: id,
-			phase: "refused",
-			outcome: "refused",
-			subjects: [],
-			reason: "repeat",
-		});
-		return refuse("repeat");
+	const braked = async (reason: "repeat" | "limit" | "one_at_a_time"): Promise<RefusedOutput> => {
+		await record(session, { tool: id, phase: "refused", outcome: "refused", subjects: [], reason });
+		return refuse(reason);
+	};
+	const { brake } = session;
+	// Stopped (the cap, or the same refusal twice): nothing more is run this turn.
+	if (brake.stop !== undefined) return braked("limit");
+	if (brake.calls >= MAX_CALLS_PER_TURN) {
+		brake.stop = "limit";
+		return braked("limit");
 	}
+	brake.calls += 1;
+	const again = input === undefined ? 0 : repeated(session, id, input);
+	if (session.blocked.has(blockAs) || again > MAX_SAME_CALLS) return braked("repeat");
+	if (phase === "propose" && brake.prepared >= 1 && !brake.several) return braked("one_at_a_time");
 	let run: ToolRun<O>;
 	try {
 		run = await work();
@@ -165,6 +211,12 @@ export async function guardedRun<O>(
 	}
 	if (!run.ok) {
 		if (FINAL.has(run.reason)) session.blocked.add(blockAs);
+		// The same refusal twice for the same thing (the tool; for discovery, the route it named): asking a third way
+		// will not change it, so the turn stops trying.
+		const seen = `${blockAs}:${run.reason}`;
+		const times = (brake.refusals.get(seen) ?? 0) + 1;
+		brake.refusals.set(seen, times);
+		if (times >= 2) brake.stop = run.reason;
 		await record(session, {
 			tool: id,
 			phase: "refused",
@@ -174,6 +226,7 @@ export async function guardedRun<O>(
 		});
 		return refuse(run.reason);
 	}
+	if (run.proposalId !== undefined) brake.prepared += 1;
 	session.cards.push(...(run.cards ?? []));
 	const ambiguous = AmbiguousSchema.safeParse(run.output);
 	if (ambiguous.success) {

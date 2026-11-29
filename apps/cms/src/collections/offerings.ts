@@ -37,7 +37,7 @@ export const offeringReview: ReviewSpec = {
 			currency: "RON",
 			...(typeof doc.price === "object" ? doc.price : {}),
 		});
-		return p.success ? [] : ["price"];
+		return p.success ? [] : ["price" as const];
 	},
 };
 
@@ -59,7 +59,7 @@ export const Offerings: CollectionConfig = {
 		baseListFilter: brandListFilter(BRANDS),
 		components: { edit: reviewedEditButtons },
 	},
-	versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 50 },
+	versions: { drafts: { autosave: { interval: 1500, showSaveDraftButton: true } }, maxPerDoc: 50 },
 	access: brandAccess(BRANDS),
 	indexes: [{ fields: ["brand", "slug"], unique: true }],
 	hooks: {

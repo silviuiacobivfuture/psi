@@ -9,15 +9,22 @@ import { forgetAnswer } from "../memory";
 import { usageOf as modelUsageOf, USAGE_WAIT_MS, type UsageSource } from "../usage";
 import { matchActions } from "./actions";
 import { modelKeyOf, type StaffUsage, skillsFor, toolAllowance } from "./assistant-config";
+import type { ToolKey } from "./copy";
 import type { StaffCard, StaffEvent, StaffTurnInput } from "./events";
 import { stripTags, withoutFence } from "./fence";
 import { staffNotes } from "./prompt";
 import { finishedShort, isEmptyCard, withoutUnbackedClaims } from "./reply-guards";
-import { SESSION_KEY, type StaffSession } from "./session";
+import { asksForSeveral, RefusedOutputSchema, SESSION_KEY, type StaffSession } from "./session";
 import { outputCapOf, stepChoice } from "./step-budget";
 import { toolKeyOf } from "./tool-ids";
 
 const FIRST_CHUNK_MS = 15_000;
+
+/**
+ * A tool call written out as text (`<tool_call>`, `<function=…>`): what a model does when it wants one more call on the
+ * step that has no tools. It is never an answer, and never kept, or the next turn imitates it.
+ */
+const WRITTEN_CALL = /<\/?tool_call>|<function=/i;
 
 /**
  * The provider caches everything up to here: the standing instructions (the organisation's version of them, its skills)
@@ -87,6 +94,19 @@ function wasRefused(result: unknown): boolean {
 }
 
 /**
+ * A refused chip's words: the tool's own ("Programarea nu e permisă") only when the refusal is about permission;
+ * otherwise why it was refused ("Ora e ocupată"), so a taken time never reads as a missing right.
+ */
+function refusedLabel(session: StaffSession, key: ToolKey, result: unknown): string {
+	const refusal = RefusedOutputSchema.safeParse(result);
+	if (!refusal.success) return session.copy.chip(key, "refused");
+	const { reason } = refusal.data;
+	return reason === "forbidden" || reason === "not_allowed"
+		? session.copy.chip(key, "refused")
+		: session.copy.chipWhy[reason];
+}
+
+/**
  * One streamed turn. The text goes out as the model writes it; a tool call resets any preamble,
  * shows its chip and, once the tool returned, the cards it produced (built from the tool's data,
  * not from the model's words). A failed turn ends in a refusal and its answer is removed from the
@@ -107,6 +127,7 @@ export async function* runTurn(args: TurnArgs): AsyncGenerator<StaffEvent, void,
 	let failed = false;
 	let retry = false;
 	let produced = false;
+	let written = false;
 	let proposed = 0;
 	/** Cards with nothing in them wait for the end: shown once, and not at all when the words say it. */
 	const emptyCards: Array<StaffCard> = [];
@@ -121,6 +142,7 @@ export async function* runTurn(args: TurnArgs): AsyncGenerator<StaffEvent, void,
 			? args.detector.detect(input.message)
 			: undefined;
 		session.allow = toolAllowance(skillsFor(session.config.skills, input.message));
+		session.brake.several = asksForSeveral(input.message);
 		const output = await within(
 			agent.stream([{ role: "user", content: input.message }], {
 				instructions: {
@@ -146,7 +168,11 @@ export async function* runTurn(args: TurnArgs): AsyncGenerator<StaffEvent, void,
 				maxSteps: steps,
 				// The last step has no tools, nor does one after the turn used its tokens per request: the turn ends in
 				// words, never in one more call.
-				prepareStep: ({ stepNumber, steps: done }) => stepChoice(settings, stepNumber, done),
+				// A braked turn (the cap, the same refusal twice) has no more tool rounds: it ends in words.
+				prepareStep: ({ stepNumber, steps: done }) =>
+					session.brake.stop === undefined
+						? stepChoice(settings, stepNumber, done)
+						: { toolChoice: "none" as const },
 				maxProcessorRetries: 0,
 				abortSignal: controller.signal,
 				modelSettings: {
@@ -184,6 +210,10 @@ export async function* runTurn(args: TurnArgs): AsyncGenerator<StaffEvent, void,
 				const chunk = next.value;
 				if (chunk.type === "text-delta") {
 					raw += chunk.payload.text;
+					if (written || WRITTEN_CALL.test(raw)) {
+						written = true;
+						continue;
+					}
 					const clean = withoutFence(raw).trimStart();
 					const delta = clean.slice(shown.length);
 					if (delta !== "") {
@@ -220,9 +250,10 @@ export async function* runTurn(args: TurnArgs): AsyncGenerator<StaffEvent, void,
 							callId: chunk.payload.toolCallId,
 							tool,
 							phase: refused ? "refused" : "done",
-							label:
-								(found === undefined ? undefined : session.copy.chipFound(toolKey, found)) ??
-								session.copy.chip(toolKey, refused ? "refused" : "done"),
+							label: refused
+								? refusedLabel(session, toolKey, chunk.payload.result)
+								: ((found === undefined ? undefined : session.copy.chipFound(toolKey, found)) ??
+									session.copy.chip(toolKey, "done")),
 						};
 					}
 					for (const card of session.cards.splice(0)) {
@@ -245,7 +276,7 @@ export async function* runTurn(args: TurnArgs): AsyncGenerator<StaffEvent, void,
 		}
 		// A held-back partial tag that never completed is plain text after all.
 		const whole = stripTags(raw).trimStart();
-		if (whole.length > shown.length && whole.startsWith(shown)) {
+		if (!written && whole.length > shown.length && whole.startsWith(shown)) {
 			yield { type: "text", delta: whole.slice(shown.length) };
 			shown = whole;
 		}
@@ -253,7 +284,12 @@ export async function* runTurn(args: TurnArgs): AsyncGenerator<StaffEvent, void,
 			shown = text;
 			yield { type: "replace", text };
 		};
-		if (finish !== "stop") {
+		if (written) {
+			// Not an answer: the person is told no result was reached, and the reply is forgotten (finally).
+			failed = true;
+			args.onFailure("model", new Error("the model wrote its tool calls as text"));
+			yield* replace(session.copy.stoppedShort);
+		} else if (finish !== "stop") {
 			// Out of tokens or steps, or the stream just ended: an answer that stopped is said to have
 			// stopped, never passed off as whole; nothing at all from a model that never answered is a failure.
 			if (shown.trim() === "" && !produced)
@@ -278,6 +314,14 @@ export async function* runTurn(args: TurnArgs): AsyncGenerator<StaffEvent, void,
 			const listed = await session.port.listActions(input.page ?? session.page);
 			const found = listed.ok ? matchActions(listed.value, input.message).slice(0, 3) : [];
 			if (found.length > 0) yield* replace(session.copy.actionsExist(found.map((a) => a.label)));
+		}
+		// Braked: the person is told, in plain words, why it stopped and what to do next.
+		const stopped = session.brake.stop;
+		if (stopped !== undefined && !failed) {
+			const why = session.copy.stopped[stopped];
+			yield* replace(
+				shown.trim() === "" || shown === session.copy.stoppedShort ? why : `${shown}\n\n${why}`,
+			);
 		}
 		// One empty result card at most, and only when the words do not already say it.
 		const [empty] = emptyCards;

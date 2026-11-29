@@ -52,8 +52,19 @@ export type RefusalKey =
 	| "not_allowed"
 	| "tainted"
 	| "repeat"
+	| "limit"
+	| "one_at_a_time"
 	| "ambiguous"
 	| "no_match";
+
+/** The refusals that are not about permission, each with its own short chip words. */
+export type ChipWhyKey = Exclude<
+	RefusalKey,
+	"forbidden" | "not_allowed" | "ambiguous" | "no_match"
+>;
+
+/** Why a turn stopped calling tools (the cap, or one refusal met twice): each said to the person in plain words. */
+export type StoppedKey = "limit" | PortRefusal | "not_allowed" | "tainted";
 export type ConfirmKey =
 	| "done"
 	| PortRefusal
@@ -85,6 +96,13 @@ export interface PanelCopy {
 	thinking: string;
 	suggestions: string;
 	newChat: string;
+	/** The copy button under an answer, and what it says once the answer is on the clipboard. */
+	copyAnswer: string;
+	copied: string;
+	/** A chip that stands for the same outcome several times: "3 ori". */
+	times: (n: number) => string;
+	/** Read out before a message's time: "Trimis la". */
+	sentAt: string;
 	refusals: Record<TurnRefusal, string>;
 	sheetLabel: string;
 	undo: string;
@@ -126,6 +144,8 @@ export interface StaffCopy {
 		skillsHeading: string;
 	};
 	chip(tool: ToolKey, phase: "running" | "done" | "refused"): string;
+	/** A refused chip's words when the refusal is not about permission: why, short ("Ora e ocupată"). */
+	chipWhy: Readonly<Record<ChipWhyKey, string>>;
 	/** What a finished chip says when the tool found nothing, or found some: undefined keeps the plain "done" words. */
 	chipFound(tool: ToolKey, count: number): string | undefined;
 	refusal: Readonly<Record<RefusalKey, string>>;
@@ -305,6 +325,8 @@ export interface StaffCopy {
 	actionsExist(labels: ReadonlyArray<string>): string;
 	/** The reply when the turn ran out of steps or the model went quiet before saying anything. */
 	stoppedShort: string;
+	/** Why the assistant stopped trying, and what the person can do instead. */
+	stopped: Readonly<Record<StoppedKey, string>>;
 	/** Added after a reply that stopped before its end. */
 	cutShort: string;
 	/** Said when the turn ended with a card waiting and no words. */

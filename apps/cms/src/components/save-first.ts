@@ -30,6 +30,22 @@ export async function saveFirst(steps: SaveFirstSteps): Promise<SaveFirstOutcome
 	return "saved-then-acted";
 }
 
+/** Save draft on a document not created yet (Payload's own Save draft button's address). */
+export function newDraftAction(apiRoute: string, collectionSlug: string, locale: string): string {
+	return formatAdminURL({
+		apiRoute,
+		path: `/${collectionSlug}?${new URLSearchParams({ locale, depth: "0", "fallback-locale": "null", draft: "true" })}`,
+	});
+}
+
+/** What the editor is told after Publish: published, refused with the draft kept, or unsaved. */
+export type PublishNotice = "published" | "draft-kept" | "unsaved";
+
+export function afterPublish(outcome: SaveFirstOutcome, published: boolean): PublishNotice {
+	if (outcome === "kept-unsaved") return "unsaved";
+	return published ? "published" : "draft-kept";
+}
+
 /** One document's REST addresses, as Payload's own Save draft and Publish buttons build them. */
 export interface DocumentActions {
 	/** Save the form as a draft of this document, in the locale being edited. */

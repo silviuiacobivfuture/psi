@@ -3,9 +3,12 @@ import { z } from "zod";
 import { can, subjectOf } from "../authz/access";
 import { BRANDS } from "../authz/types";
 import { say } from "../labels";
-import { allApproved, describeRefusal, publishRefusals, staleApproval } from "./decide";
+import { approversFor } from "./approvers";
+import { allApproved, publishRefusals, staleApproval } from "./decide";
 import { DRAFT_SAVE, isDraftSave, isLive, WAS_LIVE } from "./live";
 import { keepingLocale } from "./locale-safe";
+import { peopleStore, profileFor } from "./profile";
+import { publishRefusalMessage } from "./refusal";
 import {
 	flattenLocale,
 	LOCALES,
@@ -22,6 +25,20 @@ const Workflow = z
 	.object({ stage: z.enum(STAGES).nullish() })
 	.passthrough()
 	.nullish();
+
+const AccountName = z.object({ name: z.string().nullish() });
+const Ref = z.union([z.number(), z.string(), z.object({ id: z.union([z.number(), z.string()]) })]);
+/** Who wrote and who submitted the text: they never approve it. */
+const Author = z
+	.object({
+		authorUser: Ref.nullish(),
+		workflow: z.object({ submittedBy: Ref.nullish() }).passthrough().nullish(),
+	})
+	.passthrough();
+function idOf(v: z.infer<typeof Ref> | null | undefined): string | null {
+	if (v === null || v === undefined) return null;
+	return typeof v === "object" ? String(v.id) : String(v);
+}
 
 /** Set by the review endpoints so their own write is not treated as an edit. */
 export const REVIEW_ACTION = "psiReviewAction";
@@ -74,12 +91,17 @@ function byLocale(
 /**
  * beforeChange for every reviewed collection (ported from the stopped CMS slice; the workflow
  * stage is new):
- *  1. on create, records the author and starts the workflow at `draft`;
+ *  1. on create, records the author (the account, and the byline's People profile by default) and
+ *     starts the workflow at `draft`;
  *  2. a write in any shape other than one locale (`?locale=all`, an unknown code) is refused;
  *  3. an edit to an approved locale sends that locale back to `pending`, and an approved text
  *     back to `in_review`;
  *  4. publishing needs `publish` on the brand, a complete document, both locales, and (when
- *     review is required) every locale approved with a matching hash. Each refusal is named.
+ *     review is required) every locale approved with a matching hash. The refusal says, in plain
+ *     words, what is missing, the next step and who may approve (refusal.ts).
+ *
+ * A draft save (Save draft, autosave, the review endpoints' writes) is never refused for the
+ * text's review state: only publishing is gated.
  */
 export function reviewGate(spec: ReviewSpec): CollectionBeforeChangeHook {
 	return async ({ data, originalDoc, req, operation }) => {
@@ -88,6 +110,18 @@ export function reviewGate(spec: ReviewSpec): CollectionBeforeChangeHook {
 		const subject = subjectOf(req.user);
 		if (operation === "create") {
 			if (subject !== null) out.authorUser = Number(subject.userId);
+			// The byline's author defaults to the person writing it (their People profile).
+			if (
+				subject !== null &&
+				spec.signsReviewer &&
+				(out.author === null || out.author === undefined)
+			) {
+				out.author = await profileFor(peopleStore(req), {
+					...AccountName.parse(req.user ?? {}),
+					id: subject.userId,
+					email: subject.email,
+				});
+			}
 			out.workflow = { stage: "draft" };
 		}
 		const locale = LocaleValue.safeParse(req.locale);
@@ -135,14 +169,20 @@ export function reviewGate(spec: ReviewSpec): CollectionBeforeChangeHook {
 		const refusals = publishRefusals(spec, locales);
 		if (missing.length > 0 || refusals.length > 0) {
 			const clinical = spec.clinical(merged);
-			const parts = [
-				...missing.map((f) => `${f}: ${say("missing", lang)}`),
-				...refusals.map((r) => describeRefusal(r, lang, clinical)),
-			];
-			throw new APIError(`${say("cannotPublish", lang)}: ${parts.join("; ")}`, 400, {
-				missing,
-				refusals,
-			});
+			const author = Author.parse(merged);
+			const approvers = await approversFor(
+				req,
+				clinical ? "clinical_review" : "publish",
+				brand.data,
+				[idOf(author.authorUser), idOf(author.workflow?.submittedBy)].flatMap((v) =>
+					v === null ? [] : [v],
+				),
+			);
+			const message = publishRefusalMessage(
+				{ missing, refusals, clinical, stage, approvers },
+				lang,
+			);
+			throw new APIError(message, 400, { missing, refusals });
 		}
 		if (spec.stampsPublishedAt && !merged.publishedAt) {
 			out.publishedAt = new Date().toISOString();

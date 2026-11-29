@@ -1,0 +1,166 @@
+/*
+ * The assistant's conversation, readable: each side its own bubble, the answer's markdown as real paragraphs, lists
+ * and tables, a small time under every message, a copy button under an answer, and the typing dots while it is
+ * written. Colours only from token roles; motion only where reduced motion is not asked for.
+ */
+.sa-msg--you {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: var(--space-1);
+}
+.sa-msg--you .sa-bubble {
+	max-width: 100%;
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-md) var(--radius-md) var(--radius-sm) var(--radius-md);
+	background: var(--app, var(--accent));
+	color: var(--on-app, var(--on-accent));
+}
+.sa-msg--bot .sa-bubble {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	padding: var(--space-2) var(--space-3);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-md) var(--radius-md) var(--radius-md) var(--radius-sm);
+	background: var(--surface-1);
+	color: var(--ink);
+}
+.sa-msg--bot .sa-bubble:has(.sa-text:empty):has(.sa-cards:empty):has([id^="sa-status-"]:empty) {
+	display: none;
+}
+.sa-text:empty {
+	display: none;
+}
+
+/* the answer's markdown */
+.sa-text {
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+}
+.sa-text > * + * {
+	margin-top: var(--space-2);
+}
+.sa-text p {
+	margin: 0;
+}
+.sa-text ul,
+.sa-text ol {
+	margin: 0;
+	padding-left: 1.4em;
+}
+.sa-text ul {
+	list-style: disc;
+}
+.sa-text ol {
+	list-style: decimal;
+}
+.sa-text li + li {
+	margin-top: var(--space-1);
+}
+.sa-text li::marker {
+	color: var(--ink-muted);
+}
+.sa-text strong {
+	font-weight: 650;
+	color: var(--ink);
+}
+.sa-text .md-heading {
+	margin-top: var(--space-3);
+}
+.sa-text code,
+.sa-text pre {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.92em;
+	background: var(--surface-2);
+	border-radius: var(--radius-sm);
+}
+.sa-text code {
+	padding: 0 0.3em;
+}
+.sa-text pre {
+	margin: 0;
+	padding: var(--space-2);
+	overflow-x: auto;
+}
+.sa-text pre code {
+	padding: 0;
+	background: none;
+}
+.sa-text a {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.sa-text .md-table {
+	overflow-x: auto;
+}
+.sa-text table {
+	border-collapse: collapse;
+	width: 100%;
+	font-size: 13px;
+}
+.sa-text th,
+.sa-text td {
+	padding: var(--space-1) var(--space-2);
+	border-bottom: 1px solid var(--line-strong);
+	text-align: left;
+	vertical-align: top;
+}
+.sa-text th {
+	color: var(--ink-muted);
+	font-weight: 600;
+}
+
+/* the time, the copy button, the typing dots */
+.sa-foot {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 24px;
+}
+.sa-time {
+	font-size: 11px;
+	color: var(--ink-muted);
+	font-variant-numeric: tabular-nums;
+}
+.sa-copy {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 24px;
+	min-height: 24px;
+	padding: 2px;
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: var(--ink-muted);
+	cursor: pointer;
+}
+.sa-copy:hover {
+	border-color: var(--line-strong);
+	color: var(--ink);
+}
+.sa-copy.is-copied {
+	color: var(--status-attended, var(--accent));
+}
+.sa-msg--bot:has(.sa-text:empty) .sa-copy {
+	display: none;
+}
+
+/* a chip standing for the same outcome several times */
+.sa-chip__count {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.sa-x {
+		animation: sa-arrive 160ms ease-out;
+	}
+	@keyframes sa-arrive {
+		from {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+	}
+}

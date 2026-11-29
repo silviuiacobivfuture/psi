@@ -7,6 +7,7 @@ import {
 	type StaffPort,
 	staffCopy,
 } from "@psi/engine/staff";
+import { APP_DEFAULTS } from "@psi/notify";
 import { ROUTES } from "@psi/scheduling-sdk/contract";
 import { staffViews } from "@psi/ui/staff-assistant";
 import { Hono } from "hono";
@@ -16,7 +17,7 @@ import type { Env } from "../app";
 import { backPath } from "../lib/back";
 import { at, localeFrom } from "../lib/i18n";
 import { m } from "../paraglide/messages.js";
-import { AssistantModeSchema } from "../port/schema";
+import { type AppSlug, AssistantModeSchema } from "../port/schema";
 import { createActionsSource } from "./actions-source";
 import { staffMemoryFrom } from "./memory";
 import { chooseAssistantMode } from "./mode";
@@ -88,14 +89,24 @@ export function pageOf(path: string, date: string | undefined): StaffPage {
 	return { screen, ...(date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date) ? {} : { date }) };
 }
 
+/** The clinic's time zone; the views are only ever drawn behind the sign-in, where the app is known. */
+function timeZoneOf(app: AppSlug | undefined): string {
+	if (app === undefined)
+		throw new Error("the assistant's views were drawn outside the console's sign-in");
+	return APP_DEFAULTS[app].timeZone;
+}
+
 /** Mounts the assistant's routes behind the console's sign-in: the person's port is made per request. */
 export function mountAssistant(app: Hono<Env>, engine: StaffEngine): void {
 	const ports = new WeakMap<Request, StaffPort>();
+	// The app of each request, for the views' clock (the clinic's own time zone).
+	const apps = new WeakMap<Request, AppSlug>();
 	const sub = new Hono<Env>();
 	sub.use("*", async (c, next) => {
 		const ctx = c.var.ctx;
 		// The roles in force for this request: the viewed role's while viewing as someone else.
 		const roles = ctx.caps.roles;
+		apps.set(c.req.raw, ctx.app);
 		ports.set(
 			c.req.raw,
 			createStaffPort({
@@ -128,7 +139,14 @@ export function mountAssistant(app: Hono<Env>, engine: StaffEngine): void {
 	sub.route(
 		"/",
 		createStaffAssistantRoutes((c) => ports.get(c.req.raw), engine, {
-			views: (c) => staffViews(staffCopy(localeFrom(getCookie(c, "lang"))).panel, ASSISTANT_BASE),
+			// Times in the clinic's own zone, in the person's language.
+			views: (c) => {
+				const locale = localeFrom(getCookie(c, "lang"));
+				return staffViews(staffCopy(locale).panel, ASSISTANT_BASE, {
+					timeZone: timeZoneOf(apps.get(c.req.raw)),
+					locale,
+				});
+			},
 		}),
 	);
 	app.route(ASSISTANT_BASE, sub);

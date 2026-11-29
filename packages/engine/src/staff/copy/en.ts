@@ -122,6 +122,16 @@ export const STAFF_EN: StaffCopy = {
 			"The organisation's skills: follow the fitting one when one of its words appears.",
 	},
 	chip: (tool, phase) => CHIPS[tool][phase === "running" ? 0 : phase === "done" ? 1 : 2],
+	chipWhy: {
+		not_found: "Not found",
+		conflict: "That time is taken",
+		invalid: "Something is missing",
+		unavailable: "The service is not answering",
+		repeat: "Already tried",
+		tainted: "No changes here",
+		limit: "Stopped: too many steps",
+		one_at_a_time: "One at a time",
+	},
 	chipFound: (tool, count) => {
 		const what = FOUND[tool];
 		if (what === undefined) return undefined;
@@ -137,6 +147,9 @@ export const STAFF_EN: StaffCopy = {
 		unavailable: "The scheduling service is not answering right now.",
 		not_allowed: "Your role does not have this permission.",
 		repeat: "I already tried exactly that; the result does not change.",
+		limit: "I stopped here: this message already used its steps.",
+		one_at_a_time:
+			"I already prepared one change in this message; confirm it, or ask me for the next one separately.",
 		tainted:
 			"I read text written by strangers on the website; I prepare no changes in this message. Ask me separately for what you want done.",
 		ambiguous: "There are several matches; pick one.",
@@ -401,6 +414,24 @@ export const STAFF_EN: StaffCopy = {
 			? "If I cannot help with this, the organisation's Owner or an Admin can: ask them directly."
 			: `If I cannot help with this, a person can: ${contact}.`,
 	summaryHeading: "Summary of the conversation so far:",
+	stopped: {
+		limit:
+			"I stopped after a few steps so as not to repeat the same attempts. Tell me more precisely what you want (the client, the service, the day and the time) and I will try once.",
+		forbidden:
+			"Your role does not have the permission for this, so I stopped trying. An administrator of the organisation can grant it in Settings › Roles.",
+		not_allowed:
+			"Your role does not have the permission for this, so I stopped trying. An administrator of the organisation can grant it in Settings › Roles.",
+		not_found:
+			"I could not find what you asked for (the client, the therapist, the service or the appointment), twice. Give me the exact name or pick from the list.",
+		conflict:
+			"The time you asked for overlaps with something in the calendar, twice in a row, so I stopped. Ask me for the free times (for example “free times for speech therapy this week”) or give me another day and time.",
+		invalid:
+			"Something is missing or wrong (the client, the service, the day or the time). Tell me what is missing and I will try again.",
+		unavailable:
+			"The scheduling service is not answering right now. Try again in a few minutes or use the app's screens.",
+		tainted:
+			"I read text written by strangers on the website, so I prepare no changes in this message. Ask me separately for what you want done.",
+	},
 	stoppedShort:
 		"I did not get to a result. Tell me more precisely what you want me to do, or try again.",
 	panel: {
@@ -424,6 +455,10 @@ export const STAFF_EN: StaffCopy = {
 		thinking: "Thinking…",
 		suggestions: "Suggestions",
 		newChat: "New conversation",
+		copyAnswer: "Copy the answer",
+		copied: "Copied",
+		times: (n) => `${n} times`,
+		sentAt: "Time",
 		refusals: {
 			no_principal: "I cannot identify you. Sign in again.",
 			rate_limited: "Too many messages in a short time. Try again in a minute.",

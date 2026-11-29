@@ -25,6 +25,7 @@ const Status = z.object({
 	clinical: z.boolean(),
 	locales: z.object({ ro: Locale, en: Locale }),
 	can: z.object({ submit: z.boolean(), decide: z.boolean(), publish: z.boolean() }),
+	approvers: z.array(z.string()),
 	trail: z.array(
 		z.object({
 			action: z.string(),
@@ -147,6 +148,13 @@ export function ReviewPanel(): ReactElement | null {
 						</button>
 					</div>
 				</>
+			) : null}
+			{status.stage !== "approved" ? (
+				<p style={muted}>
+					{status.approvers.length > 0
+						? `${say("approvers")}: ${status.approvers.join(", ")}`
+						: say("noApprovers")}
+				</p>
 			) : null}
 			{status.stage === "in_review" && !status.can.decide ? (
 				<p style={muted}>{say("authorHint")}</p>

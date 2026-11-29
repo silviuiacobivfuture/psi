@@ -2,6 +2,7 @@ import type { Endpoint } from "payload";
 import { z } from "zod";
 import { can, subjectOf } from "../authz/access";
 import { BRANDS } from "../authz/types";
+import { approversFor } from "./approvers";
 import { freshlyApproved } from "./decide";
 import { keepingLocale } from "./locale-safe";
 import { flattenLocale, LOCALES, type ReviewSpec, reviewOf } from "./spec";
@@ -9,7 +10,8 @@ import { flattenLocale, LOCALES, type ReviewSpec, reviewOf } from "./spec";
 /**
  * GET /api/review/:collection/:id/status — what the review panel shows: the stage, each locale's
  * review, the editorial log of this document, and which actions THIS person may take (so an
- * author never sees approve buttons). It needs `read` on the brand; it decides nothing.
+ * author never sees approve buttons) and who may approve it. It needs `read` on the brand; it
+ * decides nothing.
  */
 const Doc = z
 	.object({
@@ -78,9 +80,14 @@ export function statusEndpoint(specs: ReadonlyArray<ReviewSpec>): Endpoint {
 			if (!(await can(req, "read", doc.brand))) return Response.json({}, { status: 403 });
 			const clinical = spec.clinical(all);
 			const stage = doc.workflow?.stage ?? "draft";
-			const ownText =
-				idOf(doc.authorUser) === subject.userId ||
-				idOf(doc.workflow?.submittedBy) === subject.userId;
+			const writers = [idOf(doc.authorUser), idOf(doc.workflow?.submittedBy)];
+			const ownText = writers.includes(subject.userId);
+			const approvers = await approversFor(
+				req,
+				clinical ? "clinical_review" : "publish",
+				doc.brand,
+				writers.flatMap((w) => (w === null ? [] : [w])),
+			);
 			const locales = Object.fromEntries(
 				LOCALES.map((l) => {
 					const flat = z.record(z.unknown()).parse(flattenLocale(all, l));
@@ -131,6 +138,7 @@ export function statusEndpoint(specs: ReadonlyArray<ReviewSpec>): Endpoint {
 						(await can(req, clinical ? "clinical_review" : "publish", doc.brand)),
 					publish: stage === "approved" && (await can(req, "publish", doc.brand)),
 				},
+				approvers,
 				trail,
 			});
 		},
