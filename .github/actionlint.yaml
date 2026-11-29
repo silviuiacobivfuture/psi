@@ -1,4 +1,7 @@
-# The estate's runners: SEB's ARC runner scale set on the cluster (pieces/arc-runners).
+# The estate's runners: SEB's ARC runner scale set on the cluster (pieces/arc-runners), and the
+# shared CI pool's workers on the pool "shared" (SEB docs/ci-pool), used by ci-pool-hello only.
 self-hosted-runner:
   labels:
     - k8s
+    - seb-ci-pool
+    - seb-ci-pool-shared
