@@ -32,3 +32,17 @@ jobs:
           d="$(mktemp -d)"; printf 'FROM busybox:1.37\nRUN echo built > /b\n' > "$d/Dockerfile"; DOCKER_BUILDKIT=1 docker build -q -t probe:run "$d" && echo BUILD-RUN-OK || true
           d2="$(mktemp -d)"; echo hi > "$d2/f"; printf 'FROM scratch\nCOPY f /f\n' > "$d2/Dockerfile"; docker build -q -t probe:copy "$d2" && echo BUILD-COPY-OK || true
           cid="$(docker create busybox:1.37 true)" && docker export "$cid" | tar -t | head -2 && docker rm "$cid" && echo EXPORT-OK || true
+      - name: podman inside a docker container holding SYS_ADMIN
+        continue-on-error: true
+        run: |
+          set -x
+          mkdir -p "$RUNNER_TEMP/b" && echo hi > "$RUNNER_TEMP/b/f" && printf 'FROM scratch\nCOPY f /f\n' > "$RUNNER_TEMP/b/Containerfile"
+          docker run --rm --cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined \
+            -e STORAGE_DRIVER=vfs -v "$RUNNER_TEMP/b:/b" quay.io/podman/stable:v5.6 sh -c '
+            podman pull -q docker.io/library/busybox:1.37 >/dev/null && echo PULL-OK
+            cid=$(podman create docker.io/library/busybox:1.37 true) && podman export $cid | tar -t | head -1 && echo EXPORT-OK
+            podman build -q --squash-all --format oci --timestamp 0 -t p:1 /b >/dev/null && echo BUILD-OK
+            podman save -q --format oci-archive -o /tmp/p.tar p:1 && echo SAVE-OK
+            podman run --rm --network host docker.io/library/busybox:1.37 echo RUN-HOSTNET-OK
+            podman run --rm docker.io/library/busybox:1.37 echo RUN-OK'
+          echo "workspace: $GITHUB_WORKSPACE runner_temp: $RUNNER_TEMP"
