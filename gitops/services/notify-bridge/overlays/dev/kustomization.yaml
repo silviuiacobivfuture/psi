@@ -5,4 +5,4 @@ resources:
   - ../../base
 images:
   - name: registry.psizone.ro/psi/notify-bridge
-    newTag: "1fdf3ee"
+    newTag: "71777d9"
