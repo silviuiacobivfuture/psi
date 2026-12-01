@@ -96,6 +96,12 @@ jobs:
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version-file: .nvmrc }
+      # Go, for the fga CLI psi's inputs are composed with (estate/follow/pre-real.sh runs the
+      # release's authz/tools/install-fga.sh, a `go install`): the runner image carries none.
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: "1.25"
+          cache: false
       # The locked bundle, whose follower takes the next one.
       - uses: ./.github/actions/seb-bundle
         with:
@@ -109,13 +115,13 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline --ignore-scripts --filter .
       # The take's tools on this runner (kubectl; podman as a service in the runner's docker), which
       # SEB's follower brings itself from the release after 0.1.260 (ci/actions/seb-follow/tools.sh,
-      # SEB b56ba109c). While the locked bundle predates it, the same script is read from that SEB
+      # SEB b56ba109c, cosign from c021dd8ce). While the locked bundle predates it, the same script is read from that SEB
       # commit, pinned by its full sha, with the SEB read key: the follower of the locked bundle
       # refuses a runner without podman and kubectl before it asks which release is newest. Once
       # the bundle carries the script this step does nothing (the follower runs it).
       - name: The take's tools, while the locked bundle has none
         env:
-          TOOLS_COMMIT: b56ba109c2d0c812b3937997aeec46672ca281ea
+          TOOLS_COMMIT: c021dd8cebbe6275e95334c8664c74a88dcf4716
         run: |
           set -euo pipefail
           if [ -f .seb-bundle/ci/actions/seb-follow/tools.sh ]; then echo "the locked bundle's follower brings them"; exit 0; fi
@@ -125,8 +131,8 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $d/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$d/known_hosts -o StrictHostKeyChecking=yes"
           repo="$(sed -n 's/^release-repo[[:space:]]*=[[:space:]]*//p' estate/seb-follow.conf)"
           git init -q "$d/seb" && git -C "$d/seb" fetch -q --depth 1 "$repo" "$TOOLS_COMMIT"
-          git -C "$d/seb" show "$TOOLS_COMMIT:ci/actions/seb-follow/tools.sh" > "$d/tools.sh"
-          bash "$d/tools.sh"
+          git -C "$d/seb" checkout -q "$TOOLS_COMMIT" -- ci/actions/seb-follow/tools.sh tools/release/cosign.sh
+          SEB_TOOLS_TREE="$d/seb" bash "$d/seb/ci/actions/seb-follow/tools.sh"
       - uses: ./.seb-bundle/ci/actions/seb-follow
         with:
           notify-token: ${{ env.NOTIFY_TOKEN }}
