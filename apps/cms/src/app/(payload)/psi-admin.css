@@ -163,3 +163,28 @@ h1,
 .psi-view .psi-card__value a {
 	text-decoration: none;
 }
+
+/* The field a refused publish takes the editor to (components/go-to-field.ts): outlined in the
+ * focus colour for a moment; it fades unless the reader asked for reduced motion. */
+.psi-go-to-field {
+	outline: 3px solid var(--psi-focus);
+	outline-offset: 6px;
+	border-radius: 4px;
+	animation: psi-go-to-field 2.4s ease-out forwards;
+}
+
+@keyframes psi-go-to-field {
+	0%,
+	70% {
+		outline-color: var(--psi-focus);
+	}
+	100% {
+		outline-color: transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.psi-go-to-field {
+		animation: none;
+	}
+}

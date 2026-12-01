@@ -47,6 +47,7 @@ export {
 	Block,
 	Cover,
 	type DraftArticle,
+	EDITORIAL_TEAM,
 	Faq,
 	IsoDate,
 	isPublished,

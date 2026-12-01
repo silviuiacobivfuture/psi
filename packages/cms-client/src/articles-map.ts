@@ -1,4 +1,4 @@
-import { Article, type Block, type Cover, type Faq, Seo, Slug } from "@psi/content";
+import { Article, type Block, type Cover, EDITORIAL_TEAM, type Faq, Seo, Slug } from "@psi/content";
 import { z } from "zod";
 
 /**
@@ -65,11 +65,15 @@ export const PayloadArticle = z.object({
 });
 export type PayloadArticle = z.infer<typeof PayloadArticle>;
 
-/** `{ro, en}` when both locales are written; otherwise undefined (the article is dropped). */
+/**
+ * `{ro, en}` when the Romanian text is written; otherwise undefined. A text not yet translated
+ * reads in Romanian in English too (owner, 1 Dec 2026: an article is published from its Romanian
+ * text, so a missing translation never takes it off the blog).
+ */
 function both(l: z.infer<typeof Loc>): { ro: string; en: string } | undefined {
 	const ro = l?.ro?.trim();
 	const en = l?.en?.trim();
-	return ro && en ? { ro, en } : undefined;
+	return ro ? { ro, en: en || ro } : undefined;
 }
 
 /** "2026-11-12" from Payload's ISO timestamp. */
@@ -89,15 +93,38 @@ function block(b: z.infer<typeof PayloadBlock>): Block | undefined {
 }
 
 function keywords(k: z.infer<typeof Keywords>, l: "ro" | "en"): string[] {
-	return (k?.[l] ?? []).flatMap((x) => (x.keyword?.trim() ? [x.keyword.trim()] : []));
+	const words = (at: "ro" | "en") =>
+		(k?.[at] ?? []).flatMap((x) => (x.keyword?.trim() ? [x.keyword.trim()] : []));
+	const own = words(l);
+	return own.length > 0 || l === "ro" ? own : words("ro");
 }
 
-/** The SEO block when it is complete and within the blog's limits; otherwise none (the article stays). */
+/**
+ * A text cut at the last whole word that fits in `max` characters, with an ellipsis; as it is when
+ * it already fits. The CMS no longer refuses an SEO text over the blog's limit (owner, 1 Dec 2026):
+ * it is shortened here instead.
+ */
+export function shorten(text: string, max: number): string {
+	if (text.length <= max) return text;
+	const cut = text.slice(0, max - 1);
+	const atWord = cut.lastIndexOf(" ");
+	return `${(atWord > 0 ? cut.slice(0, atWord) : cut).trimEnd()}…`;
+}
+
+function fitted(l: { ro: string; en: string } | undefined, max: number) {
+	return l === undefined ? undefined : { ro: shorten(l.ro, max), en: shorten(l.en, max) };
+}
+
+/**
+ * The SEO block, shortened to the blog's limits; none when it is incomplete or its description is
+ * shorter than the blog's minimum (the page then describes itself from its standfirst). The
+ * article stays either way.
+ */
 function seo(s: PayloadArticle["seo"]): Seo | null {
 	if (s === null || s === undefined) return null;
 	const parsed = Seo.safeParse({
-		title: both(s.title),
-		description: both(s.description),
+		title: fitted(both(s.title), 65),
+		description: fitted(both(s.description), 170),
 		keywords: { ro: keywords(s.keywords, "ro"), en: keywords(s.keywords, "en") },
 	});
 	return parsed.success ? parsed.data : null;
@@ -183,7 +210,7 @@ export function toArticleInput(doc: PayloadArticle, cmsUrl: string): unknown {
 			status: "published",
 			kind,
 			publishedAt: day(doc.publishedAt),
-			author: kind === "editorial" ? (team === undefined ? null : { team }) : person(doc.author),
+			author: kind === "editorial" ? { team: team ?? EDITORIAL_TEAM } : person(doc.author),
 			reviewer: kind === "editorial" ? null : reviewerOf(doc),
 		};
 	}

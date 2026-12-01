@@ -89,3 +89,38 @@ function nextStep(c: RefusalContext, language: string): string {
 		}
 	}
 }
+
+/** One refused field as Payload's form marks it: its path and what to do there. */
+export interface FieldError {
+	path: string;
+	message: string;
+}
+
+/**
+ * The refusal's fields, for Payload's form (`errors` with a `path` each): every missing field the
+ * editor fills in, and the title of a language that must exist. The form marks each one (and the
+ * tab holding it), and the editor is taken to the first (components/go-to-field.ts). The approval
+ * refusals have no field: they are said in the message only.
+ */
+export function refusalFieldErrors(
+	c: Pick<RefusalContext, "missing" | "refusals">,
+	language: string,
+): FieldError[] {
+	const fields: FieldError[] = c.missing
+		.filter((f) => !SIGNATURE.includes(f))
+		.map((f) => ({
+			path: f,
+			message: sentence("fillIn", language, inLanguage(FIELD_NAMES[f], language)),
+		}));
+	if (c.refusals.some((r) => r.reason === "no-locale")) {
+		fields.push({ path: "title", message: sentence("noLocale", language) });
+	}
+	const absent = localesOf(c.refusals, "missing-locale", language);
+	if (absent.length > 0) {
+		fields.push({
+			path: "title",
+			message: sentence("missingLocale", language, joined(absent, "and", language)),
+		});
+	}
+	return fields;
+}

@@ -2,6 +2,7 @@ import { type PayloadRequest, parseCookies } from "payload";
 import { OAuth2Plugin } from "payload-oauth2";
 import type { Env } from "../env";
 import { returnToFrom } from "../platform/return-to";
+import { DIRECTORY_SESSION, directorySessionOf } from "./directory-sessions";
 import { DIRECTORY_TOKEN, endpoints, tokenReply, toUser } from "./userinfo";
 
 /**
@@ -46,8 +47,11 @@ export function authentikSignIn(env: Env): ReturnType<typeof OAuth2Plugin> {
 				},
 				body: params.toString(),
 			});
-			const reply = tokenReply(await r.json());
+			const raw: unknown = await r.json();
+			const reply = tokenReply(raw);
 			req.context[DIRECTORY_TOKEN] = reply.refreshToken;
+			// The directory session this sign-in comes from: its back-channel logout ends this one.
+			req.context[DIRECTORY_SESSION] = directorySessionOf(raw);
 			return reply.accessToken;
 		},
 		getUserInfo: async (

@@ -5,7 +5,6 @@ const health = {
 	kind: "health" as const,
 	standfirst: "s",
 	body: [{}],
-	sources: [{}],
 	author: 1,
 };
 
@@ -18,21 +17,24 @@ describe("missingForPublish", () => {
 	});
 	it.each([
 		["author", { author: null }],
-		["sources", { sources: [] }],
 		["body", { body: [] }],
 		["standfirst", { standfirst: "   " }],
 	])("refuses a health article without %s", (field, patch) => {
 		expect(missingForPublish({ ...health, ...patch })).toEqual([field]);
 	});
 	it("asks an editorial article for its team, not a reviewer", () => {
-		const editorial = { ...health, kind: "editorial" as const, sources: [] };
+		const editorial = { ...health, kind: "editorial" as const };
 		expect(missingForPublish(editorial)).toEqual(["authorTeam"]);
 		expect(missingForPublish({ ...editorial, authorTeam: "Echipa" })).toEqual([]);
 	});
-	it("asks an AI-drafted article where its facts come from", () => {
-		expect(missingForPublish({ ...health, aiDrafted: true })).toEqual(["provenance"]);
-		expect(missingForPublish({ ...health, aiDrafted: true, provenance: [{ entry: "x" }] })).toEqual(
-			[],
-		);
+	it("never asks for sources, a reviewer or an AI-drafted text's provenance (1 Dec 2026)", () => {
+		const bare = {
+			...health,
+			sources: [],
+			reviewer: null,
+			aiDrafted: true,
+			provenance: [],
+		};
+		expect(missingForPublish(bare)).toEqual([]);
 	});
 });

@@ -33,10 +33,13 @@ export const L = {
 	provenance: { ro: "Proveniența faptelor", en: "Where the facts come from" },
 	provenanceEntry: { ro: "Fișier sau sursă", en: "File or source" },
 	seo: { ro: "SEO (căutare și previzualizări)", en: "SEO (search and previews)" },
-	seoTitle: { ro: "Titlu SEO (max. 65 de caractere)", en: "SEO title (≤ 65 characters)" },
+	seoTitle: {
+		ro: "Titlu SEO (max. 65 de caractere; unul mai lung se scurtează pe site)",
+		en: "SEO title (≤ 65 characters; a longer one is shortened on the site)",
+	},
 	seoDescription: {
-		ro: "Descriere SEO (70–170 de caractere)",
-		en: "SEO description (70–170 characters)",
+		ro: "Descriere SEO (70–170 de caractere; una mai lungă se scurtează pe site)",
+		en: "SEO description (70–170 characters; a longer one is shortened on the site)",
 	},
 	seoKeywords: {
 		ro: "Cuvinte-cheie (în limba articolului)",
@@ -71,14 +74,6 @@ export const V = {
 		en: "this slug is reserved by the blog's routes",
 	},
 	standfirst: { ro: "șapoul are cel mult 60 de cuvinte", en: "the standfirst is at most 60 words" },
-	seoTitle: {
-		ro: "titlul SEO are cel mult 65 de caractere",
-		en: "the SEO title is at most 65 characters",
-	},
-	seoDescription: {
-		ro: "descrierea SEO are între 70 și 170 de caractere",
-		en: "the SEO description is 70 to 170 characters",
-	},
 	answerLength: {
 		ro: "un răspuns are între 80 și 250 de cuvinte",
 		en: "an answer is 80 to 250 words",
@@ -86,14 +81,6 @@ export const V = {
 	citePath: {
 		ro: "o cale din site, de exemplu /copii/autism",
 		en: "a site-relative path such as /copii/autism",
-	},
-	healthSources: {
-		ro: "un articol de sănătate are cel puțin o sursă",
-		en: "a health article needs at least one source",
-	},
-	aiProvenance: {
-		ro: "un text scris cu AI spune de unde vin faptele (proveniență)",
-		en: "an AI-drafted text names where its facts come from (provenance)",
 	},
 	oneLocale: {
 		ro: "salvați o singură limbă odată (?locale=ro sau ?locale=en)",
@@ -154,11 +141,6 @@ export const FIELD_NAMES = {
 	body: { ro: "Conținut", en: "Body" },
 	author: { ro: "Autor (fila Semnătură)", en: "Author (Byline tab)" },
 	authorTeam: { ro: "Echipa (fila Semnătură)", en: "Team (Byline tab)" },
-	sources: { ro: "Surse (fila Surse și proveniență)", en: "Sources (Sources and provenance tab)" },
-	provenance: {
-		ro: "Proveniența faptelor (fila Surse și proveniență)",
-		en: "Where the facts come from (Sources and provenance tab)",
-	},
 	price: { ro: "Preț", en: "Price" },
 	reviewer: { ro: "Revizor", en: "Reviewer" },
 	reviewedAt: { ro: "Data revizuirii", en: "Review date" },
@@ -197,8 +179,8 @@ export const P = {
 		en: "the approval did not sign the article (reviewer and date) and must be asked for again",
 	},
 	missingLocale: {
-		ro: "lipsește versiunea în {x} (se publică doar texte scrise în ambele limbi)",
-		en: "the {x} version is missing (only texts written in both languages are published)",
+		ro: "lipsește versiunea în {x} (cel puțin titlul)",
+		en: "the {x} version is missing (its title at least)",
 	},
 	noLocale: {
 		ro: "nicio limbă nu are titlu (nu există ce publica)",

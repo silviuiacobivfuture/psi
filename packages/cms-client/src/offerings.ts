@@ -71,10 +71,11 @@ const PayloadOffering = z.object({
 	demo: z.boolean().nullish(),
 });
 
+/** `{ro, en}` when the Romanian text is written; an untranslated text reads in Romanian in English too. */
 function both(l: z.infer<typeof Loc>): { ro: string; en: string } | null {
 	const ro = l?.ro?.trim();
 	const en = l?.en?.trim();
-	return ro && en ? { ro, en } : null;
+	return ro ? { ro, en: en || ro } : null;
 }
 
 /** A Payload REST document (`locale=all`) to an `Offering`, or null when it breaks the contract. */

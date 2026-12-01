@@ -99,7 +99,7 @@ oidc:
   delegation: false
   platform: false
   redirectUris: [https://programari-dev.psizone.ro/auth/callback]
-  postLogoutRedirectUris: [https://programari-dev.psizone.ro/]
+  postLogoutRedirectUris: [https://programari-dev.psizone.ro/calendar]
   frontchannelLogoutUris: []
 groups:
   - name: app-clinic-member

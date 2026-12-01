@@ -8,8 +8,9 @@ import { Localized } from "./locale";
  * - `in-review`: a backlog title only; nothing clinical is shown until a clinician approves it;
  * - `draft`: a written, unreviewed text, shown only where drafts are allowed (staging), noindex;
  * - `published` editorial: about how we work, no clinical reviewer;
- * - `published` health: a named author and sources; a clinical reviewer (with the review's date)
- *   when one reviewed it — optional since 29 Nov 2026, publishing needs no review.
+ * - `published` health: a named author; its sources when it has any (optional since 1 Dec 2026);
+ *   a clinical reviewer (with the review's date) when one reviewed it — optional since 29 Nov 2026,
+ *   publishing needs no review.
  */
 export const TOPICS = [
 	"autism",
@@ -171,13 +172,22 @@ export const PublishedEditorial = z.object({
 	reviewer: z.null(),
 });
 
-/** A health article is published with a named author and sources; a reviewer when one reviewed it. */
+/**
+ * The byline of an editorial article nobody signed: the editors. The CMS fills it in when an
+ * editorial article is published without a team, and a reader of the CMS shows it in a language
+ * the CMS left empty.
+ */
+export const EDITORIAL_TEAM = { ro: "Redacția", en: "The editors" } as const satisfies Localized;
+
+/**
+ * A health article is published with a named author (the writer by default); its sources and a
+ * reviewer when it has them — neither stops it being published (owner, 29 Nov and 1 Dec 2026).
+ */
 const PublishedHealth = z.object({
 	...PublishedBase,
 	kind: z.literal("health"),
 	author: Person,
 	reviewer: Person.extend({ reviewedAt: IsoDate }).nullable(),
-	sources: z.array(Source).min(1),
 });
 
 export const Article = z.union([InReview, Draft, PublishedEditorial, PublishedHealth]);

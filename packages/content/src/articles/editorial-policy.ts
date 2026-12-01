@@ -1,4 +1,4 @@
-import type { ArticleInput } from "../schema";
+import { type ArticleInput, EDITORIAL_TEAM } from "../schema";
 
 /**
  * The one fully rendered article: how we write and review. It describes the editorial process
@@ -12,7 +12,7 @@ export const EDITORIAL_POLICY_SOURCE: ArticleInput = {
 	backlogNo: null,
 	status: "published",
 	kind: "editorial",
-	author: { team: { ro: "Redacția", en: "The editors" } },
+	author: { team: EDITORIAL_TEAM },
 	reviewer: null,
 	publishedAt: "2026-11-11",
 	title: {
