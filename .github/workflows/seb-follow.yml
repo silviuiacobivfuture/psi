@@ -145,13 +145,13 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline --ignore-scripts --filter .
       # The take's tools on this runner (kubectl; podman as a service in the runner's docker), which
       # SEB's follower brings itself from the release after 0.1.260 (ci/actions/seb-follow/tools.sh,
-      # SEB b56ba109c, cosign from c021dd8ce). While the locked bundle predates it, the same script is read from that SEB
+      # SEB b56ba109c; cosign c021dd8ce; helm 961bb6d2f). While the locked bundle predates it, the same script is read from that SEB
       # commit, pinned by its full sha, with the SEB read key: the follower of the locked bundle
       # refuses a runner without podman and kubectl before it asks which release is newest. Once
       # the bundle carries the script this step does nothing (the follower runs it).
       - name: The take's tools, while the locked bundle has none
         env:
-          TOOLS_COMMIT: c021dd8cebbe6275e95334c8664c74a88dcf4716
+          TOOLS_COMMIT: 961bb6d2f9e8297971d267455d3d370b996ab8cb
         run: |
           set -euo pipefail
           if [ -f .seb-bundle/ci/actions/seb-follow/tools.sh ]; then echo "the locked bundle's follower brings them"; exit 0; fi
