@@ -1,0 +1,55 @@
+# What the in-cluster runner (k8s) can run for SEB's automatic take: podman (pull, create, export,
+# a COPY-only build, a container run) and kubectl, installed as the follow job would. Reads no
+# secret, pushes nothing. Run by hand; removed once the follow workflow carries the answer.
+name: runner-probe
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: k8s
+    timeout-minutes: 20
+    steps:
+      - name: The runner
+        run: |
+          set -x
+          id; cat /etc/os-release | head -3; sudo -n true && echo SUDO-OK
+          command -v podman kubectl docker skopeo || true
+          docker version --format '{{.Server.Version}}' || true
+          cat /proc/self/status | grep -i cap
+      - name: Install podman and kubectl
+        run: |
+          set -x
+          sudo -n apt-get update -qq
+          sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap fuse-overlayfs > /dev/null
+          podman --version
+          curl -fsSLo /tmp/kubectl https://dl.k8s.io/release/v1.33.4/bin/linux/amd64/kubectl && sudo install /tmp/kubectl /usr/local/bin/kubectl && kubectl version --client
+      - name: podman, rootless
+        continue-on-error: true
+        run: |
+          set -x
+          podman info --format '{{.Store.GraphDriverName}} {{.Host.Security.Rootless}}'
+          podman pull -q docker.io/library/busybox:1.37
+          cid="$(podman create docker.io/library/busybox:1.37 true)"; podman export "$cid" | tar -t | head -3; podman rm "$cid"
+          d="$(mktemp -d)"; echo hi > "$d/f"; printf 'FROM scratch\nCOPY f /f\n' > "$d/Containerfile"; podman build -q -t probe:1 "$d"
+          podman run --rm docker.io/library/busybox:1.37 echo RUN-OK
+      - name: podman, vfs and chroot isolation
+        continue-on-error: true
+        env:
+          BUILDAH_ISOLATION: chroot
+        run: |
+          set -x
+          mkdir -p ~/.config/containers
+          printf '[storage]\ndriver = "vfs"\n' > ~/.config/containers/storage.conf
+          printf '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n[containers]\ncgroups = "disabled"\n' > ~/.config/containers/containers.conf
+          podman system reset -f || true
+          podman info --format '{{.Store.GraphDriverName}} {{.Host.Security.Rootless}}'
+          podman pull -q docker.io/library/busybox:1.37
+          cid="$(podman create docker.io/library/busybox:1.37 true)"; podman export "$cid" | tar -t | head -3; podman rm "$cid"
+          d="$(mktemp -d)"; echo hi > "$d/f"; printf 'FROM scratch\nCOPY f /f\n' > "$d/Containerfile"; podman build -q -t probe:1 "$d"
+          podman run --rm docker.io/library/busybox:1.37 echo RUN-OK
+          podman run --rm --network host --cgroups disabled docker.io/library/busybox:1.37 echo RUN-HOSTNET-OK
