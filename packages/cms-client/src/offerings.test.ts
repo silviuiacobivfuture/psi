@@ -43,8 +43,13 @@ describe("offerings: the CMS → sites price contract", () => {
 	])("refuses %s", (_n, price) => {
 		expect(offeringFromPayload(raw({ price }))).toBeNull();
 	});
-	it("refuses a title in one language only", () => {
-		expect(offeringFromPayload(raw({ title: { ro: "Doar" } }))).toBeNull();
+	it("reads a title not yet translated in Romanian in English too", () => {
+		expect(offeringFromPayload(raw({ title: { ro: "Doar" } }))).toMatchObject({
+			title: { ro: "Doar", en: "Doar" },
+		});
+	});
+	it("refuses a title with no Romanian text", () => {
+		expect(offeringFromPayload(raw({ title: { en: "Only" } }))).toBeNull();
 	});
 	it("formats every mode with the site's words", () => {
 		expect(formatPrice({ mode: "fixed", amount: 1200, currency: "RON" }, "ro", ro)).toBe(

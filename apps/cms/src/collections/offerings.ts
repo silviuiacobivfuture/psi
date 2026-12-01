@@ -27,7 +27,9 @@ export const offeringReview: ReviewSpec = {
 	reviewed: ["title", "summary", "slug", "kind", "brand", "price", "priceNote", "validFrom"],
 	shared: ["slug", "kind", "brand", "price", "validFrom"],
 	titleField: "title",
-	requiredLocales: ["ro", "en"],
+	// The Romanian text is enough (owner, 1 Dec 2026): an untranslated one reads in Romanian on the
+	// English site (@psi/cms-client).
+	requiredLocales: ["ro"],
 	signsReviewer: false,
 	stampsPublishedAt: false,
 	required: () => false,

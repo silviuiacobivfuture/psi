@@ -1,6 +1,6 @@
 import type { Tab } from "payload";
 import { L } from "../labels";
-import { validator, validSeoDescription, validSeoTitle, validSlug } from "./validate";
+import { validator, validSlug } from "./validate";
 
 /** Limits of @psi/content (`Seo`, `Faq`, the article's `related`). */
 export const FAQ_MAX = 10;
@@ -25,14 +25,12 @@ export const seoTab: Tab = {
 					type: "text",
 					localized: true,
 					label: L.seoTitle,
-					validate: validator(validSeoTitle),
 				},
 				{
 					name: "description",
 					type: "textarea",
 					localized: true,
 					label: L.seoDescription,
-					validate: validator(validSeoDescription),
 				},
 				{
 					name: "keywords",

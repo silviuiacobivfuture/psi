@@ -7,8 +7,8 @@ import { approversFor } from "./approvers";
 import { allApproved, publishRefusals, staleApproval } from "./decide";
 import { DRAFT_SAVE, isDraftSave, isLive, WAS_LIVE } from "./live";
 import { keepingLocale } from "./locale-safe";
-import { peopleStore, profileFor } from "./profile";
-import { publishRefusalMessage } from "./refusal";
+import { bylineFor, peopleStore, profileFor } from "./profile";
+import { publishRefusalMessage, refusalFieldErrors } from "./refusal";
 import {
 	flattenLocale,
 	LOCALES,
@@ -162,8 +162,27 @@ export function reviewGate(spec: ReviewSpec): CollectionBeforeChangeHook {
 			return out;
 		}
 
-		if (!brand.success) throw new APIError(say("needsBrand", lang), 400);
+		if (!brand.success) {
+			throw new APIError(say("needsBrand", lang), 400, {
+				errors: [{ path: "brand", message: say("needsBrand", lang) }],
+			});
+		}
 		if (!fromReview && !(await can(req, "publish", brand.data))) throw new Forbidden(req.t);
+
+		// What the CMS can know is filled in, never refused (owner, 1 Dec 2026).
+		if (spec.autofill !== undefined) {
+			const writer = idOf(Author.parse(merged).authorUser);
+			const publisher =
+				subject === null
+					? null
+					: { ...AccountName.parse(req.user ?? {}), id: subject.userId, email: subject.email };
+			const filled = await spec.autofill(merged, {
+				locale: locale.data,
+				byline: () => bylineFor(peopleStore(req), writer, publisher),
+			});
+			Object.assign(out, filled);
+			Object.assign(merged, filled);
+		}
 
 		const missing = spec.missing(merged);
 		const refusals = publishRefusals(spec, locales);
@@ -182,7 +201,13 @@ export function reviewGate(spec: ReviewSpec): CollectionBeforeChangeHook {
 				{ missing, refusals, clinical, stage, approvers },
 				lang,
 			);
-			throw new APIError(message, 400, { missing, refusals });
+			// `errors` (with a path each) marks the fields in the form, and the editor is taken to
+			// the first of them (components/go-to-field.ts).
+			throw new APIError(message, 400, {
+				missing,
+				refusals,
+				errors: refusalFieldErrors({ missing, refusals }, lang),
+			});
 		}
 		if (spec.stampsPublishedAt && !merged.publishedAt) {
 			out.publishedAt = new Date().toISOString();

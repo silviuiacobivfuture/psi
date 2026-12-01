@@ -7,6 +7,8 @@ import { keepingLocale } from "./locale-safe";
 export interface PeopleStore {
 	/** The profile linked to this CMS account, or null. */
 	byUser(userId: string): Promise<string | number | null>;
+	/** A CMS account's name and e-mail, or null when there is no such account. */
+	account(userId: string): Promise<ProfileAccount | null>;
 	/** Makes a profile linked to `user`, with its credentials in both languages. */
 	create(p: { name: string; user: number; credentials: Label }): Promise<string | number>;
 }
@@ -36,7 +38,29 @@ export async function profileFor(
 	});
 }
 
-const Found = z.object({ docs: z.array(z.object({ id: z.union([z.number(), z.string()]) })) });
+/**
+ * The profile a published text is signed with when its author is empty: the writer's (the account
+ * that created it), else the person publishing it; null when neither is known (a server-side write
+ * with nobody signed in).
+ */
+export async function bylineFor(
+	store: PeopleStore,
+	writer: string | null,
+	publisher: ProfileAccount | null,
+): Promise<string | number | null> {
+	const account = (writer === null ? null : await store.account(writer)) ?? publisher;
+	return account === null ? null : profileFor(store, account);
+}
+
+const Account = z.object({
+	id: z.union([z.number(), z.string()]),
+	email: z.string(),
+	name: z.string().nullish(),
+});
+
+const Found = z.object({
+	docs: z.array(z.object({ id: z.union([z.number(), z.string()]) })),
+});
 const Made = z.object({ id: z.union([z.number(), z.string()]) });
 
 /**
@@ -47,6 +71,20 @@ const Made = z.object({ id: z.union([z.number(), z.string()]) });
  */
 export function peopleStore(req: PayloadRequest): PeopleStore {
 	return {
+		async account(userId) {
+			const found = await keepingLocale(req, () =>
+				req.payload.findByID({
+					collection: "users",
+					id: userId,
+					depth: 0,
+					disableErrors: true,
+					overrideAccess: true,
+					req,
+				}),
+			);
+			const a = Account.safeParse(found);
+			return a.success ? a.data : null;
+		},
 		async byUser(userId) {
 			const found = Found.parse(
 				await keepingLocale(req, () =>

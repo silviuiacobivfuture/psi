@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { FIELD_NAMES, type MissingField } from "../labels";
 import type { Refusal } from "./decide";
-import { publishRefusalMessage, type RefusalContext, refusalItems } from "./refusal";
+import {
+	publishRefusalMessage,
+	type RefusalContext,
+	refusalFieldErrors,
+	refusalItems,
+} from "./refusal";
 
 /**
  * The message an editor reads when publishing is refused: plain words, what is missing, who can
@@ -56,7 +61,7 @@ describe("the publish refusal, in plain Romanian", () => {
 	it("every item survives the toast's comma split whole, whatever the case", () => {
 		const cases: Partial<RefusalContext>[] = [
 			owners,
-			{ missing: ["kind", "standfirst", "body", "sources", "provenance", "authorTeam", "price"] },
+			{ missing: ["kind", "standfirst", "body", "authorTeam", "price"] },
 			{ refusals: [{ locale: "en", reason: "missing-locale" }, ...notApproved("ro")] },
 			{ refusals: [{ locale: "ro", reason: "changed-since-approval" }], stage: "in_review" },
 			{ refusals: [{ locale: null, reason: "no-locale" }] },
@@ -75,9 +80,9 @@ describe("the publish refusal, in plain Romanian", () => {
 	it("never names a field by its code, and never says the save failed", () => {
 		const m = ro({
 			...owners,
-			missing: ["kind", "standfirst", "body", "author", "sources", "provenance", "reviewer"],
+			missing: ["kind", "standfirst", "body", "author", "reviewer"],
 		});
-		for (const code of ["author", "reviewer", "reviewedAt", "standfirst", "provenance", "kind"]) {
+		for (const code of ["author", "reviewer", "reviewedAt", "standfirst", "kind"]) {
 			expect(m).not.toContain(code);
 		}
 		expect(m.toLowerCase()).not.toMatch(/salv|eroare|eșuat/);
@@ -96,8 +101,6 @@ describe("the publish refusal, in plain Romanian", () => {
 		["body", "Conținut"],
 		["author", "Autor (fila Semnătură)"],
 		["authorTeam", "Echipa (fila Semnătură)"],
-		["sources", "Surse (fila Surse și proveniență)"],
-		["provenance", "Proveniența faptelor (fila Surse și proveniență)"],
 		["price", "Preț"],
 	] as const)("names a missing %s as „%s”", (field: MissingField, label) => {
 		expect(ro({ missing: [field] })).toBe(`Nu se poate publica încă: completați câmpul ${label}`);
@@ -131,9 +134,9 @@ describe("the publish refusal, in plain Romanian", () => {
 		);
 	});
 
-	it("a missing language says which, and why both are needed", () => {
-		expect(ro({ refusals: [{ locale: "en", reason: "missing-locale" }] })).toBe(
-			"Nu se poate publica încă: lipsește versiunea în engleză (se publică doar texte scrise în ambele limbi)",
+	it("a missing language says which, and that its title is the least it needs", () => {
+		expect(ro({ refusals: [{ locale: "ro", reason: "missing-locale" }] })).toBe(
+			"Nu se poate publica încă: lipsește versiunea în română (cel puțin titlul)",
 		);
 	});
 
@@ -194,5 +197,66 @@ describe("the publish refusal, in plain Romanian", () => {
 				"press “Submit for review” in the Review panel; a clinical reviewer then approves each language and signs the article, " +
 				"may approve: Ana Pop or Dan Turcu",
 		);
+	});
+});
+
+/**
+ * Every refusal that remains marks its field: Payload's form reads `errors` (a path each), shows the
+ * field in red with a count on its tab, and the editor is taken to the first (go-to-field.ts).
+ */
+describe("the refused fields, for the form to mark and go to", () => {
+	it.each([
+		["standfirst", "completați câmpul Șapou"],
+		["body", "completați câmpul Conținut"],
+		["author", "completați câmpul Autor (fila Semnătură)"],
+		["authorTeam", "completați câmpul Echipa (fila Semnătură)"],
+		["kind", "completați câmpul Tip"],
+		["price", "completați câmpul Preț"],
+	] as const)("a missing %s is that field's own path", (field: MissingField, message) => {
+		expect(refusalFieldErrors({ missing: [field], refusals: [] }, "ro")).toEqual([
+			{ path: field, message },
+		]);
+	});
+
+	it("a missing language and no language at all point at the title", () => {
+		expect(
+			refusalFieldErrors(
+				{ missing: [], refusals: [{ locale: "ro", reason: "missing-locale" }] },
+				"ro",
+			),
+		).toEqual([
+			{
+				path: "title",
+				message: "lipsește versiunea în română (cel puțin titlul)",
+			},
+		]);
+		expect(
+			refusalFieldErrors({ missing: [], refusals: [{ locale: null, reason: "no-locale" }] }, "en"),
+		).toEqual([
+			{
+				path: "title",
+				message: "no language has a title (there is nothing to publish)",
+			},
+		]);
+	});
+
+	it("the reviewer's signature and the approvals are no field to fill: none is marked", () => {
+		expect(
+			refusalFieldErrors(
+				{
+					missing: ["reviewer", "reviewedAt"],
+					refusals: notApproved("ro", "en"),
+				},
+				"ro",
+			),
+		).toEqual([]);
+	});
+
+	it("several missing fields keep their order, the first is where the editor is taken", () => {
+		expect(
+			refusalFieldErrors({ missing: ["standfirst", "body"], refusals: [] }, "ro").map(
+				(e) => e.path,
+			),
+		).toEqual(["standfirst", "body"]);
 	});
 });

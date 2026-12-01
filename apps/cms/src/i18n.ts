@@ -36,6 +36,9 @@ const roStrings = {
 	publishedDone: "Publicat pe site.",
 	draftKept:
 		"Ciorna este salvată. Doar publicarea a fost refuzată; motivul este în mesajul de mai sus.",
+	fieldToFill:
+		"Ciorna este salvată. Completați câmpul marcat cu roșu, apoi apăsați din nou „Publică pe site”.",
+	goToField: "Arată câmpul",
 	approvers: "Pot aproba",
 	noApprovers: "Nimeni nu are încă dreptul de a aproba acest text.",
 	authorHint: "Textul tău: îl revizuiește altcineva.",
@@ -117,6 +120,9 @@ const enStrings: typeof roStrings = {
 	publishAction: "Publish on the site",
 	publishedDone: "Published on the site.",
 	draftKept: "The draft is saved. Only publishing was refused; the reason is in the message above.",
+	fieldToFill:
+		"The draft is saved. Fill in the field marked in red, then press “Publish on the site” again.",
+	goToField: "Show the field",
 	approvers: "May approve",
 	noApprovers: "Nobody may approve this text yet.",
 	authorHint: "Your text: someone else reviews it.",

@@ -72,19 +72,21 @@ describe("an article needs no review to be published", () => {
 });
 
 describe("what the blog needs is still checked, and said without any review", () => {
-	it("a health article without sources is refused, naming the field", () => {
-		const v = verdict(stored({ sources: [] }));
-		expect(v.missing).toEqual(["sources"]);
+	it("a health article without sources is publishable (sources are information, 1 Dec 2026)", () => {
+		expect(verdict(stored({ sources: [] }))).toEqual({ missing: [], refusals: [] });
+	});
+	it("an article not yet translated into English is publishable (it reads in Romanian)", () => {
+		expect(verdict(stored({ title: { ro: "Un articol" } })).refusals).toEqual([]);
+	});
+	it("an article with no Romanian text is still refused: Romanian is the reference", () => {
+		const doc = stored({ title: { en: "An article" } });
+		const refusals = publishRefusals(articleReview, inLocales(doc));
+		expect(refusals).toEqual([{ locale: "ro", reason: "missing-locale" }]);
 		const message = publishRefusalMessage(
-			{ ...v, clinical: true, stage: "draft", approvers: ["Cineva"] },
+			{ missing: [], refusals, clinical: true, stage: "draft", approvers: ["Cineva"] },
 			"ro",
 		);
-		expect(message).toMatch(/Surse/);
 		expect(message).not.toMatch(/revizor|aprob|revizuire/i);
-	});
-	it("an article missing its English version is refused, as before", () => {
-		const v = verdict(stored({ title: { ro: "Un articol" } }));
-		expect(v.refusals).toEqual([{ locale: "en", reason: "missing-locale" }]);
 	});
 });
 
