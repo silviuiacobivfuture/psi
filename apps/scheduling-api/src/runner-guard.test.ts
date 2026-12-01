@@ -136,6 +136,26 @@ describe("tools/ci/runner-guard.mjs (no privileged container on a user-namespace
 		expect(r.err).toContain(".github/actions/build step 1:");
 	});
 
+	it("leaves alone a step that may fail without failing the job (a measurement)", () => {
+		const probe = `      - continue-on-error: true\n        run: docker run --rm --privileged img true\n`;
+		expect(judged(workflow(probe)).status).toBe(0);
+		const r = judged(workflow(probe + run("docker run --privileged img")));
+		expect(r.status).toBe(1);
+		expect(r.err.match(/REFUSED/g)).toHaveLength(1);
+		expect(r.err).toContain("job build step 2:");
+	});
+
+	it("leaves alone a job that may fail without failing the run, and judges it again without that", () => {
+		const wf = workflow(buildx()).replace(
+			"    runs-on:",
+			"    continue-on-error: true\n    runs-on:",
+		);
+		expect(judged(wf).status).toBe(0);
+		expect(judged(wf.replace("continue-on-error: true", "continue-on-error: false")).status).toBe(
+			1,
+		);
+	});
+
 	it("judges a job whose runs-on is a list holding the runner's label", () => {
 		expect(judged(workflow(buildx(), "[self-hosted, k8s]")).status).toBe(1);
 	});

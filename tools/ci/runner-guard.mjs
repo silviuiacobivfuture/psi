@@ -17,6 +17,8 @@
 //   - docker/setup-buildx-action without `driver: docker`;
 //   - `docker buildx create` without `--driver docker` (its default is docker-container);
 //   - `docker run` / `docker create` with `--privileged`.
+// A step or job with `continue-on-error: true` is a measurement whose failure fails nothing (runner-probe.yml
+// tries exactly these things to find out what the runner can do); it is not judged.
 //
 //   node tools/ci/runner-guard.mjs [repository root, default .]
 //
@@ -86,8 +88,9 @@ for (const file of existsSync(wfDir) ? readdirSync(wfDir).sort() : []) {
 	if (!/\.ya?ml$/.test(file)) continue;
 	const wf = parse(readFileSync(join(wfDir, file), "utf8")) ?? {};
 	for (const [id, job] of Object.entries(wf.jobs ?? {})) {
-		if (!runsOn(job?.["runs-on"]).includes(label)) continue;
+		if (!runsOn(job?.["runs-on"]).includes(label) || job["continue-on-error"] === true) continue;
 		(job.steps ?? []).forEach((step, i) => {
+			if (step?.["continue-on-error"] === true) return;
 			for (const o of judge(step ?? {}))
 				offences.push(`.github/workflows/${file} job ${id} step ${i + 1}: ${o}`);
 		});
@@ -99,6 +102,7 @@ for (const name of existsSync(actDir) ? readdirSync(actDir).sort() : []) {
 	if (!file) continue;
 	const action = parse(readFileSync(file, "utf8")) ?? {};
 	(action.runs?.steps ?? []).forEach((step, i) => {
+		if (step?.["continue-on-error"] === true) return;
 		for (const o of judge(step ?? {})) offences.push(`.github/actions/${name} step ${i + 1}: ${o}`);
 	});
 }
