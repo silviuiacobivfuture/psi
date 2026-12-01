@@ -19,7 +19,7 @@ spec:
     path: pieces/register-web
     kustomize:
       images:
-        - registry.psizone.ro/psi/register-web:seb-44fcd5e68
+        - registry.psizone.ro/psi/register-web:seb-e2bc0472b
   destination:
     server: https://kubernetes.default.svc
     namespace: psi-register-web

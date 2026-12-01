@@ -7,4 +7,4 @@ kind: Component
 # with SEB's key (seb.commit 44fcd5e68). The generated Application sets it (estate/seb-image-tags.mjs).
 images:
   - name: WLREGISTRY/WLAPPS/ubl-validator
-    newTag: seb-44fcd5e68
+    newTag: seb-e2bc0472b

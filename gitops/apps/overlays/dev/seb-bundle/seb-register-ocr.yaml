@@ -19,7 +19,7 @@ spec:
     path: pieces/register-ocr
     kustomize:
       images:
-        - registry.psizone.ro/psi/register-ocr:seb-44fcd5e68
+        - registry.psizone.ro/psi/register-ocr:seb-e2bc0472b
   destination:
     server: https://kubernetes.default.svc
     namespace: psi-register

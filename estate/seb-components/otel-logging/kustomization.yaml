@@ -9,7 +9,7 @@ kind: Component
 #   refused every export to it ("Exporting failed. Dropping data", otlphttp/events).
 images:
   - name: WLREGISTRY/WLAPPS/otel-collector-journald
-    newTag: seb-44fcd5e68
+    newTag: seb-e2bc0472b
 patches:
   - target: { kind: ConfigMap, name: otel-dataset-names }
     patch: |-

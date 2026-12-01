@@ -21,7 +21,7 @@ spec:
     path: pieces/openfga
     kustomize:
       images:
-        - registry.psizone.ro/psi/autorizare-svc:seb-44fcd5e68
+        - registry.psizone.ro/psi/autorizare-svc:seb-e2bc0472b
   destination:
     server: https://kubernetes.default.svc
     namespace: openfga

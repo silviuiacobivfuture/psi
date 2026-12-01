@@ -19,7 +19,7 @@ spec:
     path: pieces/ubl-validator
     kustomize:
       images:
-        - registry.psizone.ro/psi/ubl-validator:seb-44fcd5e68
+        - registry.psizone.ro/psi/ubl-validator:seb-e2bc0472b
   destination:
     server: https://kubernetes.default.svc
     namespace: psi-ubl-validator
