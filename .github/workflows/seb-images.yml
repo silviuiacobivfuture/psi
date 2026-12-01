@@ -63,7 +63,7 @@ jobs:
       - name: The locked release (its tag), cosign, the registry login
         run: |
           set -euo pipefail
-          umask 077; k="$RUNNER_TEMP/seb-read"; printf '%s\n' "$SEB_READ_KEY" > "$k"
+          k="$RUNNER_TEMP/seb-read"; (umask 077; printf '%s\n' "$SEB_READ_KEY" > "$k")
           echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$RUNNER_TEMP/known_hosts"
           export GIT_SSH_COMMAND="ssh -i $k -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
           v="$(sed -n 's/^version = //p' estate/platform.lock)"

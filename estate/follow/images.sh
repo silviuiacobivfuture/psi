@@ -24,6 +24,12 @@ commit="$(git -C "$REL" rev-parse HEAD)"
 version="$(git -C "$REL" describe --tags --exact-match HEAD 2>/dev/null | sed 's/^v//')"
 [ -n "$version" ] || { echo "REFUSED: $REL is not a release tag's checkout" >&2; exit 1; }
 short="${commit:0:9}"
+# The images carry the release tree's files as they are on disk: a tree written under umask 077 (the
+# follower of bundles before 0.1.268 kept that mask for the whole take) gave Polaris files only root
+# could read ("open /authz/modules/core.fga: permission denied", 2026-12-01). Readable by all, as a
+# git checkout under the usual mask is.
+chmod -R u+rwX,go+rX "$REL"
+umask 022
 if [ -z "${BUILDER:-}" ]; then
   if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then BUILDER=docker; else BUILDER=podman; fi
 fi
