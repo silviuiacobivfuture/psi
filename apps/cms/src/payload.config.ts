@@ -71,7 +71,10 @@ const REVIEWED = [articleReview, knowledgeReview, offeringReview];
 
 /** A sign-in lasts the estate's SESSION_LIFETIME after its last use (auth/session-lifetime.ts). */
 const sessionLifetime = sessionSeconds(env.SESSION_LIFETIME);
-const Users = usersCollection(sessionLifetime);
+const Users = usersCollection(sessionLifetime, {
+	issuer: env.OIDC_ISSUER,
+	clientId: env.OIDC_CLIENT_ID,
+});
 
 export default buildConfig({
 	secret: env.PAYLOAD_SECRET,
@@ -91,6 +94,8 @@ export default buildConfig({
 				},
 			],
 			afterLogin: ["/components/SignInWithDirectory#SignInWithDirectory"],
+			// The navigation's sign-out ends the directory's session too (auth/sign-out.ts).
+			logout: { Button: "/components/SignOutButton#SignOutButton" },
 			beforeNavLinks: ["/components/AdminNav#AdminNav"],
 			// psi's mark: the sign-in page (Logo) and the navigation's corner (Icon).
 			graphics: {
