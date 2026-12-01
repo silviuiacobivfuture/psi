@@ -8,23 +8,18 @@
 # psi's differences from SEB's caller, each for a reason of psi's:
 #   - the bundle step is psi's own .github/actions/seb-bundle, which takes its OpenBao settings as
 #     inputs (the repository's variables), as every other psi workflow calls it;
-#   - the schedule only DISPATCHES this workflow, and only when SEB has a release above the lock:
-#     SEB's sign tier (the signing key) admits a push or a dispatch of seb-follow.yml, never a
-#     scheduled run, so the scheduled run asks for a dispatch, which takes the newest release with
-#     every tier it needs. It runs hourly, not daily: the pool's relay of SEB's announcement does not
-#     reach psi today (the pool's GitHub App holds no Actions write; the dispatcher logs "release not
-#     relayed ... 422", 2026-12-01), so the schedule is how a release arrives, within the hour.
+#   - no schedule of its own: the CI pool's dispatcher dispatches this workflow, when SEB announces
+#     a release (its relay) and hourly when psi's lock is behind SEB's newest tag (its catch-up),
+#     with psi's own token (the pool config's follow entry). SEB's sign tier admits a dispatch, never
+#     a scheduled run, so a dispatch is the one way in.
 #
-#   workflow_dispatch  SEB's release announces itself, the schedule's wake-up, or a person
-#   schedule           hourly: a release above the lock is dispatched within the hour
+#   workflow_dispatch  the pool's relay of SEB's release, its hourly catch-up, or a person
 #   push of estate/seb-follow.conf or estate/seb-follow.acks: a person recorded a need met; take now
 # Never by hand except to break glass: the take of the newest release is this workflow's.
 name: seb-follow
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 * * * *"
   push:
     branches: [dev]
     paths:
@@ -34,56 +29,15 @@ on:
 # One take at a time; a newer trigger waits as THE pending run, and every run asks which release is
 # newest. Never cancelled in flight: a take mid-push must finish or refuse on its own.
 concurrency:
-  group: seb-follow-${{ github.event_name == 'schedule' && 'wake' || 'dev' }}
+  group: seb-follow-dev
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  wake:
-    name: Ask for the daily take
-    if: github.event_name == 'schedule'
-    runs-on: k8s
-    timeout-minutes: 5
-    permissions:
-      actions: write # dispatch this workflow
-      contents: read
-      id-token: write # the deploy tier: the SEB read key, to list SEB's release tags
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          ref: dev
-          persist-credentials: false
-      - name: OIDC → OpenBao (SEB read key)
-        uses: ./.github/actions/openbao-login
-        with:
-          trust: deploy
-          secrets: |
-            secret/data/platform/github/seb-read private_key | SEB_READ_KEY
-      - name: Dispatch seb-follow on dev when SEB has a newer release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          d="$(mktemp -d)"; trap 'rm -rf "$d"' EXIT
-          umask 077; printf '%s\n' "$SEB_READ_KEY" > "$d/key"
-          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$d/known_hosts"
-          export GIT_SSH_COMMAND="ssh -i $d/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$d/known_hosts -o StrictHostKeyChecking=yes"
-          repo="$(sed -n 's/^release-repo[[:space:]]*=[[:space:]]*//p' estate/seb-follow.conf)"
-          lock="$(sed -n 's/^version[[:space:]]*=[[:space:]]*//p' estate/platform.lock)"
-          git ls-remote --tags "$repo" > "$d/tags"
-          newest="$(sed -n 's|.*refs/tags/v\([0-9]*\.[0-9]*\.[0-9]*\)$|\1|p' "$d/tags" | sort -V | tail -n 1)"
-          base="${lock%%-*}"
-          if [ "$newest" = "$base" ] || [ "$(printf '%s\n%s\n' "$newest" "$base" | sort -V | tail -n 1)" = "$base" ]; then
-            echo "current: psi runs $lock, SEB's newest release is $newest"; exit 0
-          fi
-          echo "SEB $newest is above psi's $lock: dispatching the take"
-          gh workflow run seb-follow.yml --repo "$GITHUB_REPOSITORY" --ref dev
-
   follow:
     name: Take the newest SEB release
-    if: github.event_name != 'schedule'
     runs-on: k8s
     # A take builds the bundle (minutes) and may wait out one backup window (max-wait-minutes).
     timeout-minutes: 150
@@ -145,13 +99,13 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline --ignore-scripts --filter .
       # The take's tools on this runner (kubectl; podman as a service in the runner's docker), which
       # SEB's follower brings itself from the release after 0.1.260 (ci/actions/seb-follow/tools.sh,
-      # SEB b56ba109c; cosign c021dd8ce; helm 961bb6d2f). While the locked bundle predates it, the same script is read from that SEB
+      # SEB b56ba109c; cosign c021dd8ce; helm 961bb6d2f; push digest e2bc0472b). While the locked bundle predates it, the same script is read from that SEB
       # commit, pinned by its full sha, with the SEB read key: the follower of the locked bundle
       # refuses a runner without podman and kubectl before it asks which release is newest. Once
       # the bundle carries the script this step does nothing (the follower runs it).
       - name: The take's tools, while the locked bundle has none
         env:
-          TOOLS_COMMIT: 961bb6d2f9e8297971d267455d3d370b996ab8cb
+          TOOLS_COMMIT: e2bc0472b62315366cd66a739fea91905db6e0e1
         run: |
           set -euo pipefail
           if [ -f .seb-bundle/ci/actions/seb-follow/tools.sh ]; then echo "the locked bundle's follower brings them"; exit 0; fi
