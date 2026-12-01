@@ -90,6 +90,10 @@
 #      that PROFILE of it (bundle.json .pieces[].profiles, path profiles/<profile>/<id>) and refuses
 #      when the bundle carries no such profile: a piece is never quietly deployed with another
 #      environment's profile. --env <env> does only this, from the current lock.
+#   7. refreshes what SEB's scaffold keeps owning in this repository from the release taken (its
+#      tools/estate/scaffold-owned.mjs, when it has one: the styling discipline's Claude skill, the
+#      discipline beside it, the hook, the seb:styling-discipline blocks of CLAUDE.md, the
+#      pre-commit and the gates workflow, the hook's settings entry, `pnpm style:check`).
 # --verify: the lock still holds — Harbor serves the locked tag, ON the locked digest, built from
 #   the tag's commit, and SIGNED by SEB (estate/lib/seb-upgrade-sign.sh: estate/seb-cosign.pub,
 #   annotations naming that version and commit). A lock edited by hand fails here.
@@ -152,6 +156,9 @@ PRED_PATTERN="$(conf_value predecessors)"
 apps_dir_of() { printf '%s/%s\n' "$ROOT" "${APPS_PATTERN//\{env\}/$1}"; }
 pred_dir_of() { printf '%s/%s\n' "$ROOT" "${PRED_PATTERN//\{env\}/$1}"; }
 APPS="$(apps_dir_of "$FIRST_ENV")"
+# An estate running its own runners keeps them: refused while its PLATFORM_APPS lacks arc
+# (estate/seb-arc-guard.mjs: its components, its piece lists, its current Applications, the cluster).
+node "$ROOT/estate/seb-arc-guard.mjs" --root "$ROOT" --apps "$APPS" --live || exit 1
 HOUSEKEEPING="$(conf_value housekeeping optional)"; [ -z "$HOUSEKEEPING" ] || HOUSEKEEPING="$ROOT/$HOUSEKEEPING"
 LEDGER="$(conf_value ledger optional)"; [ -z "$LEDGER" ] || LEDGER="$ROOT/$LEDGER"
 LEDGER="${SEB_LEDGER:-$LEDGER}"  # overridable for the gate only

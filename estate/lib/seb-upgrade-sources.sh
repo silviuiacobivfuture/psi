@@ -1,7 +1,19 @@
 # shellcheck shell=bash
 # Sourced by estate/seb-upgrade.sh, never run: it uses that script's globals (ROOT, LOCK, LEDGER,
 # APPS, FIRST_ENV, HOST, REPO, LABEL, WORK, ...) and its refuse/say.
-# Where a release's bundle comes from: the dry run's comparison, --from-release, --from-artifact, the build from a SEB tree.
+# Where a release's bundle comes from: the dry run's comparison, --from-release, --from-artifact, the build from a SEB tree,
+# and, once it is pinned, the refresh of what SEB's scaffold owns in the estate.
+
+# refusal_detail < <output> — what a refusing tool said, for the refusal that quotes it: from its first
+# REFUSED line on, at most 40 lines (the builder prints a library's build output AFTER its REFUSED
+# line: an estate's take of 0.1.252 refused with "packages/invoice-sdk: build failed:" and nothing
+# else), or its last 20 lines when it names no REFUSED.
+refusal_detail() {
+  local out
+  out="$(cat)"
+  if grep -q REFUSED <<< "$out"; then awk '/REFUSED/ { f = 1 } f && n < 40 { print; n++ }' <<< "$out"
+  else tail -n 20 <<< "$out"; fi
+}
 
 # compare_bundles <old-dir> <new-dir> <commit> — the dry run's verdict on an unpacked release
 # bundle (<new-dir>) against the unpacked locked one (<old-dir>): built from <commit>, and every
@@ -157,7 +169,7 @@ from_tree() {
     say "bundle $version is already published: not rebuilt; pinning it if it was built from $tag"
   else
     out="$(cd "$clone" && env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE node tools/bundle/build.mjs "${args[@]}" 2>&1)" \
-      || refuse "the release's bundle builder refused: $(grep -m1 REFUSED <<< "$out" || tail -n1 <<< "$out")"
+      || refuse "the release's bundle builder refused: $(refusal_detail <<< "$out")"
     sed 's/^/  build: /' <<< "$out"
   fi
   if [ "$dry" = 1 ]; then
@@ -191,4 +203,14 @@ from_tree() {
   # The release's own tools render its helm pieces (its identity loader knows its schema's keys;
   # .seb-bundle/ is still the previous release until the lock is installed).
   SEB_ROOT="$clone" upgrade "$version" "$digest" "$apps" "$@"
+  # What SEB's scaffold keeps owning in the estate (the styling discipline: its Claude skill, the
+  # discipline beside it, the hook, the CLAUDE.md, pre-commit and CI blocks, the hook's settings
+  # entry, `pnpm style:check`) is refreshed from the release being taken, so every estate and every
+  # session in it is held to the release it runs. The release's own rule (tools/estate/scaffold-owned.mjs).
+  local owned_tool="$clone/tools/estate/scaffold-owned.mjs" owned_out
+  if [ -f "$owned_tool" ]; then
+    owned_out="$(node "$owned_tool" --repo "$ROOT" --seb "$clone" 2>&1)" \
+      || refuse "the lock and Applications are written, but the files SEB's scaffold owns were not refreshed (tools/estate/scaffold-owned.mjs): $(grep -m1 '^REFUSED' <<< "$owned_out" || tail -n1 <<< "$owned_out")"
+    sed 's/^/  owned: /' <<< "$owned_out"
+  fi
 }

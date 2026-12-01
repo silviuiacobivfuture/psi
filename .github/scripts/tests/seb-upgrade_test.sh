@@ -257,7 +257,7 @@ else bad "U26 a changed or dropped piece passed the comparison (rc $rc)" "$out";
 echo "── another environment's Applications (--env), in a copy of the estate"
 cp_estate="$tmp/estate-copy"; mkdir -p "$cp_estate"
 git ls-files -z -- estate | tar --null -T - -c 2>/dev/null | tar -x -C "$cp_estate"
-ln -s "$root/node_modules" "$cp_estate/node_modules"; ln -s "$seb" "$cp_estate/.seb-bundle"
+ln -s "$root/node_modules" "$cp_estate/node_modules"; ln -s "$seb_view" "$cp_estate/.seb-bundle"
 env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$cp_estate" init -q
 qa_rel="$(confv apps-dir)"; qa_rel="${qa_rel//\{env\}/qa}"
 eid=""
@@ -398,6 +398,7 @@ else
   "${gi[@]}" init -q && "${gi[@]}" add -A && "${gi[@]}" commit -qm "on ${prev#v}" || gate_abort "the image-first copy could not be committed"
   app_before="$(cat "$ie/$apps_rel/seb-$efid.yaml")"
   DOUBLES_TAKE_NEEDS="image-first=$efid" doubles_up "$tmp/if" "$seb" "$ie"
+  ln -sfn "$seb_view" "$ie/.seb-bundle"  # the installed bundle as this release double records it
   # The estate's other SEB-built images (no image-first declared for them) are refused as behind:
   # held by estate/seb-image-holds lines. (the release's own judge, as the take runs it.)
   while read -r name; do

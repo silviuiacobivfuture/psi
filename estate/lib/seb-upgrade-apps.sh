@@ -97,6 +97,39 @@ carried() {
     }' "$1" "$2" "${4:-$(pred_dir_of "$FIRST_ENV")}" "$3")
 }
 
+# durable_claims <id> <piece dir> <carry-dir> — a piece whose render (every YAML file in its directory in
+# the bundle: rendered.yaml, or a plain piece's own files) holds a durable claim (labelled
+# seb.platform/storage: durable by components/durable-volumes) keeps the LIVE claim's storage class:
+# its Application ignores .spec.storageClassName on PersistentVolumeClaims and respects the ignore on
+# sync (RespectIgnoreDifferences=true), added to what <carry-dir>/<id>.ignore and .opts carry, once.
+# A claim's class is immutable, so without this every sync of a claim made on another class fails
+# whole (`spec is immutable`) and nothing else of it lands — the durable label among it, which
+# move-to-volume.sh's lock door for deleting the old claim requires (2026-11-29). Moving the data is
+# move-to-volume.sh's; doctor.sh reports each durable claim still off the class.
+durable_claims() {
+  (cd "$ROOT" && node --input-type=module -e '
+    import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+    import { join } from "node:path";
+    import { parse, parseAllDocuments, stringify } from "yaml";
+    const [id, dir, out] = process.argv.slice(1);
+    const files = readdirSync(dir, { recursive: true }).map(String).filter((f) => /\.ya?ml$/.test(f));
+    const docs = files.flatMap((f) => parseAllDocuments(readFileSync(join(dir, f), "utf8")).map((d) => d.toJSON()));
+    if (!docs.some((o) => o?.kind === "PersistentVolumeClaim" && o?.metadata?.labels?.["seb.platform/storage"] === "durable")) process.exit(0);
+    const entry = { group: "", kind: "PersistentVolumeClaim", jqPathExpressions: [".spec.storageClassName"] };
+    const ignFile = `${out}/${id}.ignore`, optsFile = `${out}/${id}.opts`;
+    const carriedIgn = existsSync(ignFile) ? readFileSync(ignFile, "utf8").replace(/^  /gm, "") : "";
+    const ign = carriedIgn.trim() === "" ? [] : parse(carriedIgn).ignoreDifferences;
+    if (!Array.isArray(ign)) { console.error(`${ignFile}: ignoreDifferences is not a list`); process.exit(1); }
+    const same = (e) => e?.kind === entry.kind && (e.group ?? "") === "" && e.name === undefined && e.namespace === undefined
+      && JSON.stringify(e.jqPathExpressions) === JSON.stringify(entry.jqPathExpressions);
+    if (!ign.some(same)) ign.push(entry);
+    writeFileSync(ignFile, stringify({ ignoreDifferences: ign }, { lineWidth: 0 }).replace(/^(?=.)/gm, "  "));
+    const opts = existsSync(optsFile) ? readFileSync(optsFile, "utf8").split("\n").filter((o) => o !== "") : ["CreateNamespace=true"];
+    if (!opts.includes("RespectIgnoreDifferences=true")) opts.push("RespectIgnoreDifferences=true");
+    writeFileSync(optsFile, opts.map((o) => `${o}\n`).join(""));
+  ' "$1" "$2" "$3")
+}
+
 # app_name <id> — a real piece keeps the Application name it had as a git-sourced app (the piece
 # id), so Argo adopts the live objects it already tracks (tracking-id carries the app name; for a
 # helm piece it is also the release name): switching the source changes nothing in the cluster.

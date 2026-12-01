@@ -41,24 +41,32 @@ GIT_REPO: psi
 # The runner scale set registers at the repository: a personal account takes repository runners
 # only (SEB CI_RUNNER_CONFIG_URL; the owner, the default, refuses them).
 CI_RUNNER_CONFIG_URL: https://github.com/silviuiacobivfuture/psi
+# The workflows that sign what they push with SEB's key (SEB's sign tier, role github-ci-sign):
+# the automatic take of SEB (seb-follow.yml) and the image pipeline (seb-images.yml).
+CI_SIGN_WORKFLOWS: seb-follow.yml,seb-images.yml
 # No mesh at all (owner, 2026-11-11): no Headscale or Tailscale, no mesh DNS records.
 MESH: none
 ENVIRONMENTS: dev
 
 # ── platform apps: the first estate's full platform set ─────────────────────
-PLATFORM_APPS: authentik,autorizare,harbor,plane,novu,n8n,plunk,test-reports,pdfcraft,affine,stalwart,invoicing,flows,register,notifier
+# arc: psi runs its own GitHub Actions runners (the arc-controller and arc-runners pieces); a take
+# without it stops deploying both (SEB 81c6c3128, e86e6881c).
+PLATFORM_APPS: authentik,autorizare,harbor,plane,novu,n8n,plunk,test-reports,pdfcraft,affine,stalwart,invoicing,flows,register,notifier,arc
 AUTHENTIK_HOST_PREFIX: auth
 AUTORIZARE_HOST_PREFIX: access
 HARBOR_HOST_PREFIX: registry
 PLANE_HOST_PREFIX: plane
-NOVU_HOST_PREFIX: notify
+# Novu's live address is novu.psizone.ro (hard-coded before SEB 0.1.224 made it follow this prefix):
+# `novu`, or the take moves Novu and its sign-in callback to another host (cb55c355a, 9421a1b09).
+NOVU_HOST_PREFIX: novu
 # The estate notifier (SEB pieces/notifier), every alert source's one address; psi runs no chat, so its
 # routes are e-mail to ops@ (estate/seb-components/notifier/routes.json). Not `notify`: Novu holds it.
 NOTIFIER_HOST_PREFIX: notifier
 # psi's own Novu bridge (apps/notify-bridge: the workflows of @psi/notify, holding the estate key apps/novu/estate)
 # in place of SEB's: Novu syncs and calls it, and its in-cluster address is what Novu's SSRF allow list admits.
 NOVU_BRIDGE_URL: http://notify-bridge.notify-bridge.svc.cluster.local:8080/api/novu
-N8N_HOST_PREFIX: flows
+# n8n's live address is n8n.psizone.ro, for the same reason (cb55c355a, 9421a1b09).
+N8N_HOST_PREFIX: n8n
 PLUNK_HOST_PREFIX: plunk
 REPORTPORTAL_HOST_PREFIX: reports
 TEST_REPORTS_HOST_PREFIX: tests

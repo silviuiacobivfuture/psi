@@ -22,9 +22,9 @@
 		"card-foreground": "ink",
 		"popover": "surface-2",
 		"popover-foreground": "ink",
-		"primary": "accent",
-		"primary-hover": "accent-hover",
-		"primary-foreground": "on-accent",
+		"primary": "glow-1",
+		"primary-hover": "accent",
+		"primary-foreground": "bg",
 		"secondary": "surface-2",
 		"secondary-foreground": "ink",
 		"muted": "surface-2",
@@ -55,11 +55,29 @@
 	},
 	"ground": {
 		"blur": "blur-ambient",
-		"opacity": { "light": 0.256, "dark": 0.32 },
+		"opacity": {
+			"light": 0.256,
+			"dark": 0.32
+		},
 		"blobs": [
-			{ "colour": "glow-1", "width": 0.46, "left": -0.08, "top": -0.18 },
-			{ "colour": "glow-2", "width": 0.4, "right": -0.06, "top": 0.06 },
-			{ "colour": "glow-3", "width": 0.34, "left": 0.34, "bottom": -0.24 }
+			{
+				"colour": "glow-1",
+				"width": 0.46,
+				"left": -0.08,
+				"top": -0.18
+			},
+			{
+				"colour": "glow-2",
+				"width": 0.4,
+				"right": -0.06,
+				"top": 0.06
+			},
+			{
+				"colour": "glow-3",
+				"width": 0.34,
+				"left": 0.34,
+				"bottom": -0.24
+			}
 		]
 	}
 }

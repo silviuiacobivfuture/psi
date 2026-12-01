@@ -1,0 +1,95 @@
+# openbao-login — THE ONE place the estate's CI logs in to its OpenBao, with the run's GitHub OIDC
+# token. A caller names a TRUST TIER, never a role, address or audience: which role a tier means,
+# the jwt mount and the audience are read from .github/ci/openbao.env (rendered from the identity
+# by SEB's scaffold), so every workflow's logins are judged in one place
+# (.github/ci/openbao-trust.mjs, run by .github/scripts/tests/seb-ci-trust_test.sh).
+#
+#   deploy  role github-ci: the push robot, the git push token, apps/*. OpenBao grants it only to a
+#           push, dispatch or schedule on refs/heads/dev or refs/heads/prod.
+#   gate    role github-ci-gate: the pull-only robot and write-only bearers; any run.
+#   sign    role github-ci-sign: SEB's signing key (secret/platform/seb/cosign) and nothing else,
+#           for a push or dispatch on dev/prod of the identity's CI_SIGN_WORKFLOWS only (the role
+#           binds their workflow_ref). The signing key is never under secret/ci-pool/.
+#   pool    role ci-pool at mount jwt-ci-pool: secret/data/ci-pool/* alone, for the identity's
+#           CI_POOL_WORKFLOWS on CI_POOL_BRANCHES. Mount, role and audience are the worker's
+#           (SEB_CI_OPENBAO_*); off a pool worker the login stops by name.
+#
+# THE ADDRESS. On a CI pool worker the estate's OpenBao is reached through the pool's door, and
+# the worker names it (SEB_CI_OPENBAO_ADDR, in the runner's environment): it is the address of
+# EVERY tier there. Elsewhere (the estate's in-cluster runners) it is openbao.env's OPENBAO_ADDR.
+# The tier still decides the role, so a pool job holds no more than the same job would in-cluster.
+#
+# The caller holds `id-token: write` and has this directory and .github/ci checked out. Secrets come
+# back as hashicorp/vault-action exports them: masked environment variables for later steps.
+name: openbao-login
+description: Log in to the estate's OpenBao with the run's GitHub OIDC token and export the named secrets.
+
+inputs:
+  trust:
+    description: "The trust tier: deploy | gate | sign | pool."
+    required: true
+  secrets:
+    description: hashicorp/vault-action `secrets` lines (`secret/data/<path> <field> | <ENV> ;`).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: OpenBao address, audience and role (.github/ci/openbao.env)
+      id: cfg
+      shell: bash
+      env:
+        TRUST: ${{ inputs.trust }}
+        CONF: ${{ github.action_path }}/../../ci/openbao.env
+      run: |
+        set -euo pipefail
+        [ -f "$CONF" ] || { echo "::error::$CONF is absent — check out .github/ci before this action"; exit 1; }
+        val() { # <KEY> → its value; absent or empty fails the login by name
+          local v
+          v="$(sed -n "s/^$1=//p" "$CONF" | tail -n 1)"
+          [ -n "$v" ] || { echo "::error::MISSING REQUIRED SETTING: $1 in .github/ci/openbao.env" >&2; exit 1; }
+          printf '%s' "$v"
+        }
+        if [ "$TRUST" = pool ]; then
+          miss=0
+          for k in SEB_CI_OPENBAO_ADDR SEB_CI_OPENBAO_MOUNT SEB_CI_OPENBAO_ROLE SEB_CI_OPENBAO_AUDIENCE; do
+            [ -n "${!k:-}" ] || { echo "::error::MISSING REQUIRED SETTING: $k (tier pool runs on a CI pool worker only)"; miss=1; }
+          done
+          [ "$miss" = 0 ] || exit 1
+          {
+            echo "addr=$SEB_CI_OPENBAO_ADDR"
+            echo "mount=$SEB_CI_OPENBAO_MOUNT"
+            echo "audience=$SEB_CI_OPENBAO_AUDIENCE"
+            echo "role=$SEB_CI_OPENBAO_ROLE"
+          } >> "$GITHUB_OUTPUT"
+          echo "OpenBao login: tier pool → role $SEB_CI_OPENBAO_ROLE at mount $SEB_CI_OPENBAO_MOUNT"
+          exit 0
+        fi
+        case "$TRUST" in
+          deploy) role="$(val OPENBAO_ROLE_DEPLOY)" ;;
+          gate) role="$(val OPENBAO_ROLE_GATE)" ;;
+          sign) role="$(val OPENBAO_ROLE_SIGN)" ;;
+          *) echo "::error::trust '$TRUST' is not one of deploy, gate, sign, pool"; exit 1 ;;
+        esac
+        # Assigned one by one: a failed $(…) inside an echo argument would not stop the step.
+        if [ -n "${SEB_CI_OPENBAO_ADDR:-}" ]; then addr="$SEB_CI_OPENBAO_ADDR"; where="the CI pool's door"
+        else addr="$(val OPENBAO_ADDR)"; where="the cluster"; fi
+        mount="$(val OPENBAO_JWT_MOUNT)"
+        audience="$(val OPENBAO_AUDIENCE)"
+        {
+          echo "addr=$addr"
+          echo "mount=$mount"
+          echo "audience=$audience"
+          echo "role=$role"
+        } >> "$GITHUB_OUTPUT"
+        echo "OpenBao login: tier $TRUST → role $role, through $where"
+
+    - name: OIDC → OpenBao
+      uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
+      with:
+        url: ${{ steps.cfg.outputs.addr }}
+        method: jwt
+        path: ${{ steps.cfg.outputs.mount }}
+        role: ${{ steps.cfg.outputs.role }}
+        jwtGithubAudience: ${{ steps.cfg.outputs.audience }}
+        secrets: ${{ inputs.secrets }}
