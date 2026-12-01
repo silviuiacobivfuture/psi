@@ -352,6 +352,15 @@ export interface User {
    */
   directoryGroups?: string[] | null;
   directoryToken?: string | null;
+  directorySessions?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   sub?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1087,6 +1096,7 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   directoryGroups?: T;
   directoryToken?: T;
+  directorySessions?: T;
   sub?: T;
   updatedAt?: T;
   createdAt?: T;

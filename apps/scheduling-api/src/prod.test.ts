@@ -179,8 +179,12 @@ describe("production's registration and admission", () => {
 	it("CI never bumps a production tag: it runs on dev only and writes overlays/<branch>", () => {
 		const wf = read(".github/workflows/apps.yml");
 		expect(wf).toMatch(/branches: \[dev\]/);
-		expect(wf).toContain("overlays/$ENV_BRANCH/kustomization.yaml");
-		expect(wf).not.toContain("overlays/prod");
+		// the bump writes overlays/<the branch it runs on> (tools/ci/bump-tag.sh), never a named environment
+		expect(wf).toContain('tools/ci/bump-tag.sh "$bump_dir" "$ENV_BRANCH"');
+		expect(read("tools/ci/bump-tag.sh")).toContain(
+			'own="gitops/services/$app/overlays/$env/kustomization.yaml"',
+		);
+		for (const f of [wf, read("tools/ci/bump-tag.sh")]) expect(f).not.toContain("overlays/prod");
 	});
 
 	it.skipIf(!kustomize)(

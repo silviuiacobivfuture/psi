@@ -28,6 +28,7 @@
 		"@psi/knowledge": "workspace:*",
 		"@psi/scheduling": "workspace:*",
 		"graphql": "^16.11.0",
+		"jose": "^6.2.17",
 		"mammoth": "^1.13.0",
 		"next": "16.4.6",
 		"node-html-parser": "^9.0.7",

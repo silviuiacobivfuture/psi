@@ -48,6 +48,16 @@ data:
           signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
           grant_types:
             - authorization_code
+          # Back-channel logout (OpenID Connect Back-Channel Logout 1.0): when the person's directory
+          # session ends — they signed out of ANY estate app, or the session was ended here — Authentik
+          # posts a logout token to the console, which drops the console session opened from it
+          # (packages/account, /auth/backchannel-logout). Authentik sends it only while the access token
+          # of that sign-in still exists, so the token lives as long as psi's sign-ins do
+          # (SESSION_LIFETIME "never": days=36500, as cms's refresh token); the console never keeps
+          # or uses it, and Authentik deletes it the moment the directory session ends.
+          logout_method: backchannel
+          logout_uri: https://programari.psizone.ro/auth/backchannel-logout
+          access_token_validity: days=36500
           authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
           authentication_flow: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-invalidation-flow]]
@@ -59,6 +69,11 @@ data:
           redirect_uris:
             - matching_mode: strict
               url: https://programari.psizone.ro/auth/callback
+            # Where the console's sign-out (RP-initiated, id_token_hint) returns once the directory
+            # session has ended: the console's home, which then asks for the password again.
+            - matching_mode: strict
+              url: https://programari.psizone.ro/calendar
+              redirect_uri_type: logout
       - model: authentik_core.application
         identifiers:
           slug: clinic-prod

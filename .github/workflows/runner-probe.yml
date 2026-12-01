@@ -1,0 +1,49 @@
+# What the in-cluster runner (k8s) can run for SEB's automatic take: podman (pull, create, export,
+# a COPY-only build, a container run) and kubectl, installed as the follow job would. Reads no
+# secret, pushes nothing. Run by hand; removed once the follow workflow carries the answer.
+name: runner-probe
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: k8s
+    timeout-minutes: 20
+    steps:
+      - name: The runner
+        run: |
+          set -x
+          id; cat /etc/os-release | head -3; sudo -n true && echo SUDO-OK
+          command -v podman kubectl docker skopeo || true
+          docker version --format '{{.Server.Version}}' || true
+          cat /proc/self/status | grep -i cap
+      - name: Install podman and kubectl
+        run: |
+          set -x
+          sudo -n apt-get update -qq
+          sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap fuse-overlayfs > /dev/null
+          podman --version
+          curl -fsSLo /tmp/kubectl https://dl.k8s.io/release/v1.33.4/bin/linux/amd64/kubectl && sudo install /tmp/kubectl /usr/local/bin/kubectl && kubectl version --client
+      - name: podman, rootful vfs (sudo), chroot isolation
+        continue-on-error: true
+        run: |
+          set -x
+          sudo mkdir -p /etc/containers
+          printf '[storage]\ndriver = "vfs"\nrunroot = "/run/containers/storage"\ngraphroot = "/var/lib/containers/storage"\n' | sudo tee /etc/containers/storage.conf
+          printf '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n[containers]\ncgroups = "disabled"\n' | sudo tee /etc/containers/containers.conf
+          sudo podman info --format '{{.Store.GraphDriverName}} {{.Host.Security.Rootless}}'
+          sudo podman pull -q docker.io/library/busybox:1.37
+          cid="$(sudo podman create docker.io/library/busybox:1.37 true)"; sudo podman export "$cid" | tar -t | head -3; sudo podman rm "$cid"
+          d="$(mktemp -d)"; echo hi > "$d/f"; printf 'FROM scratch\nCOPY f /f\n' > "$d/Containerfile"; sudo BUILDAH_ISOLATION=chroot podman build -q -t probe:1 "$d" && echo BUILD-OK
+          sudo podman save -q --format oci-archive -o /tmp/p.tar probe:1 && echo SAVE-OK
+          sudo podman run --rm --network host docker.io/library/busybox:1.37 echo RUN-OK || true
+      - name: podman inside the dind docker (privileged)
+        continue-on-error: true
+        run: |
+          set -x
+          docker run --rm --privileged quay.io/podman/stable:v5.6 podman run --rm docker.io/library/busybox:1.37 echo NESTED-RUN-OK
+          docker run --rm -v "$GITHUB_WORKSPACE:/w" busybox:1.37 ls /w | head -3 && echo WORKSPACE-SHARED
