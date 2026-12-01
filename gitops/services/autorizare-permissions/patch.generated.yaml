@@ -7,7 +7,7 @@ spec:
   template:
     metadata:
       annotations:
-        autorizare/permissions-bundle: "9b0bc5d4b8cbebe5"
+        autorizare/permissions-bundle: "11699435550166ca"
     spec:
       initContainers:
         - name: assert-secrets
@@ -81,7 +81,7 @@ spec:
   template:
     metadata:
       annotations:
-        autorizare/permissions-bundle: "9b0bc5d4b8cbebe5"
+        autorizare/permissions-bundle: "11699435550166ca"
     spec:
       containers:
         - name: autorizare-hub
