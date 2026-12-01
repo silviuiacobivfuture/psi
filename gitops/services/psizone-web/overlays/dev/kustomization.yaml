@@ -5,4 +5,4 @@ resources:
   - ../../base
 images:
   - name: registry.psizone.ro/psi/psizone-web
-    newTag: "256aea0"
+    newTag: "1fdf3ee"
