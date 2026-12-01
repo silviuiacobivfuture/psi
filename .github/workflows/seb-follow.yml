@@ -8,12 +8,15 @@
 # psi's differences from SEB's caller, each for a reason of psi's:
 #   - the bundle step is psi's own .github/actions/seb-bundle, which takes its OpenBao settings as
 #     inputs (the repository's variables), as every other psi workflow calls it;
-#   - the daily schedule only DISPATCHES this workflow: SEB's sign tier (the signing key) admits a
-#     push or a dispatch of seb-follow.yml, never a scheduled run, so the scheduled run asks for a
-#     dispatch, which takes the newest release (or finds it current) with every tier it needs.
+#   - the schedule only DISPATCHES this workflow, and only when SEB has a release above the lock:
+#     SEB's sign tier (the signing key) admits a push or a dispatch of seb-follow.yml, never a
+#     scheduled run, so the scheduled run asks for a dispatch, which takes the newest release with
+#     every tier it needs. It runs hourly, not daily: the pool's relay of SEB's announcement does not
+#     reach psi today (the pool's GitHub App holds no Actions write; the dispatcher logs "release not
+#     relayed ... 422", 2026-12-01), so the schedule is how a release arrives, within the hour.
 #
 #   workflow_dispatch  SEB's release announces itself, the schedule's wake-up, or a person
-#   schedule           the fallback, once a day: a missed announcement waits a day at most
+#   schedule           hourly: a release above the lock is dispatched within the hour
 #   push of estate/seb-follow.conf or estate/seb-follow.acks: a person recorded a need met; take now
 # Never by hand except to break glass: the take of the newest release is this workflow's.
 name: seb-follow
@@ -21,7 +24,7 @@ name: seb-follow
 on:
   workflow_dispatch:
   schedule:
-    - cron: "55 7 * * *"
+    - cron: "17 * * * *"
   push:
     branches: [dev]
     paths:
@@ -44,12 +47,39 @@ jobs:
     runs-on: k8s
     timeout-minutes: 5
     permissions:
-      actions: write # dispatch this workflow, nothing else
+      actions: write # dispatch this workflow
+      contents: read
+      id-token: write # the deploy tier: the SEB read key, to list SEB's release tags
     steps:
-      - name: Dispatch seb-follow on dev
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: dev
+          persist-credentials: false
+      - name: OIDC → OpenBao (SEB read key)
+        uses: ./.github/actions/openbao-login
+        with:
+          trust: deploy
+          secrets: |
+            secret/data/platform/github/seb-read private_key | SEB_READ_KEY
+      - name: Dispatch seb-follow on dev when SEB has a newer release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run seb-follow.yml --repo "$GITHUB_REPOSITORY" --ref dev
+        run: |
+          set -euo pipefail
+          d="$(mktemp -d)"; trap 'rm -rf "$d"' EXIT
+          umask 077; printf '%s\n' "$SEB_READ_KEY" > "$d/key"
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$d/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $d/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$d/known_hosts -o StrictHostKeyChecking=yes"
+          repo="$(sed -n 's/^release-repo[[:space:]]*=[[:space:]]*//p' estate/seb-follow.conf)"
+          lock="$(sed -n 's/^version[[:space:]]*=[[:space:]]*//p' estate/platform.lock)"
+          git ls-remote --tags "$repo" > "$d/tags"
+          newest="$(sed -n 's|.*refs/tags/v\([0-9]*\.[0-9]*\.[0-9]*\)$|\1|p' "$d/tags" | sort -V | tail -n 1)"
+          base="${lock%%-*}"
+          if [ "$newest" = "$base" ] || [ "$(printf '%s\n%s\n' "$newest" "$base" | sort -V | tail -n 1)" = "$base" ]; then
+            echo "current: psi runs $lock, SEB's newest release is $newest"; exit 0
+          fi
+          echo "SEB $newest is above psi's $lock: dispatching the take"
+          gh workflow run seb-follow.yml --repo "$GITHUB_REPOSITORY" --ref dev
 
   follow:
     name: Take the newest SEB release
