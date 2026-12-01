@@ -6,7 +6,7 @@ resources:
   - ../../base
 images:
   - name: registry.psizone.ro/psi/clinic
-    newTag: "568b80d"
+    newTag: "1fdf3ee"
 patches:
   # The dev console's assistant memory is on the node disk, not a Hetzner volume: a server takes at most 16 volumes and
   # the estate holds 15 with production's copy of this claim, so the last one stays free for production data. Dev's
