@@ -21,29 +21,14 @@ jobs:
           command -v podman kubectl docker skopeo || true
           docker version --format '{{.Server.Version}}' || true
           cat /proc/self/status | grep -i cap
-      - name: Install podman and kubectl
-        run: |
-          set -x
-          sudo -n apt-get update -qq
-          sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap fuse-overlayfs > /dev/null
-          podman --version
-          curl -fsSLo /tmp/kubectl https://dl.k8s.io/release/v1.33.4/bin/linux/amd64/kubectl && sudo install /tmp/kubectl /usr/local/bin/kubectl && kubectl version --client
-      - name: podman, rootful vfs (sudo), chroot isolation
+      - name: docker in the runner's dind
         continue-on-error: true
         run: |
           set -x
-          sudo mkdir -p /etc/containers
-          printf '[storage]\ndriver = "vfs"\nrunroot = "/run/containers/storage"\ngraphroot = "/var/lib/containers/storage"\n' | sudo tee /etc/containers/storage.conf
-          printf '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n[containers]\ncgroups = "disabled"\n' | sudo tee /etc/containers/containers.conf
-          sudo podman info --format '{{.Store.GraphDriverName}} {{.Host.Security.Rootless}}'
-          sudo podman pull -q docker.io/library/busybox:1.37
-          cid="$(sudo podman create docker.io/library/busybox:1.37 true)"; sudo podman export "$cid" | tar -t | head -3; sudo podman rm "$cid"
-          d="$(mktemp -d)"; echo hi > "$d/f"; printf 'FROM scratch\nCOPY f /f\n' > "$d/Containerfile"; sudo BUILDAH_ISOLATION=chroot podman build -q -t probe:1 "$d" && echo BUILD-OK
-          sudo podman save -q --format oci-archive -o /tmp/p.tar probe:1 && echo SAVE-OK
-          sudo podman run --rm --network host docker.io/library/busybox:1.37 echo RUN-OK || true
-      - name: podman inside the dind docker (privileged)
-        continue-on-error: true
-        run: |
-          set -x
-          docker run --rm --privileged quay.io/podman/stable:v5.6 podman run --rm docker.io/library/busybox:1.37 echo NESTED-RUN-OK
-          docker run --rm -v "$GITHUB_WORKSPACE:/w" busybox:1.37 ls /w | head -3 && echo WORKSPACE-SHARED
+          docker info --format '{{.SecurityOptions}} {{.CgroupVersion}} {{.Driver}}'
+          docker run --rm busybox:1.37 echo PLAIN-RUN-OK || true
+          docker run --rm --network host busybox:1.37 echo HOSTNET-RUN-OK || true
+          docker run --rm --network none busybox:1.37 echo NONET-RUN-OK || true
+          d="$(mktemp -d)"; printf 'FROM busybox:1.37\nRUN echo built > /b\n' > "$d/Dockerfile"; DOCKER_BUILDKIT=1 docker build -q -t probe:run "$d" && echo BUILD-RUN-OK || true
+          d2="$(mktemp -d)"; echo hi > "$d2/f"; printf 'FROM scratch\nCOPY f /f\n' > "$d2/Dockerfile"; docker build -q -t probe:copy "$d2" && echo BUILD-COPY-OK || true
+          cid="$(docker create busybox:1.37 true)" && docker export "$cid" | tar -t | head -2 && docker rm "$cid" && echo EXPORT-OK || true
