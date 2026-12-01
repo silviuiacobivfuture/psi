@@ -77,7 +77,10 @@ MAIL_HOST_PREFIX: mx
 # unused). The mail SERVER's host is mx.psizone.ro (MX target, SMTP/IMAP name, certificate); the
 # address's domain is the apex.
 MAILBOX_DOMAIN: psizone.ro
-FRONT_HOST_PREFIX: portal
+# The front door: psi's own website, at the apex and www (apps/psizone-web). The apex is not the
+# estate's to write (DNS_APEX foreign), so the door is named by its www label: since SEB 0.1.2xx
+# the hub sends a signed-out visitor to <FRONT_HOST_PREFIX>.<apex>, and `portal` answered nothing.
+FRONT_HOST_PREFIX: www
 
 # ── hub ─────────────────────────────────────────────────────────────────────
 HUB_HOST_PREFIX: sso

@@ -76,7 +76,7 @@ data:
   OPERATOR_NAME: "Silviu Iacob"
   OPERATOR_EMAIL: silviu.iacob@ivfuture.ro
   # hub
-  FRONT_HOST_PREFIX: portal
+  FRONT_HOST_PREFIX: www
   HUB_HOST_PREFIX: sso
   HUB_NAME: "Psi Sign-in"
   HUB_TILE_TITLE: PSI
@@ -98,7 +98,7 @@ data:
   GIT_SSH_URL: "git@github.com:silviuiacobivfuture/psi.git"
   CLUSTER_TOPOLOGY: single-node
   AUTHENTIK_HOST: auth.psizone.ro
-  FRONT_HOST: portal.psizone.ro
+  FRONT_HOST: www.psizone.ro
   MESH_BASE_DOMAIN: psizone.ro
   TAILNET_DOMAIN: psizone.ro
   GLITCHTIP_HOST_PREFIX: errors
