@@ -4,7 +4,7 @@ import { z } from "zod";
 import { subjectOf } from "../authz/access";
 import { DRAFT_SAVE, isLive, WAS_LIVE } from "../review/live";
 import { appendTrail } from "../review/trail";
-import { notifySites } from "./send";
+import { announce } from "./send";
 
 const Doc = z
 	.object({
@@ -49,7 +49,7 @@ export function announceChange(kind: "articles" | "offerings"): CollectionAfterC
 				title: d.title ?? null,
 			});
 		}
-		await notifySites(req, {
+		announce(req, {
 			kind,
 			event,
 			id: String(d.id),
@@ -75,7 +75,7 @@ export function announceDeletion(kind: "articles" | "offerings"): CollectionAfte
 			actor: subjectOf(req.user)?.userId ?? null,
 			title: d.title ?? null,
 		});
-		await notifySites(req, {
+		announce(req, {
 			kind,
 			event: "delete",
 			id: String(d.id),
@@ -88,11 +88,11 @@ export function announceDeletion(kind: "articles" | "offerings"): CollectionAfte
 
 export const announceDeleted: CollectionAfterDeleteHook = announceDeletion("articles");
 
-export async function announceAiSettings(req: PayloadRequest, sites: Site[]): Promise<void> {
-	await notifySites(req, { kind: "ai-settings", sites, sentAt: new Date().toISOString() });
+export function announceAiSettings(req: PayloadRequest, sites: Site[]): void {
+	announce(req, { kind: "ai-settings", sites, sentAt: new Date().toISOString() });
 }
 
 /** The site settings of these brands changed: their sites re-read them at once. */
-export async function announceSiteSettings(req: PayloadRequest, sites: Site[]): Promise<void> {
-	await notifySites(req, { kind: "site-settings", sites, sentAt: new Date().toISOString() });
+export function announceSiteSettings(req: PayloadRequest, sites: Site[]): void {
+	announce(req, { kind: "site-settings", sites, sentAt: new Date().toISOString() });
 }

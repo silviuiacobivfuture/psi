@@ -48,8 +48,10 @@ export const aiSettings: AiSettingsClient | null =
 export function registerCmsRoutes(app: Hono): void {
 	app.post(REVALIDATE_PATH, (c) =>
 		handleRevalidate(c.req.raw, env.CMS_REVALIDATE_SECRET, {
+			// Answered at once: re-reading every article takes longer than the CMS waits (3 s),
+			// and the CMS announces only once its save has committed.
 			articles: async () => {
-				await refreshContent();
+				void refreshContent();
 			},
 			// Re-read at once (and again after the CMS's save commits): the guide's next answer and
 			// the next page (greeting, chips) use it.
