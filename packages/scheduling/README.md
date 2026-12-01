@@ -160,7 +160,8 @@ kind, counts only. `--anonymize` (`sync-old/anonymize.ts`, the port of the dev a
 phones, e-mails, birth day (the year stays), occupation, location, guardian, every free text and feedback text,
 volunteer names, client file names and bytes, and avize; it keeps ids, dates, services, money and staff, and never
 downloads a real file. Without `--anonymize` a real run refuses unless `SYNC_ALLOW_REAL=1`. Production runs it from
-a suspended CronJob, dev from a one-shot Job (`gitops/services/scheduling-sync`, `tools/scheduling/sync-dev-once.sh`).
+a CronJob every 15 minutes, dev from an anonymized CronJob every hour (`gitops/services/scheduling-sync`; refresh dev now with
+`kubectl -n scheduling create job --from=cronjob/scheduling-sync scheduling-sync-now-$(date +%s)`).
 
 ## The blacklist, feedback and reports
 

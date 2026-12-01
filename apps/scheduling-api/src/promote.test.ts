@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -383,7 +383,9 @@ describe("the deploy workflows: production only by hand", () => {
 
 describe("the old-app sync's manifests", () => {
 	const cron = read("gitops/services/scheduling-sync/overlays/prod/cronjob.yaml");
-	const dev = read("gitops/services/scheduling-sync/overlays/dev-once/job.yaml");
+	const dev = read("gitops/services/scheduling-sync/overlays/dev/cronjob.yaml");
+	const devKust = read("gitops/services/scheduling-sync/overlays/dev/kustomization.yaml");
+	const tagOf = (k: string): string | undefined => /^\s*newTag:\s*"([^"]*)"/m.exec(k)?.[1];
 
 	it("production's CronJob runs (the owner switched it on), every 15 minutes, never overlapping, and holds the real-data switch", () => {
 		expect(cron).toMatch(/^ {2}suspend: false$/m);
@@ -395,7 +397,40 @@ describe("the old-app sync's manifests", () => {
 		expect(cron).toContain("psi-scheduling-prod");
 	});
 
-	it("the dev Job anonymizes, cannot write real data, and targets dev's own store and bucket", () => {
+	it("dev's CronJob refreshes itself every hour, never overlapping, killed before the next is due, and is not suspended", () => {
+		expect(dev).toMatch(/^kind: CronJob$/m);
+		expect(dev).toMatch(/^ {2}schedule: "17 \* \* \* \*"$/m);
+		expect(dev).toMatch(/^ {2}suspend: false$/m);
+		expect(dev).toMatch(/^ {2}concurrencyPolicy: Forbid$/m);
+		const deadline = Number(/^ {6}activeDeadlineSeconds: (\d+)$/m.exec(dev)?.[1]);
+		expect(deadline).toBeGreaterThan(0);
+		expect(deadline).toBeLessThan(3600);
+		// production's own cadence is untouched by dev's
+		expect(cron).toMatch(/^ {2}schedule: "\*\/15 \* \* \* \*"$/m);
+	});
+
+	it("dev's CronJob is deployed by Argo (overlays/dev), and the hand-made one-shot path is gone", () => {
+		expect(devKust).toMatch(/^ {2}- cronjob\.yaml$/m);
+		expect(read("gitops/apps/overlays/dev/apps/scheduling-sync.yaml")).toMatch(
+			/path: gitops\/services\/scheduling-sync\/overlays\/dev$/m,
+		);
+		expect(existsSync(new URL("gitops/services/scheduling-sync/overlays/dev-once", rootUrl))).toBe(
+			false,
+		);
+		expect(existsSync(new URL("tools/scheduling/sync-dev-once.sh", rootUrl))).toBe(false);
+	});
+
+	it("dev's sync runs the image dev's scheduling-deploy runs: CI moves both pins together", () => {
+		expect(devKust).toMatch(/^# image-follows: scheduling-deploy$/m);
+		expect(devKust).toMatch(/- name: registry\.psizone\.ro\/psi\/scheduling-deploy\n\s+newTag: "/);
+		const deployTag = tagOf(
+			read("gitops/services/scheduling-deploy/overlays/dev/kustomization.yaml"),
+		);
+		expect(deployTag).toMatch(/^[0-9a-f]{7}$/);
+		expect(tagOf(devKust)).toBe(deployTag);
+	});
+
+	it("the dev CronJob anonymizes, cannot write real data, and targets dev's own store and bucket", () => {
 		expect(dev).toContain('"--anonymize"');
 		expect(dev).not.toMatch(/name: SYNC_ALLOW_REAL/);
 		expect(dev).toContain("scheduling-backend.scheduling.svc");
@@ -427,10 +462,6 @@ describe("the old-app sync's manifests", () => {
 		expect(apps).toContain("- scheduling-sync-prod.yaml");
 		expect(read("gitops/apps/overlays/dev/apps/scheduling-sync-prod.yaml")).toContain(
 			"overlays/prod",
-		);
-		// the one-shot Job is created by hand: no Application points at it
-		expect(read("gitops/apps/overlays/dev/apps/scheduling-sync.yaml")).not.toMatch(
-			/path: .*dev-once/,
 		);
 	});
 
