@@ -108,10 +108,14 @@ jobs:
       - name: The estate root's dependencies
         run: pnpm install --frozen-lockfile --prefer-offline --ignore-scripts --filter .
       # The take's tools on this runner (kubectl; podman as a service in the runner's docker), which
-      # SEB's follower brings itself from 0.1.261 (ci/actions/seb-follow/tools.sh). While the locked
-      # bundle predates it, the same script is read from the newest SEB release that carries it, by
-      # tag, with the SEB read key; once the bundle has it this step does nothing (the follower runs it).
+      # SEB's follower brings itself from the release after 0.1.260 (ci/actions/seb-follow/tools.sh,
+      # SEB b56ba109c). While the locked bundle predates it, the same script is read from that SEB
+      # commit, pinned by its full sha, with the SEB read key: the follower of the locked bundle
+      # refuses a runner without podman and kubectl before it asks which release is newest. Once
+      # the bundle carries the script this step does nothing (the follower runs it).
       - name: The take's tools, while the locked bundle has none
+        env:
+          TOOLS_COMMIT: b56ba109c2d0c812b3937997aeec46672ca281ea
         run: |
           set -euo pipefail
           if [ -f .seb-bundle/ci/actions/seb-follow/tools.sh ]; then echo "the locked bundle's follower brings them"; exit 0; fi
@@ -120,11 +124,9 @@ jobs:
           echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$d/known_hosts"
           export GIT_SSH_COMMAND="ssh -i $d/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$d/known_hosts -o StrictHostKeyChecking=yes"
           repo="$(sed -n 's/^release-repo[[:space:]]*=[[:space:]]*//p' estate/seb-follow.conf)"
-          t="$(git ls-remote --tags "$repo" | sed -n 's|.*refs/tags/\(v[0-9]*\.[0-9]*\.[0-9]*\)$|\1|p' | sort -V | tail -n 1)"
-          [ -n "$t" ] || { echo "::error::no SEB release could be read from $repo"; exit 1; }
-          git clone -q --depth 1 --branch "$t" "$repo" "$d/seb"
-          if [ -f "$d/seb/ci/actions/seb-follow/tools.sh" ]; then echo "tools from SEB $t"; bash "$d/seb/ci/actions/seb-follow/tools.sh"
-          else echo "::notice::SEB $t carries no tools.sh: the follower judges this runner as it is"; fi
+          git init -q "$d/seb" && git -C "$d/seb" fetch -q --depth 1 "$repo" "$TOOLS_COMMIT"
+          git -C "$d/seb" show "$TOOLS_COMMIT:ci/actions/seb-follow/tools.sh" > "$d/tools.sh"
+          bash "$d/tools.sh"
       - uses: ./.seb-bundle/ci/actions/seb-follow
         with:
           notify-token: ${{ env.NOTIFY_TOKEN }}
