@@ -8,7 +8,9 @@
 #
 # cms signs in with the authorization code flow + PKCE and asks for openid, email, profile and
 # offline_access; it matches a person on their e-mail. Sign-out goes through
-# default-invalidation-flow (the one with the user-logout stage), as every provider here does.
+# default-invalidation-flow (the one with the user-logout stage), as every provider here does: the
+# CMS's own sign-out sends the browser there (apps/cms/src/auth/sign-out.ts), and a directory session
+# ended anywhere reaches the CMS over the back-channel below.
 #
 # HOW LONG A CMS SIGN-IN LASTS (owner, 16 Nov: "never logged out, 10 devices, 4 months idle"): the
 # CMS's own session, for psi's SESSION_LIFETIME after its last use (apps/cms/src/auth/
@@ -54,6 +56,14 @@ data:
             - refresh_token
           refresh_token_validity: days=36500
           refresh_token_threshold: seconds=0
+          # Back-channel logout: when the person's directory session ends (they signed out of ANY estate
+          # app, or it was ended here) Authentik posts a logout token to the CMS, which ends the CMS
+          # sessions opened from that directory session (apps/cms/src/auth/backchannel.ts). Authentik
+          # sends it only while that sign-in's access token exists, so it lives as long as the refresh
+          # token (the CMS drops it after userinfo; Authentik deletes it when the session ends).
+          logout_method: backchannel
+          logout_uri: https://cms.psizone.ro/api/users/backchannel-logout
+          access_token_validity: days=36500
           authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
           authentication_flow: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-invalidation-flow]]
