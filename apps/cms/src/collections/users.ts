@@ -1,5 +1,8 @@
 import type { CollectionConfig } from "payload";
+import { backchannelEndpoint, directoryKeys } from "../auth/backchannel";
+import { DIRECTORY_SESSION, linkAtSignIn, payloadLinks } from "../auth/directory-sessions";
 import { sessionSeconds } from "../auth/session-lifetime";
+import { signOutEndpoint } from "../auth/sign-out";
 import { adminAnywhere, mayEnterAdmin, serverOnly, usersRead } from "../authz/access";
 
 /**
@@ -10,10 +13,15 @@ import { adminAnywhere, mayEnterAdmin, serverOnly, usersRead } from "../authz/ac
  *
  * A sign-in lasts the estate's SESSION_LIFETIME after its last use (`sessionLifetime`, from
  * auth/session-lifetime.ts: "never" = the 400 days a browser keeps a cookie, renewed at every use
- * by components/SessionKeeper.tsx). It ends when the person signs out, or when the directory
- * disables them (auth/directory-check.ts, through the hidden `directoryToken`).
+ * by components/SessionKeeper.tsx). It ends when the person signs out — here, which ends the
+ * directory's session too (auth/sign-out.ts), or anywhere else in the estate, which the directory
+ * tells the CMS over the back-channel (auth/backchannel.ts) — or when the directory disables them
+ * (auth/directory-check.ts, through the hidden `directoryToken`).
  */
-export function usersCollection(sessionLifetime: number): CollectionConfig {
+export function usersCollection(
+	sessionLifetime: number,
+	directory: { issuer: string; clientId: string },
+): CollectionConfig {
 	return {
 		slug: "users",
 		labels: {
@@ -24,6 +32,21 @@ export function usersCollection(sessionLifetime: number): CollectionConfig {
 			useSessions: true,
 			useAPIKey: true,
 			tokenExpiration: sessionLifetime,
+		},
+		endpoints: [
+			signOutEndpoint(directory.issuer),
+			backchannelEndpoint({
+				issuer: directory.issuer,
+				clientId: directory.clientId,
+				keys: directoryKeys(directory.issuer),
+			}),
+		],
+		hooks: {
+			afterLogin: [
+				async ({ req, user }) => {
+					await linkAtSignIn(payloadLinks(req.payload), user, req.context[DIRECTORY_SESSION]);
+				},
+			],
 		},
 		admin: {
 			useAsTitle: "email",
@@ -61,9 +84,20 @@ export function usersCollection(sessionLifetime: number): CollectionConfig {
 				hidden: true,
 				access: { ...serverOnly, read: (): boolean => false },
 			},
+			{
+				// Which directory session opened each CMS session (auth/directory-sessions.ts), so the
+				// directory's back-channel logout ends exactly those. Never shown, never returned.
+				name: "directorySessions",
+				type: "json",
+				hidden: true,
+				access: { ...serverOnly, read: (): boolean => false },
+			},
 		],
 	};
 }
 
 /** The collection with the default lifetime ("never"), for code that needs only its shape. */
-export const Users: CollectionConfig = usersCollection(sessionSeconds(undefined));
+export const Users: CollectionConfig = usersCollection(sessionSeconds(undefined), {
+	issuer: "https://directory.invalid/application/o/cms/",
+	clientId: "shape-only",
+});

@@ -12,6 +12,7 @@ import { ReviewPanel as ReviewPanel_176db3e0d68114a4f1814b2462895ab6 } from "../
 import { SaveDraftAlways as SaveDraftAlways_e854825ccc0f07a61bd2a4b0339781b2 } from "../../../components/SaveDraftAlways";
 import { SessionKeeper as SessionKeeper_97617d0d29f7ce254d52952549197e42 } from "../../../components/SessionKeeper";
 import { SignInWithDirectory as SignInWithDirectory_985c3fe440d71baf76c9873edae5bf27 } from "../../../components/SignInWithDirectory";
+import { SignOutButton as SignOutButton_aa2bd2d4ed5ab33605633ea815ca1a4a } from "../../../components/SignOutButton";
 import { AnalyticsView as AnalyticsView_79c4a2cabf7e57f2feac890ba89bb722 } from "../../../views/AnalyticsView";
 import { AccountsView as AccountsView_8a2184ce56cbf0e187bdb7015dac611e } from "../../../views/platform/AccountsView";
 import { AiView as AiView_ad071725a9399a9645748ec1ecca8552 } from "../../../views/platform/AiView";
@@ -35,6 +36,7 @@ export const importMap = {
 	"/components/brand/PsiMark#PsiLogo": PsiLogo_7a701256519bd9e6e28cd35c5650e950,
 	"/components/SignInWithDirectory#SignInWithDirectory":
 		SignInWithDirectory_985c3fe440d71baf76c9873edae5bf27,
+	"/components/SignOutButton#SignOutButton": SignOutButton_aa2bd2d4ed5ab33605633ea815ca1a4a,
 	"/components/AdminNav#AdminNav": AdminNav_7bb4d8e8c04650469891d301029b44dd,
 	"/components/SessionKeeper#SessionKeeper": SessionKeeper_97617d0d29f7ce254d52952549197e42,
 	"/views/ReviewQueueView#ReviewQueueView": ReviewQueueView_11490c505551989a6e7782637665ad17,

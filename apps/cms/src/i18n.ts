@@ -8,6 +8,7 @@ import { studioEn, studioRo } from "./i18n-studio";
 /** cms's own interface strings, beside Payload's (which come in Romanian and English). */
 const roStrings = {
 	signInWithDirectory: "Intră cu contul Psi",
+	signOut: "Ieși din contul Psi",
 	navReview: "Coada de revizuire",
 	navAnalytics: "Lectură și ghid",
 	brandAll: "Toate aplicațiile",
@@ -90,6 +91,7 @@ const roStrings = {
 
 const enStrings: typeof roStrings = {
 	signInWithDirectory: "Sign in with your Psi account",
+	signOut: "Sign out of your Psi account",
 	navReview: "Review queue",
 	navAnalytics: "Reading and guide",
 	brandAll: "All apps",
