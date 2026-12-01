@@ -54,11 +54,11 @@ jobs:
       # seb:styling-discipline (SEB's; refreshed by every take)
       - name: Styling discipline
         run: bash .seb-bundle/ci/gates/styling.sh
-      # /seb:styling-discipline
-      # What a job may ask the runner's docker daemon for, judged against how the runner pod is built (a privileged
-      # builder cannot start in a user-namespaced dind: every `apps` run failed on it from 2026-11-27 to 2026-12-01).
+      # No job on the in-cluster runners asks their user-namespaced docker daemon for a privileged
+      # container (buildx's default builder, `docker run --privileged`): none can start there.
       - name: Runner guard
-        run: node tools/ci/runner-guard.mjs
+        run: bash .seb-bundle/ci/gates/runner-guard.sh
+      # /seb:styling-discipline
       # apps/clinic's browser suites (contrast, viewports, reduced motion) need a real Chromium and never skip. The
       # runner image has none of Chrome's system libraries and no root to add them, so Chromium runs in Playwright's
       # own image (pinned by digest to the playwright-core version in apps/clinic/package.json, 1.48.2; the same

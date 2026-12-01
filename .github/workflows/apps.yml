@@ -133,7 +133,7 @@ jobs:
       # user namespace (hostUsers: false, SEB bundle 0.1.223), where its /sys is read-only, and the default
       # docker-container builder is a PRIVILEGED container that must mount a writable sysfs: it cannot start
       # ("error mounting sysfs … operation not permitted"; every run from 2026-11-27 22:52Z to 2026-12-01).
-      # tools/ci/runner-guard.mjs (estate-gates) refuses a privileged builder on this runner.
+      # SEB's runner guard (estate-gates, .seb-bundle/ci/gates/runner-guard.sh) refuses a privileged builder on this runner.
       - if: steps.plan.outputs.apps != ''
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
         with:
