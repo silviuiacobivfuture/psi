@@ -16,6 +16,15 @@
 						"command": "$CLAUDE_PROJECT_DIR/.claude/hooks/test-concurrency-guard.sh"
 					}
 				]
+			},
+			{
+				"matcher": "Write|Edit|MultiEdit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "$CLAUDE_PROJECT_DIR/.claude/hooks/seb-style-guard.mjs"
+					}
+				]
 			}
 		]
 	},

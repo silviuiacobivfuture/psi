@@ -11,6 +11,22 @@ arrives with a release.**
 psi and RMX (the first estate) are the two business repositories on SEB. They follow the same
 structure and the same rules; where this file is silent, RMX's `CLAUDE.md` is the reference.
 
+<!-- seb:styling-discipline -->
+## Styling discipline (HARD RULE — SEB's; refreshed by every take, never edit it here)
+
+**Before ANY UI work** (a component, page, form, dialog, table, email view, CSS, a class, a
+colour, a font, a corner, a shadow, the theme, the brand) load the skill
+`.claude/skills/seb-styling/` and read `styling-discipline.md` beside it: the authoritative text.
+In short: components only from `@seb/ui` (never a local `Button`/`Card`/`Modal`, never another UI
+kit, never a fork); a generic component that is missing is added to SEB, not here; every colour,
+face, corner and shadow is a token (no hex, `rgb()`, `oklch()` literal, palette class such as
+`bg-blue-600`, `font-family` or literal inline style); this estate's look lives ONLY in its theme
+file (`ESTATE_STYLESHEET`) and brand config, one app's only in its `.dark[data-app="<app>"]` block
+there; third-party apps only through SEB's painters. **Enforced**: `pnpm style:check` (CI and
+pre-commit run it) and the hook `.claude/hooks/seb-style-guard.mjs`, which denies a Write/Edit that
+adds a finding, by rule name with its fix. Show `pnpm style:check` green before you finish.
+<!-- /seb:styling-discipline -->
+
 ## Asking the person (HARD RULE)
 
 Every question goes through the interactive question tool, never as prose at the end of a reply.

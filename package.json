@@ -22,7 +22,8 @@
 		"lint": "biome check --config-path .mono/biome.json .",
 		"lint:fix": "biome check --config-path .mono/biome.json --write .",
 		"format": "biome format --config-path .mono/biome.json --write .",
-		"affected": "nx affected -t lint,type-check,test,build --base=origin/dev --parallel=1"
+		"affected": "nx affected -t lint,type-check,test,build --base=origin/dev --parallel=1",
+		"style:check": "bash .seb-bundle/ci/gates/styling.sh"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.0",

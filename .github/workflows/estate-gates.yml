@@ -51,6 +51,10 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
       - name: Biome
         run: pnpm lint
+      # seb:styling-discipline (SEB's; refreshed by every take)
+      - name: Styling discipline
+        run: bash .seb-bundle/ci/gates/styling.sh
+      # /seb:styling-discipline
       # What a job may ask the runner's docker daemon for, judged against how the runner pod is built (a privileged
       # builder cannot start in a user-namespaced dind: every `apps` run failed on it from 2026-11-27 to 2026-12-01).
       - name: Runner guard
