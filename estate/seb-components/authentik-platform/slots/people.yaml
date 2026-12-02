@@ -85,8 +85,6 @@
       mail_account: daniela
 - model: authentik_core.user
   identifiers:
-- model: authentik_core.user
-  identifiers:
     username: nicholas.turcu
   attrs:
     attributes:
