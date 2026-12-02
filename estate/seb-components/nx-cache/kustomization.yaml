@@ -5,4 +5,4 @@ kind: Component
 # The generated Application sets it (estate/seb-image-tags.mjs); CI's builds rewrite it here.
 images:
   - name: WLREGISTRY/WLAPPS/nx-cache-svc
-    newTag: seb-8178a4b8d
+    newTag: seb-a1807d5d9
