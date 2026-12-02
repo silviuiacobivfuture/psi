@@ -18,8 +18,6 @@
 	"doc_example_role": "administrator",
 	"platform_dir": ".seb-bundle/authz",
 	"application_programs": {
-		"register": [
-			"sigma-integration"
-		]
+		"register": ["sigma-integration"]
 	}
 }
