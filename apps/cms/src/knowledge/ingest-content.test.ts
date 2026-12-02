@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { articleEntries, articleIds, offeringEntries } from "./ingest-content";
+import { articleEntries, articleIds, offeringEntries, offeringUrl } from "./ingest-content";
 
 describe("the CMS's own content as knowledge", () => {
 	const article = {
@@ -75,5 +75,33 @@ describe("the CMS's own content as knowledge", () => {
 			"21-day programme. Free, online. Price: from 100 RON.",
 		]);
 		expect(offeringEntries({ ...o, demo: true })).toEqual([]);
+		expect(offeringEntries(o).map((e) => e.url)).toEqual(["/contact", "/en/contact"]);
+	});
+
+	it("a Psizone offering points at its prices page, with its price and note, per locale", () => {
+		const o = {
+			id: 3,
+			brand: "psizone",
+			kind: "service",
+			title: { ro: "Logopedie", en: "Speech therapy" },
+			price: { mode: "fixed", amount: 130, currency: "RON" },
+			priceNote: { ro: "pe ședință", en: "per session" },
+			_status: "published",
+		};
+		const entries = offeringEntries(o);
+		expect(entries.map((e) => [e.url, e.body, e.kind])).toEqual([
+			["/servicii-si-preturi", "Logopedie. Preț: 130 RON. pe ședință", "operational"],
+			["/en/servicii-si-preturi", "Speech therapy. Price: 130 RON. per session", "operational"],
+		]);
+		expect(offeringEntries({ ...o, _status: "draft" })).toEqual([]);
+	});
+
+	it.each([
+		["psizone", "ro", "/servicii-si-preturi"],
+		["psizone", "en", "/en/servicii-si-preturi"],
+		["hemisync", "ro", "/contact"],
+		["eqsync", "en", "/en/contact"],
+	] as const)("offeringUrl(%s, %s) = %s", (brand, locale, url) => {
+		expect(offeringUrl(brand, locale)).toBe(url);
 	});
 });

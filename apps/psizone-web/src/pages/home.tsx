@@ -10,6 +10,7 @@ import { FaqTeaser, Programmes, Trust } from "../sections/home-extras";
 import { How } from "../sections/how";
 import { Hubs } from "../sections/hubs";
 import { Methods, Team } from "../sections/methods-team";
+import { PricesTeaser } from "../sections/prices";
 import type { Theme } from "../theme";
 
 export function HomePage({
@@ -41,6 +42,7 @@ export function HomePage({
 				<How locale={locale} />
 				<Methods locale={locale} />
 				<Programmes locale={locale} />
+				<PricesTeaser locale={locale} />
 				<Team locale={locale} />
 				<FaqTeaser locale={locale} />
 				<FromTheBlog locale={locale} />

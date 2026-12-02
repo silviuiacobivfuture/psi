@@ -26,6 +26,7 @@ import { type Env, parseEnv, s3Of } from "./env";
 import { AiSettingsGlobal } from "./globals/ai-settings";
 import { SiteSettingsGlobal } from "./globals/site-settings";
 import { i18n } from "./i18n";
+import { importOffersOnBoot } from "./import/offers";
 import { importOnBoot } from "./import/run-import";
 import { migrations } from "./migrations";
 import { aiEndpoints } from "./platform/endpoints-ai";
@@ -207,5 +208,7 @@ export default buildConfig({
 		});
 		// The repository's articles as drafts, in the background after boot (deployments set it).
 		importOnBoot(payload, process.env.PSI_IMPORT_REPO_ARTICLES === "true");
+		// The clinic's price list (import/offers/*.json, derived from scheduling), published.
+		importOffersOnBoot(payload, process.env.PSI_IMPORT_OFFERS === "true");
 	},
 });

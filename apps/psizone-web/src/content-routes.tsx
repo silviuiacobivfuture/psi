@@ -10,9 +10,11 @@ import { CreditsPage } from "./pages/credits";
 import { HubPage } from "./pages/hub";
 import { FaqPage, FirstVisitPage } from "./pages/info";
 import { MethodPage, MethodsIndexPage } from "./pages/method";
+import { PricesPage } from "./pages/prices";
 import { ProgrammesIndexPage, RaceMeUpPage } from "./pages/programmes";
 import { RichHubPage } from "./pages/rich-hub";
 import { CREDITS_PATH } from "./sections/credits-path";
+import { PRICES_PATH } from "./sections/prices";
 import { type Theme, themeFrom } from "./theme";
 
 interface PageContext {
@@ -21,7 +23,7 @@ interface PageContext {
 	origin: string;
 }
 
-/** Hubs, methods, programmes, the first visit and the FAQ, under one locale's prefix. */
+/** Hubs, methods, programmes, services and prices, the first visit and the FAQ, under one locale's prefix. */
 export function registerContentPages(app: Hono, locale: Locale, prefix: string): void {
 	const page =
 		(render: (p: PageContext) => JSX.Element) =>
@@ -67,6 +69,10 @@ export function registerContentPages(app: Hono, locale: Locale, prefix: string):
 	app.get(
 		`${prefix}/prima-vizita`,
 		page((p) => <FirstVisitPage {...p} />),
+	);
+	app.get(
+		`${prefix}${PRICES_PATH}`,
+		page((p) => <PricesPage {...p} />),
 	);
 	app.get(
 		`${prefix}/intrebari-frecvente`,
