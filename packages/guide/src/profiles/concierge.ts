@@ -46,9 +46,24 @@ const BRAND: Readonly<Record<Brand, Readonly<Record<Locale, string>>>> = {
 	},
 };
 
+/**
+ * Psizone publishes its prices (the CMS's "Oferte și prețuri", its "Servicii și prețuri" page): a
+ * price question is answered with them, exactly, and ends with the booking (owner, 2 Dec 2026: the
+ * guide said the prices were not published). `priceList` exists only once a price is published;
+ * without it the shared rule stands (the team gives the price at the first conversation).
+ */
+export const PRICE_RULE: Readonly<Record<Locale, string>> = {
+	ro: "La o întrebare despre prețuri, costuri sau tarife: apelezi priceList și dai prețurile exact cum le-a întors, fiecare cu serviciul lui și cu nota lui (de exemplu „pe ședință”); spui că lista e pe pagina Servicii și prețuri; apoi apelezi recommendServices cu nevoia booking-contact și încheie cu programarea. Pentru un serviciu care nu e în listă spui că prețul îl spune echipa la prima discuție.",
+	en: "For a question about prices, costs or fees: call priceList and give the prices exactly as it returned them, each with its service and its note (for example “per session”); say the list is on the Services and prices page; then call recommendServices with the need booking-contact and end with the booking. For a service that is not on the list, say the team gives its price at the first conversation.",
+};
+
 /** The concierge rules for one brand's guide in one locale: shared, then the brand's routing. */
 export function conciergeRules(brand: Brand, locale: Locale): ReadonlyArray<string> {
-	return [...SHARED[locale], BRAND[brand][locale]];
+	return [
+		...SHARED[locale],
+		BRAND[brand][locale],
+		...(brand === "psizone" ? [PRICE_RULE[locale]] : []),
+	];
 }
 
 const CENTRE_FACTS: Readonly<Record<Locale, ReadonlyArray<string>>> = {
