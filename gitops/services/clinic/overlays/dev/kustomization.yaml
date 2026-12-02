@@ -14,3 +14,8 @@ patches:
   - target: { kind: PersistentVolumeClaim, name: clinic-assistant-memory }
     patch: |-
       - { op: replace, path: /spec/storageClassName, value: local-path }
+  # The dev account database likewise (2026-12-02, the node at 16 volumes with plunk, stalwart and
+  # register still to move): dev accounts are dev data; production's (account-db-prod) stays on a volume.
+  - target: { kind: Cluster, name: account-db }
+    patch: |-
+      - { op: replace, path: /spec/storage/storageClass, value: local-path }

@@ -275,13 +275,6 @@ spec:
                     namespace: harbor
                     app: harbor
                     podSelector: app=harbor,component=core
-                - Regulile verificate:
-                    icon: mdi-clipboard-check-multiple-outline
-                    href: https://tests.psizone.ro
-                    description: Ce reguli respectă fiecare aplicație, verificate automat
-                    namespace: test-reports
-                    app: test-reports
-                    podSelector: app.kubernetes.io/name=test-reports
                 - Documentația tehnică:
                     icon: mdi-book-open-variant
                     href: https://reference.psizone.ro

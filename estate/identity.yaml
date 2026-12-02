@@ -51,7 +51,9 @@ ENVIRONMENTS: dev
 # ── platform apps: the first estate's full platform set ─────────────────────
 # arc: psi runs its own GitHub Actions runners (the arc-controller and arc-runners pieces); a take
 # without it stops deploying both (SEB 81c6c3128, e86e6881c).
-PLATFORM_APPS: authentik,autorizare,harbor,plane,novu,n8n,plunk,test-reports,pdfcraft,affine,stalwart,invoicing,flows,register,notifier,arc
+# test-reports: retired 2026-12-02 — it never received a report (its volume held nothing after 20
+# days, no workflow posts to it), and its Hetzner volume was needed for the mail and business data.
+PLATFORM_APPS: authentik,autorizare,harbor,plane,novu,n8n,plunk,pdfcraft,affine,stalwart,invoicing,flows,register,notifier,arc
 AUTHENTIK_HOST_PREFIX: auth
 AUTORIZARE_HOST_PREFIX: access
 HARBOR_HOST_PREFIX: registry

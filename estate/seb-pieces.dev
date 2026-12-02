@@ -6,6 +6,9 @@
 # from git by its Application in gitops/apps/overlays/dev/seb-pieces/; listing a piece here before
 # its git Application is removed would deploy it twice under the same name. Switch one piece per
 # commit: list it, re-run the upgrade, remove its git Application, check Argo's diff is empty.
+#
+# test-reports is not run (retired 2026-12-02: it never received a report, and its Hetzner volume
+# went to the mail and business data; estate/identity.yaml PLATFORM_APPS).
 reference
 traefik-accesslog
 pdfcraft
@@ -27,7 +30,6 @@ external-secrets
 hcloud-csi
 kyverno
 argocd-config
-test-reports
 stalwart
 affine
 plane-platform

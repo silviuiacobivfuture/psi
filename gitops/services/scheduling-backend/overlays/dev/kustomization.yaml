@@ -25,3 +25,10 @@ patches:
             - ipBlock: { cidr: 10.42.1.1/32 }
           ports:
             - { protocol: TCP, port: 3210 }
+  # Dev's backend data is on the node disk, not a Hetzner volume: a server takes at most 16 volumes and
+  # they are kept for production's data and the mail (2026-12-02: plunk, stalwart and register still had
+  # to move with the node at 16). Dev's copy is dev data and may be lost with the node; production's
+  # (overlays/prod) stays on a volume. Same decision as the clinic's dev overlay.
+  - target: { kind: PersistentVolumeClaim, name: scheduling-backend-data }
+    patch: |-
+      - { op: replace, path: /spec/storageClassName, value: local-path }
