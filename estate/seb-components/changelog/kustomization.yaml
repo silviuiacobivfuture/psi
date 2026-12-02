@@ -8,4 +8,4 @@ kind: Component
 # door changelog.psizone.ro is gitops/services/public-doors/changelog.yaml.
 images:
   - name: WLREGISTRY/WLAPPS/changelog
-    newTag: seb-f30f486a9
+    newTag: seb-892f7a4d8

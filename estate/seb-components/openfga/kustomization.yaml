@@ -29,4 +29,4 @@ patches:
 # the same build as Polaris). The generated Application sets it (estate/seb-image-tags.mjs).
 images:
   - name: WLREGISTRY/WLAPPS/autorizare-svc
-    newTag: seb-f30f486a9
+    newTag: seb-892f7a4d8
