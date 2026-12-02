@@ -61,7 +61,9 @@ jobs:
             secret/data/platform/harbor/pull username | SEB_RELEASE_PULL_USER ;
             secret/data/platform/harbor/pull password | SEB_RELEASE_PULL_PASSWORD
       # DEPLOY: the push robot (the bundle), the read key on SEB, the git push token, the notifier.
-      - name: OIDC → OpenBao (push robot, SEB read key, git push token, notifier)
+      # The push: the estate's write deploy key (secret/apps/seb-follow/push-key, seeded by
+      # seed-secrets.sh), which may change workflow files; the token stays as the follower's fallback.
+      - name: OIDC → OpenBao (push robot, SEB read key, git push key and token, notifier)
         uses: ./.github/actions/openbao-login
         with:
           trust: deploy
@@ -69,6 +71,7 @@ jobs:
             secret/data/platform/harbor/ci-robot username | HARBOR_USERNAME ;
             secret/data/platform/harbor/ci-robot password | HARBOR_PASSWORD ;
             secret/data/platform/github/seb-read private_key | SEB_READ_KEY ;
+            secret/data/apps/seb-follow/push-key sshPrivateKey | GIT_PUSH_KEY ;
             secret/data/platform/github/token token | GIT_PUSH_TOKEN ;
             secret/data/platform/notifier/sender/ci token | NOTIFY_TOKEN
       # SIGN: SEB's signing key alone.
