@@ -39,8 +39,10 @@ jobs:
   follow:
     name: Take the newest SEB release
     runs-on: k8s
-    # A take builds the bundle (minutes) and may wait out one backup window (max-wait-minutes).
-    timeout-minutes: 150
+    # A take builds psi's nine SEB images (about 50 minutes on psi's one runner: estate/follow/images.sh),
+    # then the bundle, and may wait out a whole backup window (90 minutes) before it lands: 150
+    # minutes cut a take of 0.1.267 off inside the window, after everything was built.
+    timeout-minutes: 300
     permissions:
       contents: read
       id-token: write # the GitHub OIDC token OpenBao verifies
