@@ -12,6 +12,7 @@ import {
 	workflowField,
 } from "../review/fields";
 import { reviewGate } from "../review/gate";
+import { keepRefusalFields } from "../review/refusal-response";
 import type { ReviewSpec } from "../review/spec";
 import { announceChange, announceDeletion } from "../webhook/hooks";
 import { validator, validSlug } from "./validate";
@@ -68,6 +69,7 @@ export const Offerings: CollectionConfig = {
 		beforeChange: [reviewGate(offeringReview)],
 		afterChange: [announceChange("offerings"), indexContent("offerings")],
 		afterDelete: [announceDeletion("offerings"), unindexContent("offerings")],
+		afterError: [keepRefusalFields],
 	},
 	fields: [
 		{ name: "title", type: "text", localized: true, required: true, label: L.title },

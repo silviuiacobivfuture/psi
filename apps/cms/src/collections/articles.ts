@@ -11,6 +11,7 @@ import {
 	workflowField,
 } from "../review/fields";
 import { reviewGate } from "../review/gate";
+import { keepRefusalFields } from "../review/refusal-response";
 import type { ReviewSpec } from "../review/spec";
 import { announceArticle, announceDeleted } from "../webhook/hooks";
 import { articleFill, uniqueSlug } from "./article-fill";
@@ -168,6 +169,7 @@ export const Articles: CollectionConfig = {
 		beforeChange: [reviewGate(articleReview)],
 		afterChange: [announceArticle, indexContent("articles")],
 		afterDelete: [announceDeleted, unindexContent("articles")],
+		afterError: [keepRefusalFields],
 	},
 	fields: [
 		{
