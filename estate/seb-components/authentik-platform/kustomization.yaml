@@ -26,3 +26,10 @@ components:
   - look
 patches:
   - path: blueprints-convex-instances.generated.yaml
+  # Slot mail-services (SEB mail-services.yaml): psi's service mailboxes, one address a line, each
+  # owned by no person and kept with its own Authentik service account and an app password in
+  # OpenBao (secret/platform/mail/service/<name>). probe@: the mail probe — it proves that mail
+  # leaves through psi's own server (submission on 587, out through the SES relay).
+  - target: { kind: ConfigMap, name: authentik-mail-services-list }
+    patch: |-
+      - { op: replace, path: /data/services, value: "probe@psizone.ro" }
