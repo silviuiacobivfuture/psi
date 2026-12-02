@@ -13,7 +13,7 @@ metadata:
 #   routes.json slot `routes`: no streams, every routing key to ops@
 images:
   - name: WLREGISTRY/WLAPPS/estate-notifier
-    newTag: seb-c1fe16082
+    newTag: seb-bc1f79717
 configMapGenerator:
   - name: notifier-config
     behavior: merge
