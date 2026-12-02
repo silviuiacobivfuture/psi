@@ -6,6 +6,6 @@
 #            (genesis's images step, then every estate upgrade writes it). While it is absent
 #            nothing is installed into .seb-bundle/ and no dependency may take a SEB library
 #            from it.
-version = 0.1.266
-digest = sha256:8af0ca1a93b71df4caac6192843345125233bcb2513f916be9a2ee2c6e661871
+version = 0.1.268
+digest = sha256:271fceb14cda535fb212a430570683c1391844f174ace78da93957d9cf4a4a2d
 source = oci://registry.psizone.ro/seb/bundle
