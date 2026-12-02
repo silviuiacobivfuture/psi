@@ -51,7 +51,7 @@ data:
   LOCKDOWN_OBJECT_CHANGES_SINCE: "2026-11-15T14:19:00Z"
   ENVIRONMENTS: dev
   # platform-apps
-  PLATFORM_APPS: authentik,autorizare,harbor,plane,novu,n8n,plunk,test-reports,pdfcraft,affine,stalwart,invoicing,flows,register,notifier,arc
+  PLATFORM_APPS: authentik,autorizare,harbor,plane,novu,n8n,plunk,pdfcraft,affine,stalwart,invoicing,flows,register,notifier,arc
   AUTHENTIK_HOST_PREFIX: auth
   AUTORIZARE_HOST_PREFIX: access
   HARBOR_HOST_PREFIX: registry
