@@ -6,7 +6,7 @@ kind: Component
 # registry.psizone.ro/psi.
 images:
   - name: WLREGISTRY/WLAPPS/register-svc
-    newTag: seb-bc1f79717
+    newTag: seb-a85a33709
 # Slot `homepage-name`: the API's tile on psi's homepage carries the product's name.
 patches:
   - target: { kind: Ingress, name: ".*-svc" }

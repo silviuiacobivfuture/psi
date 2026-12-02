@@ -6,7 +6,7 @@ kind: Component
 # psi's apex and hub label sso), signed.
 images:
   - name: WLREGISTRY/WLAPPS/register-web
-    newTag: seb-bc1f79717
+    newTag: seb-a85a33709
 # Slot `estate-brand`: psi's brand (declaration, theme, Polaris's icons), the same ConfigMap the console
 # reads (brand/kustomization.yaml). Slot `icons`: Sigma's own icons, copied over the brand's where the
 # interface serves /estate/ (brand/sigma/kustomization.yaml, psi-register-web-icons).
