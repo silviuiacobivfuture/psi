@@ -1,0 +1,119 @@
+{
+	"source": "psizone",
+	"derivedAt": "2026-12-02T04:11:32.946Z",
+	"offers": [
+		{
+			"brand": "psizone",
+			"slug": "logopedie",
+			"kind": "service",
+			"title": {
+				"ro": "Logopedie",
+				"en": "Speech therapy"
+			},
+			"price": {
+				"mode": "fixed",
+				"amount": 130
+			},
+			"priceNote": {
+				"ro": "pe ședință",
+				"en": "per session"
+			},
+			"sortOrder": 10,
+			"basis": "a package 1040 lei / 8 = 130 lei a session"
+		},
+		{
+			"brand": "psizone",
+			"slug": "neurofeedback",
+			"kind": "service",
+			"title": {
+				"ro": "Neurofeedback",
+				"en": "Neurofeedback"
+			},
+			"price": {
+				"mode": "fixed",
+				"amount": 200
+			},
+			"priceNote": {
+				"ro": "pe ședință",
+				"en": "per session"
+			},
+			"sortOrder": 20,
+			"basis": "a package 1200 lei / 6 = 200 lei a session"
+		},
+		{
+			"brand": "psizone",
+			"slug": "psihoterapie-individuala",
+			"kind": "service",
+			"title": {
+				"ro": "Psihoterapie individuală",
+				"en": "Individual psychotherapy"
+			},
+			"price": {
+				"mode": "fixed",
+				"amount": 200
+			},
+			"priceNote": {
+				"ro": "pe ședință",
+				"en": "per session"
+			},
+			"sortOrder": 30,
+			"basis": "a package 800 lei / 4 = 200 lei a session"
+		},
+		{
+			"brand": "psizone",
+			"slug": "race-me-up",
+			"kind": "service",
+			"title": {
+				"ro": "Race Me Up",
+				"en": "Race Me Up"
+			},
+			"price": {
+				"mode": "fixed",
+				"amount": 200
+			},
+			"priceNote": {
+				"ro": "pe ședință",
+				"en": "per session"
+			},
+			"sortOrder": 40,
+			"basis": "a package 1600 lei / 8 = 200 lei a session"
+		},
+		{
+			"brand": "psizone",
+			"slug": "terapie-cognitiv-comportamentala",
+			"kind": "service",
+			"title": {
+				"ro": "Terapie cognitiv-comportamentală",
+				"en": "Cognitive behavioural therapy"
+			},
+			"price": {
+				"mode": "fixed",
+				"amount": 130
+			},
+			"priceNote": {
+				"ro": "pe ședință",
+				"en": "per session"
+			},
+			"sortOrder": 50,
+			"basis": "a package 1040 lei / 8 = 130 lei a session"
+		}
+	],
+	"leftOut": [
+		{
+			"slug": "evaluare-qeeg",
+			"title": {
+				"ro": "Evaluare QEEG",
+				"en": "QEEG assessment"
+			},
+			"reason": "uncorroborated"
+		},
+		{
+			"slug": "terapie-integrare-senzoriala",
+			"title": {
+				"ro": "Terapie de integrare senzorială",
+				"en": "Sensory integration therapy"
+			},
+			"reason": "uncorroborated"
+		}
+	]
+}

@@ -146,6 +146,16 @@ function priceLine(p: z.infer<typeof OfferingDoc>["price"], locale: Locale): str
 	return null;
 }
 
+/**
+ * Where a brand's prices are listed: Psizone's "Servicii și prețuri" page (the guide links it and
+ * finds the whole list by this path, @psi/guide's `priceList`); the contact page elsewhere.
+ */
+export const PRICES_PATH = "/servicii-si-preturi";
+export function offeringUrl(brand: Brand, locale: Locale): string {
+	const path = brand === "psizone" ? PRICES_PATH : "/contact";
+	return locale === "ro" ? path : `/en${path}`;
+}
+
 /** A published offering as one short factual entry per locale; demo offerings are never indexed. */
 export function offeringEntries(raw: unknown): KnowledgeEntryInput[] {
 	const o = OfferingDoc.parse(raw);
@@ -164,7 +174,7 @@ export function offeringEntries(raw: unknown): KnowledgeEntryInput[] {
 				locale,
 				kind: o.kind === "service" ? "operational" : "programme",
 				title,
-				url: locale === "ro" ? "/contact" : "/en/contact",
+				url: offeringUrl(o.brand, locale),
 				body: `${title}. ${body}`,
 				status: "published",
 				reviewedBy: null,

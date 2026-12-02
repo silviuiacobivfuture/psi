@@ -1,4 +1,4 @@
-import { readCmsArticles } from "@psi/cms-client";
+import { readCmsArticles, serialized } from "@psi/cms-client";
 import {
 	type Article,
 	type ArticleSummary,
@@ -84,39 +84,6 @@ export function currentIndex(): ReadonlyArray<ArticleSummary> {
 
 export function contentSource(): { source: Snapshot["source"]; at: Date; cms: boolean } {
 	return { source: current.source, at: current.at, cms: env.CMS_URL !== undefined };
-}
-
-/**
- * Runs `read` one at a time. A call made while a read is running gets one more read started
- * after it (several such calls share it), so the snapshot always ends with a read that began
- * after the last call, and two reads never finish out of order. Before 1 Dec 2026 a refresh
- * asked by the CMS's webhook ran beside the periodic one and beside the previous webhook's; a
- * slower, older read could land last and put back an article as it was before it was published
- * or withdrawn.
- */
-export function serialized(read: () => Promise<boolean>): () => Promise<boolean> {
-	let running: Promise<boolean> | null = null;
-	let next: Promise<boolean> | null = null;
-	const run = (): Promise<boolean> => {
-		running = read().finally(() => {
-			running = null;
-		});
-		return running;
-	};
-	return () => {
-		if (running === null) return run();
-		next ??= running.then(
-			() => {
-				next = null;
-				return run();
-			},
-			() => {
-				next = null;
-				return run();
-			},
-		);
-		return next;
-	};
 }
 
 /** Reads the CMS once (one read at a time); keeps the last good snapshot on any failure. */

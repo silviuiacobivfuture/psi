@@ -20,6 +20,7 @@ import { psizoneInvite } from "../invite";
 import { m } from "../paraglide/messages.js";
 import { SitePwaTools } from "../pwa/site";
 import { THEMES, type Theme } from "../theme";
+import { PRICES_PATH } from "./prices";
 
 /**
  * No navbar: the brand sits quietly in the corner, and everything else is the compass at the foot
@@ -87,6 +88,7 @@ export function Header({
 				{ label: m.nav_home({}, o), href: `${b}/` },
 				{ label: m.nav_how({}, o), href: `${b}/#metode` },
 				{ label: m.nav_visit({}, o), href: `${b}/prima-vizita` },
+				{ label: m.nav_prices({}, o), href: `${b}${PRICES_PATH}` },
 				{ label: m.nav_faq({}, o), href: `${b}/intrebari-frecvente` },
 				{ label: m.nav_story({}, o), href: `${b}/povestea` },
 				{ label: m.nav_team({}, o), href: `${b}/echipa` },

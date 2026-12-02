@@ -561,5 +561,16 @@
 	"pick_paused_callback": "Lasă-ne datele tale mai jos și te sunăm noi, sau sună-ne direct.",
 	"pick_paused_call": "Pentru o programare, sună-ne direct.",
 	"guide_booking_paused": "Programările online sunt oprite acum. Iată ce ne-a rugat echipa să-ți spun:",
-	"guide_booking_summary_paused": "I-am spus vizitatorului că programările online sunt oprite, cu mesajul clinicii: „{message}”. Nu am propus ore."
+	"guide_booking_summary_paused": "I-am spus vizitatorului că programările online sunt oprite, cu mesajul clinicii: „{message}”. Nu am propus ore.",
+	"nav_prices": "Servicii și prețuri",
+	"prices_overline": "Prețuri",
+	"prices_title": "Servicii și prețuri",
+	"prices_lead": "Ce costă serviciile centrului, așa cum le-a publicat echipa Psizone. Când un preț se schimbă, îl vezi aici pe loc.",
+	"prices_seo_description": "Prețurile serviciilor centrului Psizone din Galați, așa cum le publică echipa, la zi.",
+	"prices_list_title": "Lista de prețuri",
+	"prices_note": "Prețurile sunt în lei. Dacă nu știi ce ți se potrivește, programează-te: îți spunem ce urmează și cât costă fiecare etapă.",
+	"prices_empty": "Lista de prețuri nu e publicată încă. Ți-o spune echipa la telefon sau la prima discuție.",
+	"prices_book": "Programează-te",
+	"prices_section_title": "Cât costă o ședință",
+	"prices_all": "Toate serviciile și prețurile"
 }

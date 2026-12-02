@@ -11,9 +11,12 @@
 		"apply-org": "tsx apply-org/main.ts",
 		"apply-profile": "tsx apply-org/main.ts --only profile",
 		"type-check": "tsc --noEmit",
-		"test": "vitest run --maxWorkers=2"
+		"test": "vitest run --maxWorkers=2",
+		"derive-offers": "tsx derive-offers/main.ts"
 	},
 	"dependencies": {
+		"@psi/cms-client": "workspace:*",
+		"@psi/content": "workspace:*",
 		"@psi/scheduling": "workspace:*",
 		"@psi/scheduling-api": "workspace:*",
 		"@psi/scheduling-sdk": "workspace:*",

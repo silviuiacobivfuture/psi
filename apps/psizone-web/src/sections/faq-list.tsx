@@ -2,7 +2,9 @@ import { OfferingPrices } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { prices } from "../cms";
 import type { FaqEntry } from "../content/faq";
-import { base, type Locale } from "../i18n";
+import { at, base, type Locale } from "../i18n";
+import { m } from "../paraglide/messages.js";
+import { PRICES_PATH } from "./prices";
 
 /**
  * Questions as native `<details>`: no JS, keyboard and screen-reader friendly. A placeholder answer
@@ -33,7 +35,15 @@ export function FaqList({
 						<p class="text-body-lg text-ink-muted">{e.a[locale]}</p>
 						{/* "Cât costă?": the published prices replace the placeholder (cms.ts). */}
 						{e.id === "cost" && prices(locale).length > 0 ? (
-							<OfferingPrices items={prices(locale)} />
+							<>
+								<OfferingPrices items={prices(locale)} />
+								<a
+									class="inline-block text-body font-semibold text-glow-1 hover:underline"
+									href={`${b}${PRICES_PATH}`}
+								>
+									{`${m.prices_all({}, at(locale))} →`}
+								</a>
+							</>
 						) : e.placeholder ? (
 							<p class="rounded-md border border-dashed border-line-control px-4 py-3 text-body-sm text-ink-muted">
 								{`[${e.placeholder[locale]}]`}

@@ -3,6 +3,7 @@ import type { JSX } from "hono/jsx/jsx-runtime";
 import { estateRow } from "../estate";
 import { at, base, type Locale } from "../i18n";
 import { m } from "../paraglide/messages.js";
+import { PRICES_PATH } from "./prices";
 
 export function Closing({ locale }: { locale: Locale }): JSX.Element {
 	const o = at(locale);
@@ -40,6 +41,9 @@ export function Footer({ locale }: { locale: Locale }): JSX.Element {
 				<nav class="flex flex-wrap gap-6 text-body-sm text-ink-muted" aria-label="Footer">
 					<a class="hover:text-ink" href={`${b}/povestea`}>
 						{m.nav_story({}, o)}
+					</a>
+					<a class="hover:text-ink" href={`${b}${PRICES_PATH}`}>
+						{m.nav_prices({}, o)}
 					</a>
 					<a class="hover:text-ink" href={`${b}/confidentialitate`}>
 						{m.footer_privacy({}, o)}

@@ -1061,6 +1061,12 @@ importers:
 
   tools/scheduling:
     dependencies:
+      '@psi/cms-client':
+        specifier: workspace:*
+        version: link:../../packages/cms-client
+      '@psi/content':
+        specifier: workspace:*
+        version: link:../../packages/content
       '@psi/scheduling':
         specifier: workspace:*
         version: link:../../packages/scheduling

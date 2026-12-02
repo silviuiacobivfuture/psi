@@ -7,6 +7,7 @@ export default defineConfig({
 			"reconcile-authz/**/*.test.ts",
 			"reseed-roles/**/*.test.ts",
 			"apply-org/**/*.test.ts",
+			"derive-offers/**/*.test.ts",
 		],
 		minWorkers: 1,
 		maxWorkers: 2,
