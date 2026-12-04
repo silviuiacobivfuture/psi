@@ -34,13 +34,15 @@ export function originsFrom(env: Env): Origins {
 const SiteEnv = z.enum(["production", "staging"]);
 
 /**
- * Whether unreviewed drafts may be shown. `SITE_ENV` decides when it is set. Unset, a host that
- * may be indexed (`PSI_ALLOW_INDEXING=true`, production) never shows drafts, and every other host
- * (staging and local, all noindex) does, so the owner can review them where they will live.
+ * Whether unreviewed drafts may be shown. `SITE_ENV` decides when it is set. Unset, a production
+ * build (`NODE_ENV=production`) or a host that may be indexed (`PSI_ALLOW_INDEXING=true`) never
+ * shows drafts: a deployment that forgets `SITE_ENV` fails closed. Only a local development run
+ * shows them without saying so; a staging host says `SITE_ENV=staging`.
  */
 export function includeDraftsFrom(env: Env): boolean {
 	const parsed = SiteEnv.safeParse(env.SITE_ENV);
 	if (parsed.success) return parsed.data === "staging";
+	if (env.NODE_ENV === "production") return false;
 	return env.PSI_ALLOW_INDEXING !== "true";
 }
 
