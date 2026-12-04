@@ -4,7 +4,7 @@ import type { JSX } from "hono/jsx/jsx-runtime";
 import { account, accountGroups } from "../account";
 import { type BlogBrand, BRANDS } from "../brands";
 import { currentArticles, usedTopics } from "../content/articles";
-import { EDITORIAL_POLICY } from "../content/editorial-policy";
+import { editorialPolicyLink } from "../content/editorial-policy";
 import { brandName, topicLabel } from "../content/topics";
 import { dateline } from "../dates";
 import { estateGroup } from "../estate";
@@ -48,10 +48,7 @@ function compassGroups(locale: Locale): ReadonlyArray<CompassGroup> {
 		{
 			label: m.group_about({}, o),
 			items: [
-				{
-					label: EDITORIAL_POLICY.title[locale],
-					href: routes.article(locale, EDITORIAL_POLICY.slug),
-				},
+				...[editorialPolicyLink(locale)].filter((l) => l !== undefined),
 				{ label: m.footer_rss({}, o), href: routes.rss(locale) },
 			],
 		},
