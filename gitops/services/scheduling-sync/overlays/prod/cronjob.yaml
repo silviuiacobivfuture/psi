@@ -7,6 +7,12 @@
 # log and never deleted. Idempotent by old id: a pass with nothing new writes nothing. `--allow-skips` writes the rest
 # when a few rows cannot be placed (they are listed in the log by old id); a blocking anomaly (an unknown column or
 # table) still refuses the whole pass.
+#
+# Each pass is followed by the ADDITIVE authorization reconcile of the synced app, in the same Job (the sync is an
+# initContainer, the reconcile the container): the sync writes rows straight into the store and no OpenFGA tuple,
+# and the API refuses a row without its tuples as not found. The image must carry /app/reconcile-authz.mjs: this
+# file reaches production with a promotion, which must move scheduling-sync to a scheduling-deploy tag built from
+# this change or later (an older image fails the reconcile step, loudly, every pass; the sync itself still runs).
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -57,6 +63,10 @@ spec:
                   [ "${#CLINIC_MASTER_KEY}" = 64 ] || { echo "MISSING REQUIRED SECRET: CLINIC_MASTER_KEY (64 hex)" >&2; m=1; };
                   [ -n "${S3_ACCESS_KEY_ID:-}" ] || { echo "MISSING REQUIRED SECRET: S3_ACCESS_KEY_ID" >&2; m=1; };
                   [ -n "${S3_SECRET_ACCESS_KEY:-}" ] || { echo "MISSING REQUIRED SECRET: S3_SECRET_ACCESS_KEY" >&2; m=1; };
+                  [ -n "${PSI_SCHEDULING_KEY:-}" ] || { echo "MISSING REQUIRED SECRET: PSI_SCHEDULING_KEY" >&2; m=1; };
+                  [ -n "${OPENFGA_TOKEN:-}" ] || { echo "MISSING REQUIRED SECRET: OPENFGA_TOKEN" >&2; m=1; };
+                  [ -n "${OPENFGA_STORE_ID:-}" ] || { echo "MISSING REQUIRED SECRET: OPENFGA_STORE_ID" >&2; m=1; };
+                  [ -n "${OPENFGA_MODEL_ID:-}" ] || { echo "MISSING REQUIRED SECRET: OPENFGA_MODEL_ID" >&2; m=1; };
                   [ "$m" = 0 ] && echo secrets-ok
               resources:
                 requests: { cpu: 10m, memory: 16Mi }
@@ -68,7 +78,6 @@ spec:
                 capabilities: { drop: ["ALL"] }
                 seccompProfile: { type: RuntimeDefault }
                 readOnlyRootFilesystem: true
-          containers:
             - name: sync
               image: registry.psizone.ro/psi/scheduling-deploy
               command: ["node", "/app/sync-old.mjs", "--mapping", "/app/mapping.json", "--allow-skips"]
@@ -85,6 +94,36 @@ spec:
               resources:
                 requests: { cpu: 100m, memory: 256Mi }
                 limits: { cpu: "1", memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                capabilities: { drop: ["ALL"] }
+                seccompProfile: { type: RuntimeDefault }
+                readOnlyRootFilesystem: true
+          containers:
+            # Runs only after the sync above succeeded (an initContainer that fails stops the pod), and fails the Job
+            # when it fails. ADDITIVE: it writes the tuples the store implies and OpenFGA lacks (a duplicate is ignored)
+            # and deletes nothing; --prune stays a person's decision (tools/scheduling/reconcile-authz). Without it a row
+            # the sync wrote has no tuples, and the API refuses it as not found (2026-12-04: synced people could be
+            # neither saved nor removed). --app is the app the sync writes: mapping.json's "app".
+            - name: reconcile-authz
+              image: registry.psizone.ro/psi/scheduling-deploy
+              command: ["node", "/app/reconcile-authz.mjs", "--app", "psizone"]
+              env:
+                - { name: CONVEX_SELF_HOSTED_URL, value: "http://scheduling-backend.scheduling-backend-prod.svc:3210" }
+                # OpenFGA's WRITE port (the read port only answers Check/ListObjects).
+                - { name: OPENFGA_API_URL, value: "http://openfga-admin.openfga.svc:8080" }
+                # Production's app objects are `sched_app:prod-<app>` in the estate's one OpenFGA store.
+                - { name: OPENFGA_APP_PREFIX, value: "prod-" }
+                - { name: PSI_SCHEDULING_KEY, valueFrom: { secretKeyRef: { name: scheduling-sync-env, key: PSI_SCHEDULING_KEY } } }
+                - { name: OPENFGA_TOKEN, valueFrom: { secretKeyRef: { name: scheduling-sync-env, key: OPENFGA_TOKEN } } }
+                - { name: OPENFGA_STORE_ID, valueFrom: { secretKeyRef: { name: scheduling-sync-env, key: OPENFGA_STORE_ID } } }
+                - { name: OPENFGA_MODEL_ID, valueFrom: { secretKeyRef: { name: scheduling-sync-env, key: OPENFGA_MODEL_ID } } }
+              volumeMounts:
+                - { name: tmp, mountPath: /tmp }
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits: { cpu: 500m, memory: 1Gi }
               securityContext:
                 allowPrivilegeEscalation: false
                 runAsNonRoot: true

@@ -6,6 +6,7 @@
 	"description": "psi's scheduling operations: derive the Convex admin key, reconcile the store's authorization tuples into OpenFGA, and apply a clinic's rooms and organisation from its seed",
 	"scripts": {
 		"reconcile-authz": "tsx reconcile-authz/main.ts",
+		"build:reconcile": "esbuild reconcile-authz/main.ts --bundle --platform=node --format=esm --target=node24 --banner:js=\"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);\" --outfile=dist/reconcile-authz.mjs",
 		"reseed-roles": "tsx reseed-roles/main.ts",
 		"apply-rooms": "tsx apply-org/main.ts --only rooms",
 		"apply-org": "tsx apply-org/main.ts",
@@ -24,6 +25,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "^24.19.2",
+		"esbuild": "^0.25.0",
 		"tsx": "^4.23.15",
 		"typescript": "^5.9.3",
 		"vitest": "^2.1.9"

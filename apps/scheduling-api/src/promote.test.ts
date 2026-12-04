@@ -447,7 +447,7 @@ describe("the old-app sync's manifests", () => {
 			[read("gitops/services/scheduling-sync/overlays/dev/externalsecret.yaml"), dev],
 		] as const) {
 			const keys = [...secret.matchAll(/secretKey: (\w+)/g)].map((m) => m[1] ?? "");
-			expect(keys).toHaveLength(8);
+			expect(keys).toHaveLength(12);
 			for (const k of keys) expect(job, k).toContain(`MISSING REQUIRED SECRET: ${k}`);
 		}
 	});
