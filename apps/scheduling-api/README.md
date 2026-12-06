@@ -107,8 +107,20 @@ visitor (at their account, when signed in) and reception.
 
 **A client's reminder never names the therapist** (INBUNATATI-2): `reminder.day_before` and `reminder.two_hours` have no
 `practitionerName` in their payload schema (`@psi/notify` `catalogue/payloads.ts`), so it is dropped before anything is
-queued, on every channel. The therapists get no reminder of their own sessions: they see them in the console's
-calendar (their own column), and the 19:00 list of their tomorrow.
+queued, on every channel; the notifier also drops it from every client's copy of any event (a confirmation, a move),
+whatever the caller passed. The therapists get no reminder of their own sessions: they see them in the console's
+calendar (their own column). The 19:00 list of their tomorrow (`digest.practitioner_evening`) is built and switched off
+for both psi brands (`APP_DEFAULTS[app].off` in `@psi/notify`; the scheduler claims and queues nothing for an event that
+is off): taking it out of that list turns it back on for a brand.
+
+**A client's mail greets the person it reaches.** Mail for a child goes to the guardian's address when the child has
+none, so it greets the guardian by the guardian's own name (`addresseeName` in `ports/novu-env.ts`), and neutrally
+("Bună ziua,") when that name is unknown; never the child. The team's and the therapist's copies keep the client's name.
+
+**Two replicas never send one notice twice.** A drain CLAIMS its jobs (`Outbox.claim`, Convex `notifyStore:outboxClaim`:
+the due rows are read and leased for ten minutes in one transaction), so of two replicas draining at once each job goes
+to one. Novu's 409 (the same Idempotency-Key is still being processed: the same notice already on its way) is recorded
+as sent, never as a failure, so nobody is told "delivery failed" for it.
 
 ### Channels and senders
 

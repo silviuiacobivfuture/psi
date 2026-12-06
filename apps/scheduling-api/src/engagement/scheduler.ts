@@ -1,4 +1,4 @@
-import { APP_KEYS, type AppKey, e164Phone } from "@psi/notify";
+import { APP_DEFAULTS, APP_KEYS, type AppKey, type EventId, e164Phone } from "@psi/notify";
 import type { LogEvent } from "../http/context";
 import type { NotifyPort } from "../ports/notify";
 import type { SsoPort } from "../ports/sso";
@@ -53,6 +53,8 @@ export interface SchedulerOptions {
 	leads?: ReminderLeads;
 	/** The apps whose reminders may go by WhatsApp (a sender exists): a client with only a phone is reachable there. */
 	whatsapp?: ReadonlyArray<AppKey>;
+	/** The events an app has switched off: none of them is claimed or queued. The app's settings (`APP_DEFAULTS`) when absent. */
+	off?: (app: AppKey) => ReadonlyArray<EventId>;
 }
 
 export interface Scheduler {
@@ -85,6 +87,8 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 	const { store, port, log } = options;
 	const leads = options.leads ?? DEFAULT_LEADS;
 	const whatsapp = options.whatsapp ?? [];
+	const isOff = (app: AppKey, event: EventId): boolean =>
+		(options.off?.(app) ?? APP_DEFAULTS[app].off).includes(event);
 	const dayBefore = leads.dayBeforeHours * HOUR;
 	const soon = leads.soonHours * HOUR;
 	const prefs = createPreferenceSource(store.keyed);
@@ -296,7 +300,8 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 			queued += await send("reception", "all", "digest.reception_daily", { date: today });
 		if (within(clock, SCHEDULE.ownerDaily))
 			queued += await send("owner", "all", "digest.owner_daily", { date: today });
-		if (within(clock, SCHEDULE.practitionerEvening)) {
+		// The therapists' list of their tomorrow: off where the app says so (psi's brands: therapists get no reminders).
+		if (within(clock, SCHEDULE.practitionerEvening) && !isOff(app, "digest.practitioner_evening")) {
 			const tomorrow = addDays(today, 1);
 			for (const person of await store.c.people.list(app)) {
 				if (person.subject === undefined || !person.active) continue;

@@ -20,8 +20,14 @@ export interface Job {
  */
 export interface Outbox {
 	add(job: Job): Promise<void>;
-	/** Jobs due at `now`, oldest first, at most `limit`. */
+	/** Jobs due at `now`, oldest first, at most `limit`. A look only: nothing is claimed (an operator's and a test's view). */
 	due(now: number, limit: number): Promise<ReadonlyArray<Job>>;
+	/**
+	 * Takes the jobs due at `now` for this drain, oldest first, at most `limit`, and in the same atomic step moves each one's
+	 * `dueAt` to `now + leaseMs`: of any number of concurrent claims (two replicas draining at once), each job goes to
+	 * exactly one. A claimer that dies mid-send gives its jobs back when the lease runs out.
+	 */
+	claim(now: number, limit: number, leaseMs: number): Promise<ReadonlyArray<Job>>;
 	reschedule(id: string, attempts: number, dueAt: number, replays: number): Promise<void>;
 	remove(id: string): Promise<void>;
 	size(): Promise<number>;
@@ -41,6 +47,16 @@ export function createMemoryOutbox(): Outbox {
 					.sort((a, b) => a.dueAt - b.dueAt)
 					.slice(0, limit),
 			);
+		},
+		claim(now, limit, leaseMs) {
+			// One synchronous step: no other claim can run between the read and the move of `dueAt`.
+			const taken = [...jobs.values()]
+				.filter((j) => j.dueAt <= now)
+				.sort((a, b) => a.dueAt - b.dueAt)
+				.slice(0, limit);
+			const out = taken.map((j) => ({ ...j }));
+			for (const j of taken) j.dueAt = now + leaseMs;
+			return Promise.resolve(out);
 		},
 		reschedule(id, attempts, dueAt, replays) {
 			const job = jobs.get(id);

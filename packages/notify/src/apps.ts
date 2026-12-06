@@ -100,8 +100,10 @@ export const APP_DEFAULTS: Readonly<Record<AppKey, AppSettings>> = {
 		},
 		timeZone: "Europe/Bucharest",
 		quietHours: { start: "21:00", end: "08:00", timeZone: "Europe/Bucharest" },
-		// The feedback e-mail leads to a page on the site that does not exist yet (slice 6): off until it does.
-		off: ["feedback.requested"],
+		// The feedback e-mail leads to a page on the site that does not exist yet (slice 6): off until it does. The
+		// therapists' evening list of their tomorrow is off by the clinic's rule (INBUNATATI-2): therapists get no
+		// reminders, their sessions are in their calendar.
+		off: ["feedback.requested", "digest.practitioner_evening"],
 	}),
 	hemisync: AppSettingsSchema.parse({
 		senderName: "Hemi-Sync România",
@@ -116,8 +118,8 @@ export const APP_DEFAULTS: Readonly<Record<AppKey, AppSettings>> = {
 		},
 		timeZone: "Europe/Bucharest",
 		quietHours: { start: "21:00", end: "08:00", timeZone: "Europe/Bucharest" },
-		// The feedback e-mail leads to a page on the site that does not exist yet (slice 6): off until it does.
-		off: ["feedback.requested"],
+		// As psizone: the same clinic and the same therapists.
+		off: ["feedback.requested", "digest.practitioner_evening"],
 	}),
 };
 

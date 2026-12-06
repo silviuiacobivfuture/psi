@@ -6,11 +6,13 @@ import { requireServer } from "./guard";
 import { serverKeyValidator } from "./validators";
 
 /**
- * The notify outbox and the used-links record, server-keyed. A mutation is a transaction, so `claim` is atomic: of any
- * number of concurrent claims of one `jti`, exactly one answers `claimed: true`. Nothing here is audited: it holds no
- * clinic data and no one acts through it.
+ * The notify outbox and the used-links record, server-keyed. A mutation is a transaction, so both claims are atomic: of
+ * any number of concurrent claims of one `jti`, exactly one answers `claimed: true`, and of concurrent `outboxClaim`s
+ * each due job goes to exactly one. Nothing here is audited: it holds no clinic data and no one acts through it.
  */
 const MAX_DUE = 200;
+/** The longest a drain may hold what it claimed: an hour. */
+const MAX_LEASE_MS = 3_600_000;
 const PURGE_PER_CLAIM = 50;
 
 export const outboxAdd = mutation({
@@ -50,6 +52,38 @@ export const outboxDue = query({
 			.query("notifyOutbox")
 			.withIndex("by_due", (q) => q.lte("dueAt", args.now))
 			.take(limit);
+		return {
+			ok: true as const,
+			jobs: rows.map((r) => ({
+				id: r.key,
+				idempotencyKey: r.idempotencyKey,
+				app: r.app,
+				event: r.event,
+				bodyJson: r.bodyJson,
+				attempts: r.attempts,
+				replays: r.replays,
+				dueAt: r.dueAt,
+			})),
+		};
+	},
+});
+
+/**
+ * Claims the jobs due at `now` for one drain: reads them and moves each one's `dueAt` to `now + leaseMs` in the same
+ * transaction. Convex runs mutations serializably, so two replicas claiming at once never both get a job: the second
+ * commits after the first and finds those rows due later. `leaseMs` is bounded so a claim cannot hide a job for good.
+ */
+export const outboxClaim = mutation({
+	args: { key: serverKeyValidator, now: v.number(), limit: v.number(), leaseMs: v.number() },
+	handler: async (ctx, args) => {
+		requireServer(args.key);
+		const limit = Math.max(1, Math.min(MAX_DUE, Math.floor(args.limit)));
+		const lease = Math.max(1, Math.min(MAX_LEASE_MS, Math.floor(args.leaseMs)));
+		const rows = await ctx.db
+			.query("notifyOutbox")
+			.withIndex("by_due", (q) => q.lte("dueAt", args.now))
+			.take(limit);
+		for (const r of rows) await ctx.db.patch(r._id, { dueAt: args.now + lease });
 		return {
 			ok: true as const,
 			jobs: rows.map((r) => ({

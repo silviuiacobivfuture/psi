@@ -40,6 +40,12 @@ export function localeOf(raw: string | null | undefined): Locale {
 
 const CLIENT_SIDE: ReadonlySet<Audience> = new Set(["client"]);
 
+/**
+ * A client's message whose addressee has no known name carries this as `clientName` (the field is required by every
+ * appointment payload), and greets neutrally. The same mark the service prints for a session with no client.
+ */
+export const UNNAMED = "—";
+
 export interface Rendered {
 	readonly subject: string;
 	readonly body: string;
@@ -119,6 +125,10 @@ export function render(
 		links.push({ label: m.email_ics_link({}, opt), href: str(payload, "icsUrl") });
 	const reminder = entry.event === "reminder.day_before";
 	if (reminder) links.push({ label: m.email_decline({}, opt), href: str(payload, "cancelUrl") });
+	// Only a client's message greets by name: its addressee's (the notifier puts it there), never the team's or a therapist's.
+	const named = str(payload, "clientName").trim();
+	const greetName =
+		CLIENT_SIDE.has(entry.audience) && named !== "" && named !== UNNAMED ? named : undefined;
 	const parts = {
 		lang: locale,
 		palette: paletteOf(meta.theme),
@@ -126,9 +136,9 @@ export function render(
 		logoUrl: new URL("/assets/pwa/icon-192.png", meta.siteUrl).toString(),
 		preheader: body,
 		greeting:
-			str(payload, "clientName") !== "" && CLIENT_SIDE.has(entry.audience)
-				? m.email_greeting({ name: str(payload, "clientName") }, opt)
-				: m.email_greeting_plain({}, opt),
+			greetName === undefined
+				? m.email_greeting_plain({}, opt)
+				: m.email_greeting({ name: greetName }, opt),
 		title: subject,
 		body,
 		facts,

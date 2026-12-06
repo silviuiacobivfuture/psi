@@ -45,6 +45,7 @@ describe.skipIf(!backendReady)("the durable notify stores", () => {
 			["linkClaim", { jti: `jti-${run}-x`, expiresAt: 9, now: 1 }, "m"],
 			["linkRelease", { jti: "a" }, "m"],
 			["outboxDue", { now: 1, limit: 1 }, "q"],
+			["outboxClaim", { now: 1, limit: 1, leaseMs: 1 }, "m"],
 			["outboxSize", {}, "q"],
 			["linkCount", {}, "q"],
 		];
@@ -105,6 +106,62 @@ describe.skipIf(!backendReady)("the durable notify stores", () => {
 		for (const n of [1, 3, 4])
 			await callMutation("notifyStore:outboxRemove", { id: `job-${run}-${n}` });
 		expect(await mine(Date.now() + 10_000_000)).toEqual([]);
+	});
+
+	it("claims: of 10 concurrent claims each due job goes to exactly one, held for its lease, then due again", async () => {
+		// Far in the past, so only this test's jobs are due at these instants.
+		const t0 = 1_000 + (Date.now() % 100_000);
+		for (let n = 10; n < 15; n++)
+			await callMutation("notifyStore:outboxAdd", { job: job(n, t0 + n) });
+		const ours = (r: unknown) =>
+			Jobs.parse(r).jobs.filter(
+				(j) => j.id.startsWith(`job-${run}-1`) && j.id.length > `job-${run}-1`.length,
+			);
+		const claims = await Promise.all(
+			Array.from({ length: 10 }, () =>
+				callMutation("notifyStore:outboxClaim", { now: t0 + 100, limit: 200, leaseMs: 60_000 }),
+			),
+		);
+		const got = claims.flatMap(ours).map((j) => j.id);
+		expect(got.sort()).toEqual([10, 11, 12, 13, 14].map((n) => `job-${run}-${n}`));
+		// Leased: nobody gets them again until the lease is over, then they are due with nothing else changed.
+		expect(
+			ours(
+				await callMutation("notifyStore:outboxClaim", {
+					now: t0 + 100,
+					limit: 200,
+					leaseMs: 60_000,
+				}),
+			),
+		).toEqual([]);
+		const back = ours(
+			await callMutation("notifyStore:outboxClaim", {
+				now: t0 + 100 + 60_000,
+				limit: 200,
+				leaseMs: 1,
+			}),
+		);
+		expect(back).toHaveLength(5);
+		expect(back.every((j) => j.attempts === 0)).toBe(true);
+		for (let n = 10; n < 15; n++)
+			await callMutation("notifyStore:outboxRemove", { id: `job-${run}-${n}` });
+	});
+
+	it("a claim's lease is capped at an hour, and its batch at 200: a claim cannot hide a job for good", async () => {
+		const t0 = 2_000_000 + (Date.now() % 100_000);
+		const id = `job-${run}-20`;
+		await callMutation("notifyStore:outboxAdd", { job: job(20, t0) });
+		const first = Jobs.parse(
+			await callMutation("notifyStore:outboxClaim", {
+				now: t0,
+				limit: 200,
+				leaseMs: 365 * 86_400_000,
+			}),
+		).jobs.filter((j) => j.id === id);
+		expect(first).toHaveLength(1);
+		const held = (await mine(t0 + 3_600_000)).find((j) => j.id === id);
+		expect(held?.dueAt).toBe(t0 + 3_600_000);
+		await callMutation("notifyStore:outboxRemove", { id });
 	});
 
 	it("of 25 concurrent claims of one link exactly one wins; a release lets it be claimed again", async () => {

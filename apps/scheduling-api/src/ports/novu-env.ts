@@ -41,6 +41,22 @@ export const notifyApps = (consoleUrl: string, channels: NotifyChannels) =>
 		]),
 	);
 
+/**
+ * Whose name a client's message greets: the person its address belongs to. The client's own e-mail (or, with no e-mail
+ * anywhere, their own phone) is the client; the guardian's is the guardian. Unknown (`undefined`) when that person has no
+ * name on file: the message then greets neutrally.
+ */
+export function addresseeName(
+	row: Pick<ClientRow, "name" | "contact" | "guardian">,
+): string | undefined {
+	const own =
+		row.contact?.email !== undefined ||
+		(row.guardian?.email === undefined && row.contact?.phone !== undefined) ||
+		row.guardian === undefined;
+	const name = (own ? row.name : row.guardian?.name)?.trim();
+	return name === undefined || name === "" ? undefined : name;
+}
+
 export const isAppKey = (app: string): app is AppKey =>
 	(APP_KEYS as readonly string[]).includes(app);
 export const iso = (ms: number): string => new Date(ms).toISOString();
@@ -68,7 +84,10 @@ export interface NovuNotifyOptions {
 export interface NotifyEnv {
 	readonly options: NovuNotifyOptions;
 	readonly store: StorePort;
-	/** The client as a recipient: their own e-mail first, their guardian's when they have none. */
+	/**
+	 * The client as a recipient: their own e-mail first, their guardian's when they have none. Named as the person the mail
+	 * reaches (the guardian, when it goes to the guardian), so it greets them and never the child.
+	 */
 	client(app: string, clientId: string): Promise<Recipient | undefined>;
 	/** A therapist as a recipient, when they have a sign-in. */
 	practitioner(app: string, personId: string): Promise<Recipient | undefined>;
@@ -107,13 +126,14 @@ export function createNotifyEnv(options: NovuNotifyOptions): NotifyEnv {
 			if (row === undefined) return undefined;
 			const email = row.contact?.email ?? row.guardian?.email;
 			const phone = row.contact?.phone ?? row.guardian?.phone;
+			const name = addresseeName(row);
 			// A client linked to an online account is that account: its devices, its choices, every notice in one place.
 			const link = await store.keyed.get(app, "link", `c/${row.id}`);
 			const linked = link === undefined ? undefined : LinkOf.safeParse(json(link.body));
 			return {
 				audience: "client",
 				clientId: linked?.success === true ? accountClientId(linked.data.accountHash) : row.id,
-				name: row.name,
+				...(name === undefined ? {} : { name }),
 				locale: "ro",
 				...(email === undefined ? {} : { email }),
 				...(phone === undefined ? {} : { phone }),
