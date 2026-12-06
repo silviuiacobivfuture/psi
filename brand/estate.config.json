@@ -3,6 +3,7 @@
 		{
 			"key": "polaris",
 			"name": "Polaris",
+			"host": "access",
 			"description": {
 				"ro": "Acces și autorizare",
 				"en": "Access and authorization"
@@ -19,7 +20,7 @@
 			],
 			"search": {
 				"served": true,
-				"host": "polaris",
+				"host": "access",
 				"path": "/v1/estate/search"
 			},
 			"module": "autorizare",
