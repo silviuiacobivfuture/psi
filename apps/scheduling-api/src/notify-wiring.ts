@@ -1,10 +1,4 @@
-import {
-	APP_DEFAULTS,
-	type AppKey,
-	createMemoryOutbox,
-	createNotifier,
-	deliverableEmail,
-} from "@psi/notify";
+import { APP_DEFAULTS, type AppKey, createMemoryOutbox, createNotifier } from "@psi/notify";
 import { createMemoryUsedLinks } from "@psi/notify/reminders";
 import type { Hono } from "hono";
 import type { Access } from "./authz/access";
@@ -14,6 +8,7 @@ import { createPreferenceSource } from "./engagement/prefs";
 import { createTeamResolver } from "./engagement/team-resolver";
 import type { LogEvent } from "./http/context";
 import { createInviteActions, mountInviteRoutes } from "./invite-routes";
+import { emailPolicy } from "./notify-channels";
 import { createLoggingNotify, type NotifyPort } from "./ports/notify";
 import { createNovuNotify, notifyApps } from "./ports/novu-notify";
 import type { SsoPort } from "./ports/sso";
@@ -106,8 +101,8 @@ export function wireNotify(input: {
 		team: createTeamResolver(store, input.access),
 		preferences: createPreferenceSource(store.keyed),
 		deliveries: createDeliveryLog({ keyed: store.keyed, onGivenUp }),
-		// Development data is anonymized onto reserved domains (`exemplu.invalid`): never sent to, so never bounced.
-		deliverable: deliverableEmail,
+		// Never a reserved domain (dev's anonymized clients), and only what NOTIFY_EMAIL_ONLY names where it names any.
+		deliverable: emailPolicy(config.channels),
 		now: clock,
 		log: ({ level, msg, ...rest }) => log({ level, event: msg, requestId: "notify", ...rest }),
 	});

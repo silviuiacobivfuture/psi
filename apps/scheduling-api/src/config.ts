@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EmailSendersEnv, type NotifyChannels, WhatsAppEnv } from "./notify-channels";
+import { EmailOnlyEnv, EmailSendersEnv, type NotifyChannels, WhatsAppEnv } from "./notify-channels";
 
 const Hex64 = z.string().regex(/^[0-9a-f]{64}$/, "64 lowercase hex characters");
 const Url = z.string().url();
@@ -64,6 +64,8 @@ const Common = z.object({
 	NOTIFY_EMAIL_SENDERS: EmailSendersEnv,
 	/** The apps whose reminders may go by WhatsApp: a WhatsApp Business sender exists in Novu (`notify-channels.ts`). */
 	NOTIFY_WHATSAPP: WhatsAppEnv,
+	/** The only addresses and domains this environment mails (`notify-channels.ts`); every one when empty. */
+	NOTIFY_EMAIL_ONLY: EmailOnlyEnv,
 });
 
 const Memory = z.object({
@@ -271,6 +273,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
 		channels: {
 			emailSenders: common.data.NOTIFY_EMAIL_SENDERS,
 			whatsapp: common.data.NOTIFY_WHATSAPP,
+			emailOnly: common.data.NOTIFY_EMAIL_ONLY,
 		},
 		store:
 			backing.data.SCHEDULING_STORE === "convex"

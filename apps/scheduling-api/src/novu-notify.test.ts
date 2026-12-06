@@ -8,7 +8,7 @@ import { bookAs } from "./testing/booking";
 import { createWorld, type Populated } from "./testing/populate";
 import { HOUR, LINK_SECRET, NOW, testConfig } from "./testing/world";
 
-const NO_CHANNELS: NotifyChannels = { emailSenders: {}, whatsapp: [] };
+const NO_CHANNELS: NotifyChannels = { emailSenders: {}, whatsapp: [], emailOnly: [] };
 
 type Call = {
 	app: string;
@@ -76,6 +76,7 @@ describe("the console a notification's links lead to is the environment's own", 
 		const set = notifyApps("https://programari-dev.psizone.ro", {
 			emailSenders: { psizone: "platform" },
 			whatsapp: ["hemisync"],
+			emailOnly: [],
 		});
 		expect(set.psizone?.emailIntegration).toBe("plunk-platform");
 		expect(set.hemisync?.emailIntegration).toBe("plunk-hemisync");

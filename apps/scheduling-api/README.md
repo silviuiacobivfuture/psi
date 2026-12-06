@@ -120,6 +120,7 @@ refuses the start by name):
 | --- | --- |
 | `NOTIFY_EMAIL_SENDERS` | `app=sender,…`: the Plunk sender (Novu integration `plunk-<sender>`) a brand's e-mail leaves through; a brand not named uses `plunk-<app>`. Dev and prod: `psizone=platform,hemisync=platform` (noreply@psizone.ro, each brand's own sender name), until each brand has a sender of its own in `gitops/services/plunk/senders/` |
 | `NOTIFY_WHATSAPP` | the brands whose day-before reminder may go by WhatsApp; empty: WhatsApp is offered to nobody and appears on no preferences page |
+| `NOTIFY_EMAIL_ONLY` | the only addresses (`a@b.ro`) and domains (`@b.ro`) this environment mails; empty: every address. Dev: `@psizone.ro` (its staff sign in with personal addresses, its clients are anonymized), prod: empty |
 
 An address at a reserved domain (`.invalid`, `.test`, `.example`, `.localhost`, `example.com/net/org`: RFC 2606 and
 6761) is never mailed: the notifier treats it as no address (`@psi/notify` `deliverableEmail`), so dev's anonymized

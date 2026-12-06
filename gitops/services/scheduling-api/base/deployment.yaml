@@ -93,6 +93,9 @@ spec:
             # The brands whose day-before reminder may go by WhatsApp: none until a WhatsApp Business sender exists in
             # Novu (apps/scheduling-api/README.md, "WhatsApp"). Adding a brand here is the whole switch.
             - { name: NOTIFY_WHATSAPP, value: "" }
+            # Dev mails only the clinic's own domain: its staff sign in with personal addresses and its clients are
+            # anonymized stand-ins, so a test reminder goes to a psizone.ro mailbox and to nobody else. Prod: every address.
+            - { name: NOTIFY_EMAIL_ONLY, value: "@psizone.ro" }
             - { name: S3_ENDPOINT, value: "https://nbg1.your-objectstorage.com" }
             - { name: S3_REGION, value: nbg1 }
             - { name: S3_BUCKET, value: psi-scheduling-dev }
