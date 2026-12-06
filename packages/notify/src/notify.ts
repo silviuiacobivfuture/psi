@@ -1,3 +1,4 @@
+import { e164Phone } from "./addresses";
 import type { AppKey, AppSettings, EventId } from "./apps";
 import {
 	AudienceSchema,
@@ -11,7 +12,6 @@ import type { DeliveryEvent, DeliverySink, DeliveryStatus, SuppressedWhy } from 
 import type { TeamAudience } from "./identity";
 import { createNovuHttp, type NovuHttp, NovuRefused, type SubscriberFields } from "./novu-http";
 import { createMemoryOutbox, type Job, type Outbox } from "./outbox";
-import { e164Phone } from "./phone";
 import { applyPrefs, type PreferenceSource, type Prefs, type PrefsOwner } from "./prefs";
 import {
 	idempotencyKey,
@@ -79,6 +79,12 @@ export interface NotifyOptions {
 	maxAttempts?: number;
 	/** First retry delay; doubles each attempt, capped at one hour. */
 	backoffMs?: number;
+	/**
+	 * Whether mail to an address can be delivered at all. An address it refuses is treated as none: Novu is never given
+	 * it and the e-mail of that delivery is suppressed (`no-address`). Every address when absent; the scheduling service
+	 * passes `deliverableEmail`, because its development data is anonymized onto reserved domains.
+	 */
+	deliverable?: (email: string) => boolean;
 }
 
 export interface Notifier {
@@ -120,6 +126,14 @@ export function createNotifier(options: NotifyOptions): Notifier {
 	const maxAttempts = options.maxAttempts ?? 8;
 	const backoff = options.backoffMs ?? 5_000;
 	const log: Logger = options.log ?? ((line) => console.log(JSON.stringify(line)));
+	const deliverable = options.deliverable ?? (() => true);
+	/** The recipient without an address no mail can reach. */
+	function addressable<R extends Recipient>(r: R): R {
+		if (r.email === undefined || deliverable(r.email)) return r;
+		const kept: R = { ...r };
+		delete kept.email;
+		return kept;
+	}
 
 	async function record(
 		job: Pick<Job, "app" | "event" | "idempotencyKey" | "attempts">,
@@ -196,7 +210,8 @@ export function createNotifier(options: NotifyOptions): Notifier {
 				for (const asked of to) {
 					const entry = entryFor(event, asked.audience);
 					if (entry === undefined) return { status: "invalid", reason: "recipient" };
-					for (const r of await expand(app, asked, entry)) {
+					for (const found of await expand(app, asked, entry)) {
+						const r = addressable(found);
 						reachable++;
 						const person = isPerson(r) ? r : undefined;
 						const prefs = person === undefined ? undefined : await prefsOf(app, person);
@@ -347,7 +362,8 @@ export function createNotifier(options: NotifyOptions): Notifier {
 			return () => clearInterval(timer);
 		},
 
-		async upsertSubscriber(app, r) {
+		async upsertSubscriber(app, person) {
+			const r = addressable(person);
 			const t = target(app, r, r.locale);
 			if ("topicKey" in t || t.fields === undefined) return;
 			const fields: SubscriberFields = t.fields;

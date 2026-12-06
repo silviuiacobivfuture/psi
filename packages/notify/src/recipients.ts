@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
+import { e164Phone } from "./addresses";
 import type { AppKey, EventId } from "./apps";
 import { type Audience, type Channel, DOMAIN_FIELDS } from "./catalogue";
 import { clientSubscriberId, type TeamAudience, topicKey } from "./identity";
 import type { SubscriberFields, Target } from "./novu-http";
-import { e164Phone } from "./phone";
 
 /** A person of a team, as the service resolved them: their sign-in subject and what the mail needs. */
 export interface TeamPerson {

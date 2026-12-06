@@ -1,3 +1,4 @@
+export { deliverableEmail, e164Phone } from "./addresses";
 export {
 	APP_DEFAULTS,
 	APP_KEYS,
@@ -51,7 +52,6 @@ export {
 	type TeamResolver,
 } from "./notify";
 export { createMemoryOutbox, type Outbox } from "./outbox";
-export { e164Phone } from "./phone";
 export {
 	type Applied,
 	applyPrefs,

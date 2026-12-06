@@ -1,4 +1,10 @@
-import { APP_DEFAULTS, type AppKey, createMemoryOutbox, createNotifier } from "@psi/notify";
+import {
+	APP_DEFAULTS,
+	type AppKey,
+	createMemoryOutbox,
+	createNotifier,
+	deliverableEmail,
+} from "@psi/notify";
 import { createMemoryUsedLinks } from "@psi/notify/reminders";
 import type { Hono } from "hono";
 import type { Access } from "./authz/access";
@@ -100,6 +106,8 @@ export function wireNotify(input: {
 		team: createTeamResolver(store, input.access),
 		preferences: createPreferenceSource(store.keyed),
 		deliveries: createDeliveryLog({ keyed: store.keyed, onGivenUp }),
+		// Development data is anonymized onto reserved domains (`exemplu.invalid`): never sent to, so never bounced.
+		deliverable: deliverableEmail,
 		now: clock,
 		log: ({ level, msg, ...rest }) => log({ level, event: msg, requestId: "notify", ...rest }),
 	});
