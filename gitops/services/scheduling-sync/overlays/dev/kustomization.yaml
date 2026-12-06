@@ -14,4 +14,4 @@ resources:
   - cronjob.yaml
 images:
   - name: registry.psizone.ro/psi/scheduling-deploy
-    newTag: "2e162d5"
+    newTag: "8a95706"
