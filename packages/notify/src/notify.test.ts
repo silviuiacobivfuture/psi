@@ -357,6 +357,7 @@ describe("notify: quiet hours", () => {
 		await n.drain();
 		const meta = (triggers()[0]?.body as { payload: { meta: { channels: unknown } } }).payload.meta
 			.channels;
+		// WhatsApp is named only when it goes: the payload stays valid under a workflow schema synced before it existed.
 		expect(meta).toEqual({ in_app: true, push: false, email: true });
 	});
 	it("allow the push by day", async () => {

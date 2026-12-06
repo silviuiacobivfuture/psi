@@ -86,6 +86,13 @@ spec:
             - { name: NOVU_API_URL, value: "http://novu-api.novu.svc:3000" }
             # The team console's origin: where a notification's console links lead (this environment's own).
             - { name: CONSOLE_URL, value: "https://programari-dev.psizone.ro" }
+            # Novu's e-mail integration per brand (plunk-<sender>): the estate's declared sender `platform`
+            # (noreply@psizone.ro, gitops/services/plunk/senders/platform.json) until each brand has its own sender.
+            # The sender NAME stays each brand's (Psizone, Hemi-Sync România): the notifier overrides it per message.
+            - { name: NOTIFY_EMAIL_SENDERS, value: "psizone=platform,hemisync=platform" }
+            # The brands whose day-before reminder may go by WhatsApp: none until a WhatsApp Business sender exists in
+            # Novu (apps/scheduling-api/README.md, "WhatsApp"). Adding a brand here is the whole switch.
+            - { name: NOTIFY_WHATSAPP, value: "" }
             - { name: S3_ENDPOINT, value: "https://nbg1.your-objectstorage.com" }
             - { name: S3_REGION, value: nbg1 }
             - { name: S3_BUCKET, value: psi-scheduling-dev }

@@ -1,4 +1,5 @@
 import {
+	type Channel,
 	kindInfo,
 	kindsOf,
 	NO_PREFS,
@@ -42,11 +43,14 @@ export function createPreferenceSource(keyed: KeyedPort): PreferenceSource {
 	};
 }
 
-/** The page's data: the person's choices and, per kind of their side, what is offered, what starts on and what is locked. */
-export function prefsView(side: Side, prefs: Prefs) {
+/**
+ * The page's data: the person's choices and, per kind of their side, what is offered (among the channels this
+ * environment has a sender for: `configured`), what starts on and what is locked.
+ */
+export function prefsView(side: Side, prefs: Prefs, configured: ReadonlyArray<Channel>) {
 	return {
 		prefs,
-		kinds: kindsOf(side).map((kind) => ({ kind, ...kindInfo(side, kind) })),
+		kinds: kindsOf(side).map((kind) => ({ kind, ...kindInfo(side, kind, configured) })),
 	};
 }
 
@@ -64,13 +68,16 @@ function validZone(zone: string): boolean {
 	}
 }
 
-/** A choice the catalogue cannot honour is refused whole, naming the kind and channel, and nothing is saved. */
-export function checkPrefs(side: Side, prefs: Prefs): void {
+/**
+ * A choice the catalogue cannot honour is refused whole, naming the kind and channel, and nothing is saved. A channel
+ * this environment has no sender for (`configured`) is not offered, so a switch for it is refused like any other.
+ */
+export function checkPrefs(side: Side, prefs: Prefs, configured: ReadonlyArray<Channel>): void {
 	const kinds = new Set<string>(kindsOf(side));
 	for (const [kind, switches] of Object.entries(prefs.channels)) {
 		if (!kinds.has(kind))
 			throw fail("invalid", "unknown kind of notification", { reason: "unknown_kind", kind });
-		const info = kindInfo(side, kind as Parameters<typeof kindInfo>[1]);
+		const info = kindInfo(side, kind as Parameters<typeof kindInfo>[1], configured);
 		for (const [channel, on] of Object.entries(switches)) {
 			if (!(info.offered as string[]).includes(channel))
 				throw fail("invalid", "this kind does not use that channel", {
@@ -96,8 +103,9 @@ export async function savePrefs(
 	side: Side,
 	who: string,
 	prefs: Prefs,
+	configured: ReadonlyArray<Channel>,
 ): Promise<void> {
-	checkPrefs(side, prefs);
+	checkPrefs(side, prefs, configured);
 	const key = side === "staff" ? staffKey(who) : accountKey(hashOfSubject(who));
 	// The whole set replaces the old one; a save that raced another is retried once against what the other wrote.
 	for (let attempt = 0; attempt < 2; attempt++) {

@@ -15,6 +15,8 @@ export {
 	CATALOGUE,
 	CHANNELS,
 	type Channel,
+	CONFIGURED_CHANNELS,
+	channelAvailable,
 	DOMAIN_FIELDS,
 	defaultChannels,
 	type Entry,
@@ -38,6 +40,7 @@ export type {
 } from "./delivery";
 export { accountClientId, clientSubscriberId, subscriberHash, topicKey } from "./identity";
 export {
+	type AppRuntime,
 	createNotifier,
 	idempotencyKey,
 	type Notifier,
@@ -48,6 +51,7 @@ export {
 	type TeamResolver,
 } from "./notify";
 export { createMemoryOutbox, type Outbox } from "./outbox";
+export { e164Phone } from "./phone";
 export {
 	type Applied,
 	applyPrefs,
@@ -59,4 +63,5 @@ export {
 	type SuppressReason,
 } from "./prefs";
 export { type Meta, MetaSchema, type Rendered, render } from "./render";
+export { WHATSAPP_TEMPLATES, type WhatsAppTemplate } from "./whatsapp";
 export { workflowsOf } from "./workflows";

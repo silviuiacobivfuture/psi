@@ -31,12 +31,14 @@ describe("preferences: defaults", () => {
 			in_app: false,
 			push: true,
 			email: true,
+			whatsapp: false,
 		});
 		// The two-hour reminder is a push by default; its e-mail waits until it is chosen.
 		expect(apply(entry("reminder.two_hours", "client"), undefined).channels).toEqual({
 			in_app: false,
 			push: true,
 			email: false,
+			whatsapp: false,
 		});
 		expect(apply(entry("reminder.two_hours", "client"), undefined).suppressed).toEqual({
 			email: "preference",
@@ -52,7 +54,7 @@ describe("preferences: choices by kind and channel", () => {
 	it("switches one channel of one kind and leaves the others", () => {
 		const prefs: Prefs = { channels: { reminders: { push: false } }, quietHours: null };
 		const a = apply(entry("reminder.day_before", "client"), prefs);
-		expect(a.channels).toEqual({ in_app: false, push: false, email: true });
+		expect(a.channels).toEqual({ in_app: false, push: false, email: true, whatsapp: false });
 		expect(a.suppressed).toEqual({ push: "preference" });
 		expect(apply(entry("appointment.moved", "client"), prefs).channels.push).toBe(true);
 	});
@@ -71,7 +73,7 @@ describe("preferences: choices by kind and channel", () => {
 	it("a channel the entry does not offer cannot be switched on", () => {
 		const prefs: Prefs = { channels: { account: { push: true, in_app: true } }, quietHours: null };
 		const a = apply(entry("account.invite", "client"), prefs);
-		expect(a.channels).toEqual({ in_app: false, push: false, email: true });
+		expect(a.channels).toEqual({ in_app: false, push: false, email: true, whatsapp: false });
 		expect(a.suppressed).toEqual({});
 	});
 });
@@ -87,7 +89,7 @@ describe("preferences: locked channels", () => {
 			quietHours: null,
 		};
 		const a = apply(entry("appointment.confirmed", "client"), prefs);
-		expect(a.channels).toEqual({ in_app: false, push: false, email: true });
+		expect(a.channels).toEqual({ in_app: false, push: false, email: true, whatsapp: false });
 	});
 	it("a sensitive-action notice keeps its bell for owners", () => {
 		const prefs: Prefs = { channels: { security: { in_app: false } }, quietHours: null };
@@ -99,7 +101,7 @@ describe("preferences: quiet hours", () => {
 	it("hold push back inside the app's quiet hours and release it by day", () => {
 		const e = entry("appointment.moved", "practitioner");
 		const night = apply(e, undefined, { now: NIGHT, appQuiet: QUIET });
-		expect(night.channels).toEqual({ in_app: true, push: false, email: false });
+		expect(night.channels).toEqual({ in_app: true, push: false, email: false, whatsapp: false });
 		expect(night.suppressed).toEqual({ push: "quiet-hours" });
 		expect(apply(e, undefined, { now: NOON, appQuiet: QUIET }).channels.push).toBe(true);
 	});
@@ -121,7 +123,7 @@ describe("preferences: quiet hours", () => {
 	it("the bell and the e-mail ignore quiet hours", () => {
 		const e = entry("request.new", "team");
 		const a = apply(e, undefined, { now: NIGHT, appQuiet: QUIET });
-		expect(a.channels).toEqual({ in_app: true, push: false, email: true });
+		expect(a.channels).toEqual({ in_app: true, push: false, email: true, whatsapp: false });
 	});
 	it("equal start and end is no quiet time at all", () => {
 		const e = entry("appointment.moved", "practitioner");
@@ -136,7 +138,7 @@ describe("preferences: quiet hours", () => {
 describe("preferences: addresses", () => {
 	it("an e-mail with no address cannot go, and says so", () => {
 		const a = apply(entry("reminder.day_before", "client"), undefined, { hasEmail: false });
-		expect(a.channels).toEqual({ in_app: false, push: true, email: false });
+		expect(a.channels).toEqual({ in_app: false, push: true, email: false, whatsapp: false });
 		expect(a.suppressed).toEqual({ email: "no-address" });
 	});
 	it("a client with only e-mail and no address has nothing to send", () => {

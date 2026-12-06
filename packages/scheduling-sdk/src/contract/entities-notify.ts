@@ -21,14 +21,15 @@ export const NOTIFY_KINDS = [
 export const NotifyKind = z.enum(NOTIFY_KINDS);
 export type NotifyKindName = z.infer<typeof NotifyKind>;
 
-export const NOTIFY_CHANNELS = ["in_app", "push", "email"] as const;
+/** `whatsapp` is offered only where the service has a WhatsApp Business sender; the preferences view says where. */
+export const NOTIFY_CHANNELS = ["in_app", "push", "email", "whatsapp"] as const;
 export const NotifyChannel = z.enum(NOTIFY_CHANNELS);
 
 const Clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
 /** `true` or `false` per channel; a channel left out follows the kind's default. */
 export const ChannelSwitches = z
-	.object({ in_app: z.boolean(), push: z.boolean(), email: z.boolean() })
+	.object({ in_app: z.boolean(), push: z.boolean(), email: z.boolean(), whatsapp: z.boolean() })
 	.partial()
 	.strict();
 
@@ -59,7 +60,12 @@ export const DeliveryStepView = z.object({
 	/** The object it was about (an appointment, a request), when it names one. */
 	ref: z.string().optional(),
 	status: DeliveryStatusName,
-	channels: z.object({ in_app: z.boolean(), push: z.boolean(), email: z.boolean() }),
+	channels: z.object({
+		in_app: z.boolean(),
+		push: z.boolean(),
+		email: z.boolean(),
+		whatsapp: z.boolean(),
+	}),
 	why: z.string().optional(),
 	attempts: z.number().int(),
 	httpStatus: z.number().int().optional(),

@@ -11,7 +11,13 @@ import { json } from "./records";
  * the recipient and the outcome: never an address, a name, a payload or a reason a person gave. A repeat of the same step
  * (a replayed trigger) finds its entry there and writes nothing.
  */
-const Channels = z.object({ in_app: z.boolean(), push: z.boolean(), email: z.boolean() });
+const Channels = z.object({
+	in_app: z.boolean(),
+	push: z.boolean(),
+	email: z.boolean(),
+	// A step recorded before the channel existed did not use it.
+	whatsapp: z.boolean().default(false),
+});
 const Why = z.enum([
 	"preference",
 	"quiet-hours",

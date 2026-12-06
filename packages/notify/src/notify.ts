@@ -11,6 +11,7 @@ import type { DeliveryEvent, DeliverySink, DeliveryStatus, SuppressedWhy } from 
 import type { TeamAudience } from "./identity";
 import { createNovuHttp, type NovuHttp, NovuRefused, type SubscriberFields } from "./novu-http";
 import { createMemoryOutbox, type Job, type Outbox } from "./outbox";
+import { e164Phone } from "./phone";
 import { applyPrefs, type PreferenceSource, type Prefs, type PrefsOwner } from "./prefs";
 import {
 	idempotencyKey,
@@ -26,7 +27,7 @@ import {
 	type TeamRecipient,
 	target,
 } from "./recipients";
-import type { Meta } from "./render";
+import type { MetaInput } from "./render";
 
 export type { PersonRecipient, Recipient, TeamPerson, TeamRecipient } from "./recipients";
 export { idempotencyKey } from "./recipients";
@@ -40,6 +41,13 @@ export interface AppRuntime {
 	settings: AppSettings;
 	siteUrl: string;
 	consoleUrl: string;
+	/**
+	 * Novu's e-mail integration this app's mail leaves through (a Plunk sender, `plunk-<sender>`); `plunk-<app>` when
+	 * absent, the app's own sender.
+	 */
+	emailIntegration?: string;
+	/** Whether this environment's Novu has a WhatsApp Business sender for the app; without one WhatsApp is not offered. */
+	whatsapp?: boolean;
 }
 
 export type Logger = (line: {
@@ -198,12 +206,17 @@ export function createNotifier(options: NotifyOptions): Notifier {
 							appQuiet: settings.quietHours,
 							now: now(),
 							hasEmail: r.audience !== "client" || r.email !== undefined,
+							hasPhone:
+								r.audience === "client" &&
+								r.phone !== undefined &&
+								e164Phone(r.phone) !== undefined,
+							configured: runtime.whatsapp === true ? ["whatsapp"] : [],
 						});
 						const who = recipientKey(app, r);
 						const key = idempotencyKey(app, event, r.audience, parsed.data, who, occurrence);
 						const base = { app, event, idempotencyKey: key, attempts: 0 };
 						const meta = { audience: r.audience, to: shortHash(who), ref: refOf(parsed.data) };
-						if (!channels.in_app && !channels.push && !channels.email) {
+						if (!Object.values(channels).some(Boolean)) {
 							await record(base, meta, {
 								status: "suppressed",
 								channels,
@@ -212,10 +225,13 @@ export function createNotifier(options: NotifyOptions): Notifier {
 							});
 							continue;
 						}
-						const body: Meta = {
+						// WhatsApp is named only when it goes: a payload without it is valid under the workflow schema Novu held
+						// before the channel existed, so a service that rolls out before the bridge is re-synced loses nothing.
+						const { whatsapp, ...always } = channels;
+						const body: MetaInput = {
 							event,
 							audience: r.audience,
-							channels,
+							channels: whatsapp ? { ...always, whatsapp } : always,
 							brandName: settings.brandName,
 							theme: settings.theme,
 							timeZone: settings.timeZone,
@@ -232,7 +248,7 @@ export function createNotifier(options: NotifyOptions): Notifier {
 								payload: { ...parsed.data, meta: body },
 								overrides: {
 									email: {
-										integrationIdentifier: `plunk-${app}`,
+										integrationIdentifier: runtime.emailIntegration ?? `plunk-${app}`,
 										replyTo: settings.replyTo,
 										senderName: settings.senderName,
 									},

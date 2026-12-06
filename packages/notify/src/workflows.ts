@@ -1,12 +1,14 @@
 import { type Workflow, workflow } from "@novu/framework";
 import { z } from "zod";
 import type { AppKey } from "./apps";
-import { CATALOGUE, type Entry, PAYLOADS, workflowId } from "./catalogue";
+import { CATALOGUE, type Channel, type Entry, PAYLOADS, workflowId } from "./catalogue";
 import { localeOf, MetaSchema, pushWords, render } from "./render";
+import { paramsOf } from "./render-params";
+import { WHATSAPP_TEMPLATES, whatsappTemplateBody } from "./whatsapp";
 
 const Envelope = z.object({ meta: MetaSchema });
 
-/** The one workflow of a catalogue entry for an app: in-app, push and e-mail, each switched by `meta.channels`. */
+/** The one workflow of a catalogue entry for an app: in-app, push, e-mail and WhatsApp, each switched by `meta.channels`. */
 export function defineEntryWorkflow(app: AppKey, entry: Entry): Workflow {
 	const payloadSchema = PAYLOADS[entry.event].and(Envelope);
 	return workflow(
@@ -17,9 +19,8 @@ export function defineEntryWorkflow(app: AppKey, entry: Entry): Workflow {
 				const { meta, ...facts } = payloadSchema.parse(payload);
 				return { facts, meta, rendered: render(entry, facts, locale, meta) };
 			};
-			const allowed = (channel: "in_app" | "push" | "email") => () =>
-				!Envelope.parse(payload).meta.channels[channel];
-			const wants = (channel: "in_app" | "push" | "email") => entry.channels.includes(channel);
+			const allowed = (channel: Channel) => () => !Envelope.parse(payload).meta.channels[channel];
+			const wants = (channel: Channel) => entry.channels.includes(channel);
 			if (wants("in_app")) {
 				await step.inApp(
 					"in-app",
@@ -55,6 +56,24 @@ export function defineEntryWorkflow(app: AppKey, entry: Entry): Workflow {
 					},
 					{ skip: allowed("email"), disableOutputSanitization: true },
 				);
+			}
+			// WhatsApp: Novu's chat channel to the subscriber's phone, as the event's approved template (never free text,
+			// which WhatsApp refuses for a message the business starts). An entry without a template offers no WhatsApp.
+			const template = WHATSAPP_TEMPLATES[entry.event];
+			if (wants("whatsapp") && template !== undefined) {
+				await step.chat("whatsapp", async () => ({ body: read().rendered.body }), {
+					skip: allowed("whatsapp"),
+					providers: {
+						"whatsapp-business": async () => {
+							const { facts, meta } = read();
+							return whatsappTemplateBody(
+								template,
+								paramsOf(entry.event, facts, locale, meta.timeZone),
+								meta,
+							);
+						},
+					},
+				});
 			}
 		},
 		{

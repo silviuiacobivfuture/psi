@@ -95,7 +95,7 @@ export function wireNotify(input: {
 			secretKey: config.notify.novuSecretKey,
 			...(input.fetch === undefined ? {} : { fetch: input.fetch }),
 		},
-		apps: notifyApps(config.notify.consoleUrl),
+		apps: notifyApps(config.notify.consoleUrl, config.channels),
 		outbox,
 		team: createTeamResolver(store, input.access),
 		preferences: createPreferenceSource(store.keyed),

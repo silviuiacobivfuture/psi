@@ -143,6 +143,7 @@ export function testConfig(issuer: TestIssuer): Config {
 		masterKey: MASTER_KEY,
 		delivery: "send",
 		reminders: DEFAULT_LEADS,
+		channels: { emailSenders: {}, whatsapp: [] },
 		store: { kind: "memory" },
 		authz: { kind: "memory" },
 		mail: undefined,

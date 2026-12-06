@@ -78,7 +78,7 @@ export function renderInvite(input: {
 	const rendered = render(entry, PAYLOADS[event].parse(input.payload), input.locale, {
 		event,
 		audience: "client",
-		channels: { in_app: false, push: false, email: true },
+		channels: { in_app: false, push: false, email: true, whatsapp: false },
 		brandName: settings.brandName,
 		theme: settings.theme,
 		timeZone: settings.timeZone,

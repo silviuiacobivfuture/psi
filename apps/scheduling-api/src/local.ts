@@ -42,6 +42,7 @@ const config: Config = {
 	masterKey: "ab".repeat(32),
 	delivery: "send",
 	reminders: DEFAULT_LEADS,
+	channels: { emailSenders: {}, whatsapp: [] },
 	store: { kind: "memory" },
 	authz: { kind: "memory" },
 	mail: undefined,

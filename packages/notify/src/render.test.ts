@@ -10,7 +10,7 @@ function metaFor(app: AppKey): Meta {
 	return {
 		event: "request.new",
 		audience: "team",
-		channels: { in_app: true, push: true, email: true },
+		channels: { in_app: true, push: true, email: true, whatsapp: false },
 		brandName: s.brandName,
 		theme: s.theme,
 		timeZone: s.timeZone,

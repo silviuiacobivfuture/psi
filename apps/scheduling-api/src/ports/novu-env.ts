@@ -11,6 +11,7 @@ import { type IssuedLinks, issueLinks } from "@psi/notify/reminders";
 import { z } from "zod";
 import { json } from "../engagement/records";
 import type { LogEvent } from "../http/context";
+import { emailIntegration, type NotifyChannels } from "../notify-channels";
 import type { AppointmentRow, ClientRow, StorePort } from "../store/types";
 import type { Notification } from "./notify";
 
@@ -22,12 +23,21 @@ export const SITE_URLS: Readonly<Record<AppKey, string>> = {
 	hemisync: "https://hemisync.psizone.ro",
 };
 
-/** The per-brand notification settings, whose console links lead to `consoleUrl`. */
-export const notifyApps = (consoleUrl: string) =>
+/**
+ * The per-brand notification settings, whose console links lead to `consoleUrl`, with the senders this environment has
+ * for each brand (its e-mail integration; WhatsApp where configured).
+ */
+export const notifyApps = (consoleUrl: string, channels: NotifyChannels) =>
 	Object.fromEntries(
 		APP_KEYS.map((app) => [
 			app,
-			{ settings: APP_DEFAULTS[app], siteUrl: SITE_URLS[app], consoleUrl },
+			{
+				settings: APP_DEFAULTS[app],
+				siteUrl: SITE_URLS[app],
+				consoleUrl,
+				emailIntegration: emailIntegration(channels, app),
+				whatsapp: channels.whatsapp.includes(app),
+			},
 		]),
 	);
 

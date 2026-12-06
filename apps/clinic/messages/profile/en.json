@@ -43,6 +43,7 @@
 	"pf_k_assignments": "Clients assigned to me",
 	"pf_k_leave": "Leave",
 	"pf_c_push": "On the phone (push)",
+	"pf_c_whatsapp": "By WhatsApp",
 	"pf_c_email": "By e-mail",
 	"pf_c_in_app": "In the console",
 	"pf_c_none": "Not sent this way",

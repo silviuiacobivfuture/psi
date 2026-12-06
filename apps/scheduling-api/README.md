@@ -95,11 +95,67 @@ every app. Members and their roles keep Novu's subscribers and the `team` / `rec
 The scheduled pass (`engagement/scheduler.ts`, a tick a minute, each notice claimed once across replicas, off while
 `NOTIFY_DELIVERY=hold`) sends the two reminders of every live session: `reminder.day_before` (with its confirm and
 cancel links) `REMINDER_DAY_BEFORE_HOURS` before (12 to 72, default 24) and the short nudge `reminder.two_hours`
-`REMINDER_SOON_HOURS` before (1 to 11, default 2; the event keeps its name, the words name no number). A booking made
-closer than a reminder's lead is its own notice. In the client's quiet hours (their account's own, else the clinic's,
+`REMINDER_SOON_HOURS` before (1 to 11, default 2; the event keeps its name, the words name no number). The day-before
+reminder goes to every scheduled session that existed at its moment (a booking made a day and a minute ahead is reminded
+a minute later; one made inside the day has had its confirmation, which is its notice), once per start time (a session
+moved is reminded again for its new time; one cancelled, deleted, or whose reminder the desk switched off, `remind:
+false`, is not), and from its moment until the session, so a service that was down at the mark sends it when it is
+back. The nudge needs an hour more than its lead. In the client's quiet hours (their account's own, else the clinic's,
 21:00 to 08:00) the day-before reminder waits until they end, while that still leaves room before the nudge; the push
 of anything else is held back by the notifier and its e-mail goes. A visitor's own move or cancel online tells the
 visitor (at their account, when signed in) and reception.
+
+**A client's reminder never names the therapist** (INBUNATATI-2): `reminder.day_before` and `reminder.two_hours` have no
+`practitionerName` in their payload schema (`@psi/notify` `catalogue/payloads.ts`), so it is dropped before anything is
+queued, on every channel. The therapists get no reminder of their own sessions: they see them in the console's
+calendar (their own column), and the 19:00 list of their tomorrow.
+
+### Channels and senders
+
+Each message goes by the channels its catalogue entry offers, after the person's choices: in the console, push, e-mail,
+and WhatsApp. Two settings say what this environment's Novu has, per brand (`src/notify-channels.ts`; a malformed value
+refuses the start by name):
+
+| Variable | Meaning |
+| --- | --- |
+| `NOTIFY_EMAIL_SENDERS` | `app=sender,…`: the Plunk sender (Novu integration `plunk-<sender>`) a brand's e-mail leaves through; a brand not named uses `plunk-<app>`. Dev and prod: `psizone=platform,hemisync=platform` (noreply@psizone.ro, each brand's own sender name), until each brand has a sender of its own in `gitops/services/plunk/senders/` |
+| `NOTIFY_WHATSAPP` | the brands whose day-before reminder may go by WhatsApp; empty: WhatsApp is offered to nobody and appears on no preferences page |
+
+### WhatsApp
+
+Built and switched off. Only the day-before reminder offers it (the catalogue test fails if another entry does without a
+template). It goes through Novu's chat channel, provider `whatsapp-business` (Meta's Cloud API, Graph v22.0), to the
+client's phone (their own, else the guardian's) written in E.164 (`0722 123 456` → `+40722123456`; a number that cannot
+be written so is not sent to). WhatsApp refuses free text for a message the business starts, so the step sends the
+approved template `programare_reminder_24h` (`@psi/notify` `whatsapp.ts`), with four values: the clinic's name, the date,
+the time, the address. It honours each person's switch for reminders and rests in quiet hours like push. A client with a
+number and no e-mail is reachable by it (the desk is told only when neither works).
+
+To turn it on, once a WhatsApp Business sender exists (steps 1 and 2 are the owner's at Meta; 3 to 5 are done as code here
+once the token and the number id exist):
+
+1. **Meta** (the owner, once): a Business Portfolio (business verification raises the limit from 250 to 2,000 people a
+   day), a WhatsApp Business Account, and a phone number that can receive an SMS or a call for its code and is NOT on
+   WhatsApp already (a number in the WhatsApp or WhatsApp Business app must be deleted from it first), with its display
+   name (`Psizone`). A System User with the app and the account assigned, and its permanent token with
+   `whatsapp_business_messaging` and `whatsapp_business_management`.
+2. **The template**, in WhatsApp Manager: name `programare_reminder_24h`, category UTILITY, language Romanian (`ro`),
+   body exactly:
+
+   > Bună ziua! Vă reamintim programarea la {{1}}: {{2}}, ora {{3}}, la adresa {{4}}. Dacă nu puteți ajunge, vă rugăm
+   > să ne anunțați. Vă mulțumim!
+
+   with the samples `Psizone`, `marți, 8 decembrie`, `10:00`, `Strada General Alexandru Cernat 126, Galați`. No offer,
+   no link, no therapist: anything promotional moves it to MARKETING. Review takes up to 24 hours. One template serves
+   both brands (`{{1}}` is the brand).
+3. **The secret**: OpenBao `secret/apps/notify/whatsapp` with `access_token` and `phone_number_id`.
+4. **Novu**: a chat integration `whatsapp-business` in the estate's environment with those two values as `accessToken`
+   and `phoneNumberIdentification`, active (`POST /v1/integrations`, as `novu-bootstrap.sh` creates the e-mail ones).
+5. **The switch**: `NOTIFY_WHATSAPP: "psizone,hemisync"` in `gitops/services/scheduling-api/base/deployment.yaml`.
+
+Meta requires each client's agreement to be written to on WhatsApp by the clinic, naming the clinic: the consent the
+booking form and the client file ask for should name WhatsApp before the switch is turned on. Meta charges each
+delivered utility template (Romania is its own market on its rate card).
 
 Not done, on purpose: `assistant.action_done` belongs to the assistant, which is not in this service; a no-show has no
 message in the catalogue. How a person is told things (a switch per kind and channel, quiet hours) is

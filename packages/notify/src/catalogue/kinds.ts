@@ -18,8 +18,18 @@ export type Audience = z.infer<typeof AudienceSchema>;
 export const PUSH_KINDS = ["requests", "appointments", "reminders"] as const;
 export type PushKind = (typeof PUSH_KINDS)[number];
 
-export const CHANNELS = ["in_app", "push", "email"] as const;
+/**
+ * The channels a notification can travel by. `whatsapp` goes through a WhatsApp Business sender (Novu's chat channel,
+ * provider `whatsapp-business`) and only where the environment has one (`AppRuntime.whatsapp`): elsewhere it is not
+ * offered at all, so nobody is shown a switch that sends nothing.
+ */
+export const CHANNELS = ["in_app", "push", "email", "whatsapp"] as const;
 export type Channel = (typeof CHANNELS)[number];
+/** The channels that exist only where the environment configured a sender for them; the rest always exist. */
+export const CONFIGURED_CHANNELS: ReadonlyArray<Channel> = ["whatsapp"];
+/** Whether a channel can be used in an environment that configured `configured`. */
+export const channelAvailable = (channel: Channel, configured: ReadonlyArray<Channel>): boolean =>
+	!CONFIGURED_CHANNELS.includes(channel) || configured.includes(channel);
 
 /**
  * What a person can switch on or off in their preferences: one row per kind, one switch per channel. The scheduling

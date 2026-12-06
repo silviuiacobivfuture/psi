@@ -13,7 +13,15 @@ export const MetaSchema = z
 		event: EventIdSchema,
 		audience: AudienceSchema,
 		/** Channels this delivery may use after settings, quiet hours, preferences and the catalogue. */
-		channels: z.object({ in_app: z.boolean(), push: z.boolean(), email: z.boolean() }).strict(),
+		channels: z
+			.object({
+				in_app: z.boolean(),
+				push: z.boolean(),
+				email: z.boolean(),
+				// Absent in a job queued before the channel existed: it was not asked for.
+				whatsapp: z.boolean().default(false),
+			})
+			.strict(),
 		brandName: z.string().min(1).max(80),
 		theme: EmailThemeSchema,
 		timeZone: z.string().min(1).max(64),
@@ -23,6 +31,8 @@ export const MetaSchema = z
 	})
 	.strict();
 export type Meta = z.infer<typeof MetaSchema>;
+/** What the notifier sends: `channels.whatsapp` may be left out (it then reads `false`). */
+export type MetaInput = z.input<typeof MetaSchema>;
 
 export function localeOf(raw: string | null | undefined): Locale {
 	return raw?.toLowerCase().startsWith("en") ? "en" : "ro";
