@@ -6,7 +6,7 @@ resources:
   - ../../base
 images:
   - name: registry.psizone.ro/psi/cms
-    newTag: "89e4a1d"
+    newTag: "2e162d5"
 # How long a sign-in lasts: the estate's SESSION_LIFETIME, as the hub, the console and the
 # shared applications follow it (apps/cms/src/auth/session-lifetime.ts reads it).
 components:
