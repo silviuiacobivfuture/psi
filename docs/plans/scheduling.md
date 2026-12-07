@@ -50,7 +50,7 @@ the scheduling engine separately. use convex as a database."
   October) is offered once, at its first occurrence. Durations are real elapsed time, and a slot
   never ends past its window's real end.
 - **Reminders**: an interface only (`ReminderPort`, `remindersFor`): confirmed appointments get
-  reminders 24 h and 2 h before, none in the past. A sender (Plunk or n8n) implements it later; it
+  one reminder, 24 h before, none in the past. A sender (Plunk or n8n) implements it later; it
   looks the contact up at send time, so a cancelled or erased appointment is never reminded.
 
 ## 3. Concurrency: no double booking

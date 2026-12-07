@@ -79,7 +79,6 @@ export function routeOf(
 			case "appointment.cancelled":
 				return CLIENT("booking.cancelled", "high");
 			case "reminder.day_before":
-			case "reminder.two_hours":
 				return CLIENT("booking.reminder", "normal");
 			default:
 				return undefined;

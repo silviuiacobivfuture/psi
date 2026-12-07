@@ -22,8 +22,8 @@ export interface ReminderPort {
 	cancel(reference: string): Promise<void>;
 }
 
-/** The default leads: a day before and two hours before. */
-export const DEFAULT_REMINDER_LEADS: ReadonlyArray<number> = [24 * 60, 2 * 60];
+/** The default lead: a day before, and nothing on the day (the clinic's decision, 2026-12-07). */
+export const DEFAULT_REMINDER_LEADS: ReadonlyArray<number> = [24 * 60];
 
 /** The reminders a confirmed appointment gets: one per lead, none in the past, none otherwise. */
 export function remindersFor(

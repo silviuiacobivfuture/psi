@@ -28,15 +28,15 @@ export const SCHEDULE = {
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 /**
- * How long before a session its two reminders go: the day before (24 h) and the short nudge (2 h), unless the instance
- * says otherwise (`REMINDER_DAY_BEFORE_HOURS`, `REMINDER_SOON_HOURS`). A booking made less than a reminder's lead plus
- * a margin (2 h for the first, 1 h for the nudge) before it starts is its own notice: the confirmation is the reminder.
+ * How long before a session its one reminder goes: the day before (24 h), unless the instance says otherwise
+ * (`REMINDER_DAY_BEFORE_HOURS`). There is no second, shorter reminder: the clinic decided the client is reminded only
+ * the day before (INBUNATATI-2). A booking made less than the lead before it starts is its own notice: the confirmation
+ * is the reminder.
  */
 export interface ReminderLeads {
 	dayBeforeHours: number;
-	soonHours: number;
 }
-export const DEFAULT_LEADS: ReminderLeads = { dayBeforeHours: 24, soonHours: 2 };
+export const DEFAULT_LEADS: ReminderLeads = { dayBeforeHours: 24 };
 /** How long the scheduler's claims are kept, and how long the delivery log is. */
 const MARKER_KEEP_DAYS = 7;
 const DELIVERY_KEEP_DAYS = 35;
@@ -90,7 +90,6 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 	const isOff = (app: AppKey, event: EventId): boolean =>
 		(options.off?.(app) ?? APP_DEFAULTS[app].off).includes(event);
 	const dayBefore = leads.dayBeforeHours * HOUR;
-	const soon = leads.soonHours * HOUR;
 	const prefs = createPreferenceSource(store.keyed);
 
 	/**
@@ -158,13 +157,13 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 				email !== undefined ||
 				(whatsapp.includes(app) && phone !== undefined && e164Phone(phone) !== undefined);
 			const to = { kind: "client", clientId: client.id } as const;
-			// In the client's quiet hours the day-before reminder waits for them to end, while that still leaves the nudge
-			// its own place; closer than that, it goes now (push is held back by the notifier, the e-mail is not).
+			// In the client's quiet hours the day-before reminder waits for them to end, as long as they end before the
+			// session; when they last past its start, it goes now (push is held back by the notifier, the e-mail is not).
 			const wait =
 				a.start - now <= dayBefore
 					? quietUntil(await clientQuiet(prefs, app, client.id), now)
 					: undefined;
-			const held = wait !== undefined && a.start - wait >= soon + HOUR;
+			const held = wait !== undefined && wait < a.start;
 			// Due from its moment (a day before) until the session, once per start: a session moved is reminded again for
 			// its new time, a booking that existed at the moment is reminded even if it was made only just before it
 			// (a booking made after the moment has had its confirmation, which is its notice).
@@ -189,10 +188,6 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 					await markSent(app, a.id, now);
 				});
 			}
-			if (email !== undefined && a.start - now <= soon && a.start - a.createdAt >= soon + HOUR)
-				queued += await once(app, `${day}/two_hours/${a.id}-${a.start}`, () =>
-					notice(app, "reminder.two_hours", { appointmentId: a.id, start: a.start }, base, to),
-				);
 		}
 		return queued;
 	}
