@@ -12,14 +12,15 @@ import {
 	workflowField,
 } from "../review/fields";
 import { reviewGate } from "../review/gate";
+import { keepRefusalFields } from "../review/refusal-response";
 import type { ReviewSpec } from "../review/spec";
 import { announceChange, announceDeletion } from "../webhook/hooks";
 import { validator, validSlug } from "./validate";
 import { BRANDS } from "./vocabulary";
 
 /**
- * Prices go through the same workflow as articles: an editor writes, a publisher (never the
- * author) approves both languages, a publisher publishes. Not clinical. What a price must hold is
+ * Prices are published like articles: whoever may publish on the brand publishes them in one
+ * click, with no review (owner, 29 Nov 2026). Not clinical. What a price must hold is
  * @psi/cms-client's `Price`: the sites render only what parses.
  */
 export const offeringReview: ReviewSpec = {
@@ -27,10 +28,12 @@ export const offeringReview: ReviewSpec = {
 	reviewed: ["title", "summary", "slug", "kind", "brand", "price", "priceNote", "validFrom"],
 	shared: ["slug", "kind", "brand", "price", "validFrom"],
 	titleField: "title",
-	requiredLocales: ["ro", "en"],
+	// The Romanian text is enough (owner, 1 Dec 2026): an untranslated one reads in Romanian on the
+	// English site (@psi/cms-client).
+	requiredLocales: ["ro"],
 	signsReviewer: false,
 	stampsPublishedAt: false,
-	required: () => true,
+	required: () => false,
 	clinical: () => false,
 	missing: (doc) => {
 		const p = Price.safeParse({
@@ -66,6 +69,7 @@ export const Offerings: CollectionConfig = {
 		beforeChange: [reviewGate(offeringReview)],
 		afterChange: [announceChange("offerings"), indexContent("offerings")],
 		afterDelete: [announceDeletion("offerings"), unindexContent("offerings")],
+		afterError: [keepRefusalFields],
 	},
 	fields: [
 		{ name: "title", type: "text", localized: true, required: true, label: L.title },
@@ -128,11 +132,6 @@ export const Offerings: CollectionConfig = {
 			type: "text",
 			localized: true,
 			label: { ro: "Notă la preț", en: "Price note" },
-		},
-		{
-			name: "reviewPanel",
-			type: "ui",
-			admin: { position: "sidebar", components: { Field: "/components/ReviewPanel#ReviewPanel" } },
 		},
 		brandField(BRANDS),
 		{

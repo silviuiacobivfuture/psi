@@ -31,6 +31,13 @@ pkg("apps/tool", "@x/tool");
 write("apps/site/Dockerfile", "FROM node\n");
 write("apps/cms/Dockerfile", "FROM node\n");
 write("apps/deploy/Dockerfile", "FROM node\nCOPY packages/store /store\n");
+// bundler (no package.json) bundles tools/ops, which depends on apps/api's package.
+pkg("apps/api", "@x/api");
+pkg("tools/ops", "@x/ops", { "@x/api": "workspace:*" });
+write(
+	"apps/bundler/Dockerfile",
+	"FROM node\nRUN pnpm --filter @x/ops build\nCOPY tools/ops/dist/ops.mjs /ops.mjs\n",
+);
 
 const run = (files) =>
 	execFileSync(process.execPath, [script], { cwd: root, input: files.join("\n") })
@@ -49,6 +56,10 @@ describe("affected apps", () => {
 	test("an app without package.json is reached through the packages its Dockerfile names", () => {
 		assert.deepEqual(run(["packages/store/schema.ts"]), ["deploy"]);
 	});
+	test("an app without package.json is reached through the tools its Dockerfile names, and what they depend on", () => {
+		assert.deepEqual(run(["tools/ops/main.ts"]), ["bundler"]);
+		assert.deepEqual(run(["apps/api/src/x.ts"]), ["bundler"]);
+	});
 	test("an app without a Dockerfile is never listed", () => {
 		assert.deepEqual(run(["apps/tool/x.ts"]), []);
 	});
@@ -63,7 +74,7 @@ describe("affected apps", () => {
 			"package.json",
 			"estate/platform.lock",
 		]) {
-			assert.deepEqual(run([f]), ["cms", "deploy", "site"], f);
+			assert.deepEqual(run([f]), ["bundler", "cms", "deploy", "site"], f);
 		}
 	});
 	test("a non-workspace dependency named like a package does not link", () => {

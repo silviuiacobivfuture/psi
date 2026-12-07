@@ -133,6 +133,13 @@ describe("environment", () => {
 		expect(includeDraftsFrom({ PSI_ALLOW_INDEXING: "true", SITE_ENV: "staging" })).toBe(true);
 	});
 
+	it("never shows drafts from a production build that does not say SITE_ENV", () => {
+		expect(includeDraftsFrom({ NODE_ENV: "production" })).toBe(false);
+		expect(includeDraftsFrom({ NODE_ENV: "production", SITE_ENV: "nonsense" })).toBe(false);
+		expect(includeDraftsFrom({ NODE_ENV: "production", SITE_ENV: "staging" })).toBe(true);
+		expect(includeDraftsFrom({ NODE_ENV: "development" })).toBe(true);
+	});
+
 	it("builds the blog's paths and absolute URLs in both locales", () => {
 		expect(blogPaths.home("ro")).toBe("/");
 		expect(blogPaths.home("en")).toBe("/en");

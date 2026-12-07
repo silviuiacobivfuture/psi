@@ -42,6 +42,22 @@ export interface ReviewSpec {
 	stampsPublishedAt: boolean;
 	/** What the document still lacks before it may be published: field names. */
 	missing(doc: Record<string, unknown>): MissingField[];
+	/**
+	 * What publishing fills in by itself before `missing` is asked (an empty author, team,
+	 * standfirst…): the fields to write, read from the single-locale document being published.
+	 */
+	autofill?(doc: Record<string, unknown>, ctx: FillContext): Promise<Record<string, unknown>>;
+}
+
+/** What an autofill may know about the publication it fills. */
+export interface FillContext {
+	/** The content locale being published. */
+	locale: Locale;
+	/**
+	 * The People profile that signs the text: the writer's, else the person publishing it (made
+	 * the first time it is needed); null only when nobody is signed in (a server-side write).
+	 */
+	byline(): Promise<string | number | null>;
 }
 
 const Review = z

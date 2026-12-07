@@ -22,6 +22,13 @@ const Appointment = z.object({
 	practitionerName: Text.optional(),
 });
 
+/**
+ * An appointment as a client's REMINDER carries it: no therapist. The clinic's rule (INBUNATATI-2): a reminder names the
+ * date and time, never who sees the child. The field is not in this schema, so it is dropped before anything is queued,
+ * whatever the caller passed.
+ */
+const ClientReminder = Appointment.omit({ practitionerName: true });
+
 const Calendar = z.object({
 	/** A signed link to the .ics of this appointment (see reminders/links). */
 	icsUrl: Url.optional(),
@@ -67,8 +74,8 @@ export const PAYLOADS = {
 	"appointment.confirmed": Appointment.merge(Calendar).merge(Who),
 	"appointment.moved": Appointment.merge(Calendar).merge(Who).extend({ previousStartsAt: Instant }),
 	"appointment.cancelled": Appointment.merge(Calendar).merge(Who),
-	"reminder.day_before": Appointment.merge(Calendar).extend({ confirmUrl: Url, cancelUrl: Url }),
-	"reminder.two_hours": Appointment.merge(Calendar),
+	"reminder.day_before": ClientReminder.merge(Calendar).extend({ confirmUrl: Url, cancelUrl: Url }),
+	"reminder.two_hours": ClientReminder.merge(Calendar),
 	"reminder.confirmed": Appointment,
 	"reminder.declined": Appointment,
 	"reminder.failed": Appointment.extend({ reason: z.enum(["no_contact", "gave_up"]) }),

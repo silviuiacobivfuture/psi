@@ -1,3 +1,15 @@
 #!/usr/bin/env sh
 # Biome over what is staged; the whole tree is CI's.
 pnpm exec biome check --config-path .mono/biome.json --staged --no-errors-on-unmatched
+# seb:styling-discipline (SEB's; refreshed by every take)
+# The styling gate over what is staged (SEB's docs/styling-discipline.md; the whole tree is CI's),
+# from $SEB_ROOT or the installed bundle; with neither (no bundle installed yet) CI judges it.
+gate="${SEB_ROOT:-.seb-bundle}/ci/gates/styling.sh"
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+if [ ! -f "$gate" ]; then
+  echo "styling: no SEB tree ($gate): the staged files are not judged here; CI's styling gate judges them" >&2
+elif [ -n "$staged" ]; then
+  # shellcheck disable=SC2086 # one path per word, as git prints them
+  STYLING_ROOT="$(pwd)" bash "$gate" --files $staged || exit 1
+fi
+# /seb:styling-discipline

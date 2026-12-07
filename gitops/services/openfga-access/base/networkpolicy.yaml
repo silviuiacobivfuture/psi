@@ -4,7 +4,8 @@
 #
 #   :8081  Service openfga       Check / ListObjects    clinic (the console) and scheduling-api
 #          (Sigma and Rho, the shared applications, are admitted by SEB's openfga piece itself since 0.1.135)
-#   :8080  Service openfga-admin tuple writes           scheduling-api only
+#   :8080  Service openfga-admin tuple writes           scheduling-api, and the old-app sync's reconcile step
+#                                                       (gitops/services/scheduling-sync), dev's and production's
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -44,5 +45,14 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: scheduling-api-prod }
           podSelector:
             matchLabels: { app: scheduling-api }
+        # The reconcile after each old-app sync pass writes the synced rows' tuples (scheduling-sync's CronJobs).
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: scheduling }
+          podSelector:
+            matchLabels: { app: scheduling-sync }
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: scheduling-backend-prod }
+          podSelector:
+            matchLabels: { app: scheduling-sync }
       ports:
         - { protocol: TCP, port: 8080 }

@@ -1,0 +1,97 @@
+# psi's SEB images, built from the release estate/platform.lock names, on psi's own runners, and
+# pinned: estate/follow/images.sh (the same step every take runs before its bundle is built), here
+# for the LOCKED release. It ends the holds psi carried from before its CI could sign (the
+# break-glass take of 0.1.260), and it is what a person runs when a take's image build was missed.
+#
+#   push of estate/platform.lock: a take landed; anything it left behind is built (normally nothing)
+#   workflow_dispatch: the same, by hand
+#
+# Each image is built by the RELEASE's own build code (docker builder: the daemon's own BuildKit,
+# no privileged container), signed with SEB's key on the sign tier (CI_SIGN_WORKFLOWS names this
+# file), pinned in its components and estate/seb-images.json, its hold line dropped, and the
+# generated Applications follow (estate/seb-image-tags.mjs --write; an image-first piece's
+# Application moves with its image). One commit, pushed with the estate's token.
+name: seb-images
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "estate/platform.lock"
+      - ".github/workflows/seb-images.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: seb-images-dev
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    name: Build, sign & pin psi's SEB images
+    runs-on: k8s
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write # the GitHub OIDC token OpenBao verifies
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: dev
+          persist-credentials: false
+      - name: OIDC → OpenBao (Harbor push robot, SEB read key, git push token)
+        uses: ./.github/actions/openbao-login
+        with:
+          trust: deploy
+          secrets: |
+            secret/data/platform/harbor/ci-robot username | HARBOR_USERNAME ;
+            secret/data/platform/harbor/ci-robot password | HARBOR_PASSWORD ;
+            secret/data/platform/github/seb-read private_key | SEB_READ_KEY ;
+            secret/data/platform/github/token token | GIT_PUSH_TOKEN
+      - name: OIDC → OpenBao (SEB's signing key)
+        uses: ./.github/actions/openbao-login
+        with:
+          trust: sign
+          secrets: |
+            secret/data/platform/seb/cosign key | COSIGN_PRIVATE_KEY ;
+            secret/data/platform/seb/cosign password | COSIGN_PASSWORD
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc }
+      - name: The locked release (its tag), cosign, the registry login
+        run: |
+          set -euo pipefail
+          k="$RUNNER_TEMP/seb-read"; (umask 077; printf '%s\n' "$SEB_READ_KEY" > "$k")
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $k -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+          v="$(sed -n 's/^version = //p' estate/platform.lock)"
+          repo="$(sed -n 's/^release-repo[[:space:]]*=[[:space:]]*//p' estate/seb-follow.conf)"
+          git clone -q --depth 1 --branch "v$v" "$repo" "$RUNNER_TEMP/seb"
+          rm -f "$k"
+          mkdir -p "$RUNNER_TEMP/bin"; bash "$RUNNER_TEMP/seb/tools/release/cosign.sh" install "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          registry="$(sed -n 's/^REGISTRY_HOST:[[:space:]]*//p' estate/identity.yaml | head -1)"
+          mkdir -p "$RUNNER_TEMP/docker"; echo "DOCKER_CONFIG=$RUNNER_TEMP/docker" >> "$GITHUB_ENV"
+          printf '%s' "$HARBOR_PASSWORD" | DOCKER_CONFIG="$RUNNER_TEMP/docker" docker login "$registry" -u "$HARBOR_USERNAME" --password-stdin
+      - name: Build, sign and pin
+        run: |
+          set -euo pipefail
+          BUILDER=docker SEB_RELEASE_TREE="$RUNNER_TEMP/seb" bash estate/follow/images.sh
+          node estate/seb-image-tags.mjs --write
+          git add estate/seb-components estate/seb-image-holds estate/seb-images.json gitops/apps/overlays
+          if git diff --cached --quiet; then echo "nothing to pin: every SEB image psi builds is the locked release's"; exit 0; fi
+          askpass="$RUNNER_TEMP/askpass"; printf '#!/bin/sh\nprintf %%s "$GIT_PUSH_TOKEN"\n' > "$askpass"; chmod 700 "$askpass"
+          export GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token@github.com/${GITHUB_REPOSITORY}.git"
+          git commit -q -m "ci(seb-images): psi's SEB images built from $(sed -n 's/^version = //p' estate/platform.lock) [skip ci] [PATCH]" \
+            -m "Built, signed and verified on CI run ${GITHUB_RUN_ID} (estate/follow/images.sh); their holds end." \
+            -m "Changelog: none — platform image pins"
+          for attempt in 1 2 3 4 5; do
+            if git push -q origin "HEAD:dev"; then echo "pinned in $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            git fetch -q origin dev && git rebase -q origin/dev || { echo "::error::the pins do not rebase on dev"; exit 1; }
+            sleep $((attempt * 5))
+          done
+          echo "::error::the pins could not be pushed in 5 attempts"; exit 1

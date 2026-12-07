@@ -1,5 +1,5 @@
-# The standing part of the dev one-shot old-app sync: its NetworkPolicy and secrets (gitops/services/scheduling-sync/
-# overlays/dev). The Job is created by hand (tools/scheduling/sync-dev-once.sh).
+# Dev's old-app sync: the hourly, ANONYMIZED CronJob with its NetworkPolicy and secrets (gitops/services/scheduling-sync/
+# overlays/dev). Production's is `scheduling-sync-prod`.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

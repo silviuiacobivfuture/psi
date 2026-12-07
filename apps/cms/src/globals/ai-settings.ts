@@ -209,7 +209,7 @@ const stamp: GlobalBeforeChangeHook = ({ data, originalDoc, req }) => {
 const announce: GlobalAfterChangeHook = async ({ doc, previousDoc, req }) => {
 	const sites = changedSites(previousDoc, doc);
 	for (const site of sites) await recordPublished(req, site, previousDoc, doc);
-	if (sites.length > 0) await announceAiSettings(req, sites);
+	if (sites.length > 0) announceAiSettings(req, sites);
 	return doc;
 };
 

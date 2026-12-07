@@ -68,6 +68,15 @@ describe("Setările mele: the page", () => {
 		}
 		expect(html).not.toMatch(/name="quiet" checked/);
 	});
+
+	it("draws a column per channel the team is offered, and none for WhatsApp, which only reaches clients", async () => {
+		await open();
+		const html = await (await c.get("/me/settings")).text();
+		for (const label of ["În consolă", "Pe telefon (push)", "Prin e-mail"])
+			expect(html, label).toContain(label);
+		expect(html).not.toContain("Pe WhatsApp");
+		expect(html).not.toMatch(/name="n\.[a-z_]+\.whatsapp"/);
+	});
 });
 
 describe("Setările mele: saving", () => {

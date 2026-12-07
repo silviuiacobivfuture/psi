@@ -57,7 +57,7 @@ export function summarize(a: ReadableArticle, locale: Locale, blogOrigin: string
 		date: articleDate(a),
 		publishedAt: a.status === "published" ? a.publishedAt : null,
 		reviewer:
-			a.status === "published" && a.kind === "health"
+			a.status === "published" && a.kind === "health" && a.reviewer !== null
 				? { name: a.reviewer.name, reviewedAt: a.reviewer.reviewedAt }
 				: null,
 		readingMinutes: readingMinutes(a, locale),

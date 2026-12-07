@@ -1,14 +1,18 @@
-# Chroma's data (/data: the SQLite catalogue and the HNSW segments). Hetzner block storage,
-# grown in place if needed (allowVolumeExpansion). Guarded against Argo's prune by the
-# prune-guard component. Velero's 6-hourly schedule backs it up with the node agent (kopia):
-# it covers every namespace not on its exclude list, and `chroma` is not on it.
+# Chroma's data (/data: the SQLite catalogue and the HNSW segments). An INDEX, not business data:
+# every vector in it is written by the CMS from its reviewed knowledge entries (apps/cms
+# src/knowledge, kept in cms-db on a Hetzner volume), and the CMS's re-index rebuilds it. So it
+# lives on the node disk (local-path), which frees one of the 16 volumes a Hetzner server takes for
+# business data and mail (2026-12-02: the node was at 16 and plunk, stalwart and register still had
+# to move). Guarded against Argo's prune by the prune-guard component. Velero's 6-hourly schedule
+# backs it up with the node agent (kopia): it covers every namespace not on its exclude list, and
+# `chroma` is not on it.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: chroma-data
 spec:
   accessModes: [ReadWriteOnce]
-  storageClassName: hcloud-volumes
+  storageClassName: local-path
   resources:
     requests:
       storage: 20Gi

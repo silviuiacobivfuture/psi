@@ -1,5 +1,6 @@
 import { BrandSchema, IsoDate, type Locale, Localized, Slug } from "@psi/content";
 import { z } from "zod";
+import { serialized } from "./serialized";
 
 /**
  * Services, programmes and protocols with their prices, published from the CMS (`offerings`).
@@ -71,10 +72,11 @@ const PayloadOffering = z.object({
 	demo: z.boolean().nullish(),
 });
 
+/** `{ro, en}` when the Romanian text is written; an untranslated text reads in Romanian in English too. */
 function both(l: z.infer<typeof Loc>): { ro: string; en: string } | null {
 	const ro = l?.ro?.trim();
 	const en = l?.en?.trim();
-	return ro && en ? { ro, en } : null;
+	return ro ? { ro, en: en || ro } : null;
 }
 
 /** A Payload REST document (`locale=all`) to an `Offering`, or null when it breaks the contract. */
@@ -159,7 +161,6 @@ export function createOfferingsClient(o: OfferingsClientOptions): OfferingsClien
 	const f = o.fetch ?? fetch;
 	let list: ReadonlyArray<Offering> = [];
 	let fetchedAt = Number.NEGATIVE_INFINITY;
-	let inflight: Promise<void> | null = null;
 
 	async function load(): Promise<void> {
 		try {
@@ -184,12 +185,9 @@ export function createOfferingsClient(o: OfferingsClientOptions): OfferingsClien
 		}
 	}
 
-	function refresh(): Promise<void> {
-		inflight ??= load().finally(() => {
-			inflight = null;
-		});
-		return inflight;
-	}
+	// One read at a time, the last begun after the last call: a webhook's refresh never joins a
+	// read that started before the CMS's save (see serialized.ts).
+	const refresh: () => Promise<void> = serialized(load);
 
 	return {
 		offeringsFor(brand, locale) {

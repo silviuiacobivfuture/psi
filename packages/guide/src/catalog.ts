@@ -15,6 +15,13 @@ export const PSI_LOOKUPS: ReadonlyArray<CatalogLookup> = [
 		select: (items) => items.filter((i) => /\/contact$/.test(i.url)).map((i) => i.id),
 	},
 	{
+		id: "priceList",
+		description:
+			"The published prices: every service with its price as the team published it, and the page that lists them. Use it for any question about prices, costs or fees, and give the prices it returns exactly.",
+		// The CMS indexes each published offering at the brand's prices page (apps/cms, offeringUrl).
+		select: (items) => items.filter((i) => /\/servicii-si-preturi$/.test(i.url)).map((i) => i.id),
+	},
+	{
 		id: "servicesList",
 		description: "What this site offers: its programmes, services and topic pages, by title.",
 		select: (items) =>

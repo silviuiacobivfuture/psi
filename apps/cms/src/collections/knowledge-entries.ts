@@ -13,6 +13,7 @@ import {
 	workflowField,
 } from "../review/fields";
 import { reviewGate } from "../review/gate";
+import { keepRefusalFields } from "../review/refusal-response";
 import type { ReviewSpec } from "../review/spec";
 import { validAnswer, validator, validCitePath, validSlug } from "./validate";
 
@@ -62,6 +63,7 @@ export const KnowledgeEntries: CollectionConfig = {
 		beforeChange: [reviewGate(knowledgeReview)],
 		afterChange: [indexKnowledge],
 		afterDelete: [unindexKnowledge],
+		afterError: [keepRefusalFields],
 	},
 	fields: [
 		brandField(),

@@ -1,4 +1,4 @@
-import { APP_KEYS, type AppKey } from "@psi/notify";
+import { APP_DEFAULTS, APP_KEYS, type AppKey, type EventId, e164Phone } from "@psi/notify";
 import type { LogEvent } from "../http/context";
 import type { NotifyPort } from "../ports/notify";
 import type { SsoPort } from "../ports/sso";
@@ -51,6 +51,10 @@ export interface SchedulerOptions {
 	log: (event: LogEvent) => void;
 	/** The reminders' leads; the defaults when absent. */
 	leads?: ReminderLeads;
+	/** The apps whose reminders may go by WhatsApp (a sender exists): a client with only a phone is reachable there. */
+	whatsapp?: ReadonlyArray<AppKey>;
+	/** The events an app has switched off: none of them is claimed or queued. The app's settings (`APP_DEFAULTS`) when absent. */
+	off?: (app: AppKey) => ReadonlyArray<EventId>;
 }
 
 export interface Scheduler {
@@ -82,6 +86,9 @@ const within = (clock: string, window: { from: string; until: string }): boolean
 export function createScheduler(options: SchedulerOptions): Scheduler {
 	const { store, port, log } = options;
 	const leads = options.leads ?? DEFAULT_LEADS;
+	const whatsapp = options.whatsapp ?? [];
+	const isOff = (app: AppKey, event: EventId): boolean =>
+		(options.off?.(app) ?? APP_DEFAULTS[app].off).includes(event);
 	const dayBefore = leads.dayBeforeHours * HOUR;
 	const soon = leads.soonHours * HOUR;
 	const prefs = createPreferenceSource(store.keyed);
@@ -138,12 +145,18 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 			range: { field: "start", gte: now, lt: now + dayBefore + HOUR },
 		});
 		for (const a of ahead) {
-			if (!live(a) || a.clientId === undefined || a.status !== "scheduled") continue;
+			// A session whose reminder was switched off (`remind: false`, the desk's choice) is not reminded by anyone.
+			if (!live(a) || a.clientId === undefined || a.status !== "scheduled" || !a.remind) continue;
 			const day = localDate(a.start, tz);
 			const base = `${day}/${a.id}-${a.start}`;
 			const client = await store.c.clients.get(app, a.clientId);
 			if (client === undefined || client.status !== "active") continue;
 			const email = client.contact?.email ?? client.guardian?.email;
+			const phone = client.contact?.phone ?? client.guardian?.phone;
+			// Reachable for the day-before reminder: an address, or a number WhatsApp can reach where the app has a sender.
+			const reachable =
+				email !== undefined ||
+				(whatsapp.includes(app) && phone !== undefined && e164Phone(phone) !== undefined);
 			const to = { kind: "client", clientId: client.id } as const;
 			// In the client's quiet hours the day-before reminder waits for them to end, while that still leaves the nudge
 			// its own place; closer than that, it goes now (push is held back by the notifier, the e-mail is not).
@@ -152,9 +165,12 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 					? quietUntil(await clientQuiet(prefs, app, client.id), now)
 					: undefined;
 			const held = wait !== undefined && a.start - wait >= soon + HOUR;
-			if (!held && a.start - now <= dayBefore && a.start - a.createdAt >= dayBefore + 2 * HOUR) {
+			// Due from its moment (a day before) until the session, once per start: a session moved is reminded again for
+			// its new time, a booking that existed at the moment is reminded even if it was made only just before it
+			// (a booking made after the moment has had its confirmation, which is its notice).
+			if (!held && a.start - now <= dayBefore && a.start - a.createdAt >= dayBefore) {
 				queued += await once(app, `${day}/day_before/${a.id}-${a.start}`, async () => {
-					if (email === undefined)
+					if (!reachable)
 						return notice(
 							app,
 							"reminder.failed",
@@ -284,7 +300,8 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 			queued += await send("reception", "all", "digest.reception_daily", { date: today });
 		if (within(clock, SCHEDULE.ownerDaily))
 			queued += await send("owner", "all", "digest.owner_daily", { date: today });
-		if (within(clock, SCHEDULE.practitionerEvening)) {
+		// The therapists' list of their tomorrow: off where the app says so (psi's brands: therapists get no reminders).
+		if (within(clock, SCHEDULE.practitionerEvening) && !isOff(app, "digest.practitioner_evening")) {
 			const tomorrow = addDays(today, 1);
 			for (const person of await store.c.people.list(app)) {
 				if (person.subject === undefined || !person.active) continue;

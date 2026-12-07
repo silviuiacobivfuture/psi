@@ -26,6 +26,7 @@ import { type Env, parseEnv, s3Of } from "./env";
 import { AiSettingsGlobal } from "./globals/ai-settings";
 import { SiteSettingsGlobal } from "./globals/site-settings";
 import { i18n } from "./i18n";
+import { importOffersOnBoot } from "./import/offers";
 import { importOnBoot } from "./import/run-import";
 import { migrations } from "./migrations";
 import { aiEndpoints } from "./platform/endpoints-ai";
@@ -71,7 +72,10 @@ const REVIEWED = [articleReview, knowledgeReview, offeringReview];
 
 /** A sign-in lasts the estate's SESSION_LIFETIME after its last use (auth/session-lifetime.ts). */
 const sessionLifetime = sessionSeconds(env.SESSION_LIFETIME);
-const Users = usersCollection(sessionLifetime);
+const Users = usersCollection(sessionLifetime, {
+	issuer: env.OIDC_ISSUER,
+	clientId: env.OIDC_CLIENT_ID,
+});
 
 export default buildConfig({
 	secret: env.PAYLOAD_SECRET,
@@ -91,6 +95,8 @@ export default buildConfig({
 				},
 			],
 			afterLogin: ["/components/SignInWithDirectory#SignInWithDirectory"],
+			// The navigation's sign-out ends the directory's session too (auth/sign-out.ts).
+			logout: { Button: "/components/SignOutButton#SignOutButton" },
 			beforeNavLinks: ["/components/AdminNav#AdminNav"],
 			// psi's mark: the sign-in page (Logo) and the navigation's corner (Icon).
 			graphics: {
@@ -202,5 +208,7 @@ export default buildConfig({
 		});
 		// The repository's articles as drafts, in the background after boot (deployments set it).
 		importOnBoot(payload, process.env.PSI_IMPORT_REPO_ARTICLES === "true");
+		// The clinic's price list (import/offers/*.json, derived from scheduling), published.
+		importOffersOnBoot(payload, process.env.PSI_IMPORT_OFFERS === "true");
 	},
 });

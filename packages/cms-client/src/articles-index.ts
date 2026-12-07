@@ -1,5 +1,6 @@
 import { type Article, type ArticleSummary, buildIndex } from "@psi/content";
 import { readCmsArticles } from "./articles";
+import { serialized } from "./serialized";
 
 /**
  * The estate's article index as a brand site holds it: the CMS's PUBLISHED articles merged over
@@ -50,7 +51,6 @@ export function createArticleIndex(o: ArticleIndexOptions): ArticleIndex {
 		buildIndex(articles, { blogOrigin: o.blogOrigin, includeDrafts: o.includeDrafts });
 	let current = build(o.repo);
 	let fetchedAt = Number.NEGATIVE_INFINITY;
-	let inflight: Promise<void> | null = null;
 
 	async function load(): Promise<void> {
 		try {
@@ -63,12 +63,9 @@ export function createArticleIndex(o: ArticleIndexOptions): ArticleIndex {
 		}
 	}
 
-	function refresh(): Promise<void> {
-		inflight ??= load().finally(() => {
-			inflight = null;
-		});
-		return inflight;
-	}
+	// One read at a time, the last begun after the last call: a webhook's refresh never joins a
+	// read that started before the CMS's save (see serialized.ts).
+	const refresh: () => Promise<void> = serialized(load);
 
 	return {
 		index() {

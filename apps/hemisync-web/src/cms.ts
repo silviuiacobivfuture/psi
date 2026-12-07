@@ -104,11 +104,13 @@ export function prices(locale: Locale, slugs?: ReadonlyArray<string>): PriceItem
 export function registerCmsRevalidate(app: Hono): void {
 	app.post(REVALIDATE_PATH, (c) =>
 		handleRevalidate(c.req.raw, env.CMS_REVALIDATE_SECRET, {
+			// Answered at once (the CMS waits 3 s and announces only after its save committed); the
+			// read is serialized, so it begins after this announcement and lands last.
 			offerings: async () => {
-				await offerings?.refresh();
+				void offerings?.refresh();
 			},
 			articles: async () => {
-				await articles?.refresh();
+				void articles?.refresh();
 			},
 			// Re-read at once (and again after the CMS's save commits): the guide's next answer and
 			// the next page (greeting, chips) use it.

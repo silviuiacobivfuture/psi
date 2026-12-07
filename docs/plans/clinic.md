@@ -345,7 +345,7 @@ and the sync must come BEFORE the API rolls out (an unsynced workflow is refused
 `OPENFGA_MODEL_ID` re-pinned; roles that already exist gain the new key only when an owner adds it in the console.
 
 **Decisions taken for you (change any):** a client with no e-mail is not mailed (reception is told, to reach them another
-way); the day-before reminder is skipped for a booking made less than 26 h ahead; the 2-hour nudge is a push by default and
+way); the day-before reminder goes to every booking that existed a day before it (one made later has had its confirmation) and never names the therapist; the 2-hour nudge is a push by default and
 its e-mail is off until chosen; new requests default to the bell, push and e-mail; appointment changes and conflicts to the bell and push (a
 confirmation to the bell only); the lists to the bell and e-mail; the owners' numbers to e-mail; the feedback e-mail is switched off for an app until its site has the page that opens the link
 (`off` in the app's notification settings); revoking an invitation leaves the sign-in account as it was.

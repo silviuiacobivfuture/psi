@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { e164Phone } from "./addresses";
 import type { AppKey, EventId } from "./apps";
 import { type Audience, type Channel, DOMAIN_FIELDS } from "./catalogue";
 import { clientSubscriberId, type TeamAudience, topicKey } from "./identity";
@@ -88,7 +89,9 @@ export function target(app: AppKey, r: Recipient, locale: "ro" | "en" | undefine
 	if (r.email !== undefined) fields.email = r.email;
 	if (r.name !== undefined) fields.firstName = r.name;
 	if (locale !== undefined) fields.locale = locale;
-	if (r.audience === "client" && r.phone !== undefined) fields.phone = r.phone;
+	// Novu sends WhatsApp to the subscriber's phone, so it is kept in E.164 or not at all.
+	const phone = r.audience === "client" && r.phone !== undefined ? e164Phone(r.phone) : undefined;
+	if (phone !== undefined) fields.phone = phone;
 	return { subscriberId: fields.subscriberId, fields };
 }
 
@@ -129,4 +132,5 @@ export const NO_CHANNELS: Readonly<Record<Channel, boolean>> = {
 	in_app: false,
 	push: false,
 	email: false,
+	whatsapp: false,
 };

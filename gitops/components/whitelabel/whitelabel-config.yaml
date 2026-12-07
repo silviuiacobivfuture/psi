@@ -45,18 +45,19 @@ data:
   GIT_OWNER: silviuiacobivfuture
   GIT_REPO: psi
   CI_RUNNER_CONFIG_URL: "https://github.com/silviuiacobivfuture/psi"
+  CI_SIGN_WORKFLOWS: seb-follow.yml,seb-images.yml
   MESH: none
   LOCKDOWN_SIGNATURES_SINCE: "2026-11-15T14:19:00Z"
   LOCKDOWN_OBJECT_CHANGES_SINCE: "2026-11-15T14:19:00Z"
   ENVIRONMENTS: dev
   # platform-apps
-  PLATFORM_APPS: authentik,autorizare,harbor,plane,novu,n8n,plunk,test-reports,pdfcraft,affine,stalwart,invoicing,flows,register,notifier
+  PLATFORM_APPS: authentik,autorizare,harbor,plane,novu,n8n,plunk,pdfcraft,affine,stalwart,invoicing,flows,register,notifier,arc
   AUTHENTIK_HOST_PREFIX: auth
   AUTORIZARE_HOST_PREFIX: access
   HARBOR_HOST_PREFIX: registry
   PLANE_HOST_PREFIX: plane
-  NOVU_HOST_PREFIX: notify
-  N8N_HOST_PREFIX: flows
+  NOVU_HOST_PREFIX: novu
+  N8N_HOST_PREFIX: n8n
   PLUNK_HOST_PREFIX: plunk
   REPORTPORTAL_HOST_PREFIX: reports
   TEST_REPORTS_HOST_PREFIX: tests
@@ -75,7 +76,7 @@ data:
   OPERATOR_NAME: "Silviu Iacob"
   OPERATOR_EMAIL: silviu.iacob@ivfuture.ro
   # hub
-  FRONT_HOST_PREFIX: portal
+  FRONT_HOST_PREFIX: www
   HUB_HOST_PREFIX: sso
   HUB_NAME: "Psi Sign-in"
   HUB_TILE_TITLE: PSI
@@ -97,7 +98,7 @@ data:
   GIT_SSH_URL: "git@github.com:silviuiacobivfuture/psi.git"
   CLUSTER_TOPOLOGY: single-node
   AUTHENTIK_HOST: auth.psizone.ro
-  FRONT_HOST: portal.psizone.ro
+  FRONT_HOST: www.psizone.ro
   MESH_BASE_DOMAIN: psizone.ro
   TAILNET_DOMAIN: psizone.ro
   GLITCHTIP_HOST_PREFIX: errors
@@ -117,8 +118,19 @@ data:
   JITSI_HOST_PREFIX: meet
   JITSI_TURN_HOST_PREFIX: meet-turn
   JITSI_NAME: "Jitsi Meet"
+  TELEPHONY_HOST_PREFIX: sip
+  TELEPHONY_HOST: sip.psizone.ro
+  TELEPHONY_TAILNET_IPV4: "10.43.53.55"
+  TELEPHONY_USER_GROUP: app-telephony-user
+  TELEPHONY_EXTENSIONS: "2000-2999"
+  TELEPHONY_RTP_PORTS: "16000-16031"
+  TELEPHONY_RTP_PORT_LIST: 16000,16001,16002,16003,16004,16005,16006,16007,16008,16009,16010,16011,16012,16013,16014,16015,16016,16017,16018,16019,16020,16021,16022,16023,16024,16025,16026,16027,16028,16029,16030,16031
+  HEADSCALE_HOST_PREFIX: headscale
+  HEADPLANE_HOST_PREFIX: headplane
   SESSION_LIFETIME: never
   AUTHENTIK_SESSION_DURATION: days=36500
+  CUSTOMER_ACCOUNTS: "off"
+  TENANT_CREATION: platform
   HUB_REQUIRE_MFA: "false"
   AUTHENTIK_MFA_STATE: absent
   AUTHENTIK_MFA_ON: "false"
@@ -130,10 +142,6 @@ data:
   INVOICING_VALIDATOR: psi-ubl-validator
   INVOICING_HOST: mu.psizone.ro
   INVOICING_API_HOST: api.mu.psizone.ro
-  CASES_APP: psi-cases
-  CASES_HOST_PREFIX: cases
-  CASES_HOST: cases.psizone.ro
-  CASES_CONVEX_HOST: convex-psi-cases.psizone.ro
   REF_SIGNATURE_PULL_PATH: secret/platform/harbor/verify
   SIGNATURE_PULL_STORE_KEY: platform/harbor/verify
   LOCKDOWN_SIGNATURES: Audit
@@ -151,4 +159,10 @@ data:
   REGISTER_WEB: psi-register-web
   REGISTER_HOST: sigma.psizone.ro
   REGISTER_API_HOST: api.sigma.psizone.ro
+  NODE_IMAGE_GC_HIGH_PERCENT: "65"
+  NODE_IMAGE_GC_LOW_PERCENT: "50"
+  NODE_CONTAINER_LOG_MAX_SIZE: 10Mi
+  NODE_CONTAINER_LOG_MAX_FILES: "3"
+  NODE_JOURNAL_MAX_USE: 1G
+  SPACE_ALERT_PERCENT: "80"
   NOVU_BRIDGE_HOST: notify-bridge.notify-bridge.svc.cluster.local

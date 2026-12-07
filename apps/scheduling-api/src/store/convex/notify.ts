@@ -89,6 +89,15 @@ export function createConvexOutbox(rpc: Rpc): Outbox {
 				return job === undefined ? [] : [job];
 			});
 		},
+		async claim(now, limit, leaseMs) {
+			const out = unwrap(
+				await rpc.mutation("notifyStore:outboxClaim", { now, limit, leaseMs }, Due),
+			);
+			return out.jobs.flatMap((row) => {
+				const job = parseJob(row);
+				return job === undefined ? [] : [job];
+			});
+		},
 		async reschedule(id, attempts, dueAt, replays) {
 			const out = await rpc.mutation(
 				"notifyStore:outboxReschedule",

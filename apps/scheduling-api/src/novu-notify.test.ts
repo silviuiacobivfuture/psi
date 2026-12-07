@@ -1,11 +1,14 @@
 import { accountClientId } from "@psi/notify";
 import { accountHashOf } from "@psi/scheduling";
 import { beforeEach, describe, expect, it } from "vitest";
+import type { NotifyChannels } from "./notify-channels";
 import { wireNotify } from "./notify-wiring";
 import { createNovuNotify, notifyApps } from "./ports/novu-notify";
 import { bookAs } from "./testing/booking";
 import { createWorld, type Populated } from "./testing/populate";
 import { HOUR, LINK_SECRET, NOW, testConfig } from "./testing/world";
+
+const NO_CHANNELS: NotifyChannels = { emailSenders: {}, whatsapp: [], emailOnly: [] };
 
 type Call = {
 	app: string;
@@ -54,15 +57,31 @@ function adapter(links = true) {
 
 describe("the console a notification's links lead to is the environment's own", () => {
 	it("both brands point at the configured console, never at another environment's", () => {
-		const apps = notifyApps("https://programari-dev.psizone.ro");
+		const apps = notifyApps("https://programari-dev.psizone.ro", NO_CHANNELS);
 		expect(Object.keys(apps).sort()).toEqual(["hemisync", "psizone"]);
 		for (const app of Object.values(apps)) {
 			expect(app.consoleUrl).toBe("https://programari-dev.psizone.ro");
 		}
 		expect(JSON.stringify(apps)).not.toContain("https://programari.psizone.ro");
-		expect(notifyApps("https://programari.psizone.ro").psizone?.consoleUrl).toBe(
+		expect(notifyApps("https://programari.psizone.ro", NO_CHANNELS).psizone?.consoleUrl).toBe(
 			"https://programari.psizone.ro",
 		);
+	});
+
+	it("each brand's mail leaves through its configured sender, and only a configured brand offers WhatsApp", () => {
+		const plain = notifyApps("https://programari-dev.psizone.ro", NO_CHANNELS);
+		expect(plain.psizone?.emailIntegration).toBe("plunk-psizone");
+		expect(plain.hemisync?.emailIntegration).toBe("plunk-hemisync");
+		expect(plain.psizone?.whatsapp).toBe(false);
+		const set = notifyApps("https://programari-dev.psizone.ro", {
+			emailSenders: { psizone: "platform" },
+			whatsapp: ["hemisync"],
+			emailOnly: [],
+		});
+		expect(set.psizone?.emailIntegration).toBe("plunk-platform");
+		expect(set.hemisync?.emailIntegration).toBe("plunk-hemisync");
+		expect(set.psizone?.whatsapp).toBe(false);
+		expect(set.hemisync?.whatsapp).toBe(true);
 	});
 });
 

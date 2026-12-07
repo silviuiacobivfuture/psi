@@ -40,6 +40,8 @@ patches:
                   # Real data, people still served by the old app: nothing is sent to anyone until the cut-over,
                   # when this line is removed (docs/plans/clinic.md, cut-over).
                   - { name: NOTIFY_DELIVERY, value: hold }
+                  # Production mails every real address (dev mails only @psizone.ro: base/deployment.yaml).
+                  - { name: NOTIFY_EMAIL_ONLY, value: "" }
                   - { name: AUTHENTIK_CUSTOMERS_GROUP, value: app-clinic-prod-customer }
                   - { name: AUTHENTIK_STAFF_GROUP, value: app-clinic-prod-member }
   - target: { kind: Ingress, name: scheduling-api }

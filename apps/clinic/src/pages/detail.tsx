@@ -9,9 +9,10 @@ import { statusLabel } from "../lib/status";
 import { m } from "../paraglide/messages.js";
 import type { ReminderItem } from "../port/port";
 import type { Appointment, Client, Column, Package, Service } from "../port/schema";
-import type { ClientFlag } from "../port/schema-clinical";
+import type { ClientFlag, ClientRecord } from "../port/schema-clinical";
 import { initials } from "./appt-tile";
 import { BlacklistBadge } from "./client-flags";
+import { stampText } from "./client-notes";
 import { emailHref, whatsappHref } from "./reminders";
 
 export interface DetailData {
@@ -24,6 +25,10 @@ export interface DetailData {
 	app: "psizone" | "hemisync";
 	/** The client's blacklist entry and newest pinned note, for who may see them. */
 	flag?: ClientFlag | undefined;
+	/** The feedback written for this session, for who may read it; `null` when they may not (nothing is shown). */
+	feedback: ReadonlyArray<ClientRecord> | null;
+	/** The form a session's feedback is written on (`/clients/:id/records/new?form=`). */
+	feedbackForm: string;
 }
 
 const act = (id: string, what: string): string => `@post('/appointments/${id}/${what}')`;
@@ -34,6 +39,68 @@ export interface DetailRights {
 	edit: boolean;
 	cancel: boolean;
 	pay: boolean;
+	/** The session's price, payment and package are shown: never to whoever may not see appointments' money. */
+	money: boolean;
+	/** May write this session's feedback: the therapist who held it, or whoever writes it for every session. */
+	feedback: boolean;
+}
+
+const feedbackText = (r: ClientRecord): string => {
+	const v = r.data.feedback;
+	return typeof v === "string" ? v : "";
+};
+
+/** The feedback written for the session, who wrote it and when; and the way to write it, for who held the session. */
+function SessionFeedback({
+	d,
+	locale,
+	canWrite,
+}: {
+	d: DetailData;
+	locale: Locale;
+	canWrite: boolean;
+}): JSX.Element | null {
+	const o = at(locale);
+	const a = d.appointment;
+	if (d.client === null || (d.feedback === null && !canWrite)) return null;
+	const written = d.feedback ?? [];
+	return (
+		<section
+			class="dt__feedback adm-stack"
+			data-session-feedback
+			aria-label={m.ap_feedback_title({}, o)}
+		>
+			<h4 class="adm-h3" style="margin:0">
+				{m.ap_feedback_title({}, o)}
+			</h4>
+			{d.feedback === null ? null : written.length === 0 ? (
+				<p class="adm-muted">{m.ap_feedback_none({}, o)}</p>
+			) : (
+				<ul class="cl-rows">
+					{written.map((r) => (
+						<li key={r.id} class="cl-row" data-feedback={r.id}>
+							<div class="cl-row__main">
+								<span class="adm-muted">
+									{r.authorName} · {stampText(locale, r.updatedAt)}
+								</span>
+								<p class="dt__note">{feedbackText(r)}</p>
+							</div>
+						</li>
+					))}
+				</ul>
+			)}
+			{canWrite && a.status !== "cancelled" ? (
+				<a
+					class="adm-btn"
+					data-action="session.feedback"
+					href={`/clients/${d.client.id}/records/new?form=${d.feedbackForm}&appt=${a.id}`}
+				>
+					<Icon name="edit" />
+					{m.ap_feedback_write({}, o)}
+				</a>
+			) : null}
+		</section>
+	);
 }
 
 export function DetailBody({
@@ -104,27 +171,29 @@ export function DetailBody({
 					<dt>{m.field_column({}, o)}</dt>
 					<dd>{[col?.name, ...extras].filter((x) => x !== undefined).join(" · ")}</dd>
 				</div>
-				<div>
-					<dt>{m.ap_money({}, o)}</dt>
-					<dd>
-						{d.pkg !== null && usage !== null && l !== null ? (
-							<>
-								{d.pkg.name} · {m.ap_left({ n: usage.left }, o)}
-								{l.remainingBani > 0
-									? ` · ${m.pkg_remaining({}, o)} ${formatAmount(l.remainingBani, locale)} ${CURRENCY}`
-									: ""}
-							</>
-						) : a.paidMethod !== null ? (
-							<>
-								{formatAmount(a.priceBani, locale)} {CURRENCY} · {m.ap_paid({}, o)}
-							</>
-						) : (
-							<>
-								{formatAmount(a.priceBani, locale)} {CURRENCY} · {m.ap_unpaid({}, o)}
-							</>
-						)}
-					</dd>
-				</div>
+				{!rights.money ? null : (
+					<div>
+						<dt>{m.ap_money({}, o)}</dt>
+						<dd>
+							{d.pkg !== null && usage !== null && l !== null ? (
+								<>
+									{d.pkg.name} · {m.ap_left({ n: usage.left }, o)}
+									{l.remainingBani > 0
+										? ` · ${m.pkg_remaining({}, o)} ${formatAmount(l.remainingBani, locale)} ${CURRENCY}`
+										: ""}
+								</>
+							) : a.paidMethod !== null ? (
+								<>
+									{formatAmount(a.priceBani, locale)} {CURRENCY} · {m.ap_paid({}, o)}
+								</>
+							) : (
+								<>
+									{formatAmount(a.priceBani, locale)} {CURRENCY} · {m.ap_unpaid({}, o)}
+								</>
+							)}
+						</dd>
+					</div>
+				)}
 				{a.note === "" ? null : (
 					<div>
 						<dt>{m.note_label({}, o)}</dt>
@@ -138,6 +207,8 @@ export function DetailBody({
 					</div>
 				)}
 			</dl>
+
+			<SessionFeedback d={d} locale={locale} canWrite={rights.feedback} />
 
 			<div class="dt__actions">
 				{rights.edit ? (
@@ -216,7 +287,11 @@ export function DetailBody({
 			{a.status === "cancelled" || !rights.cancel ? null : (
 				<div
 					class="dt__cancel"
-					data-signals={JSON.stringify({ dtAsk: false, dtReason: "", dtScope: "this" })}
+					data-signals={JSON.stringify({
+						dtAsk: false,
+						dtReason: "",
+						dtScope: "this",
+					})}
 				>
 					<button
 						type="button"

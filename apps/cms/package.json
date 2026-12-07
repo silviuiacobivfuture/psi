@@ -1,6 +1,6 @@
 {
 	"name": "@psi/cms",
-	"version": "0.9.3",
+	"version": "0.10.0",
 	"private": true,
 	"type": "module",
 	"description": "psi's content management: Payload 3 on Next.js, Postgres, the estate's object storage, sign-in through the estate's Authentik",
@@ -28,6 +28,7 @@
 		"@psi/knowledge": "workspace:*",
 		"@psi/scheduling": "workspace:*",
 		"graphql": "^16.11.0",
+		"jose": "^6.2.17",
 		"mammoth": "^1.13.0",
 		"next": "16.4.6",
 		"node-html-parser": "^9.0.7",
@@ -43,6 +44,7 @@
 		"@types/node": "^24.7.2",
 		"@types/react": "^19.2.0",
 		"@types/react-dom": "^19.2.0",
+		"happy-dom": "20.14.6",
 		"typescript": "^5.7.3",
 		"vitest": "^2.1.9"
 	},

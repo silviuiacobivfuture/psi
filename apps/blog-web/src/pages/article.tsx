@@ -11,7 +11,7 @@ import {
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { PreviewReload, ReadingBeacon } from "../analytics/beacon";
 import { SITES } from "../brands";
-import { EDITORIAL_POLICY } from "../content/editorial-policy";
+import { editorialPolicyLink } from "../content/editorial-policy";
 import { brandName, topicHub, topicLabel } from "../content/topics";
 import { coverView } from "../covers";
 import { at, base, type Locale } from "../i18n";
@@ -63,7 +63,7 @@ function structuredData(a: Article, locale: Locale, url: string, origin: string)
 					: { name: a.author.name, type: "Person" }
 				: undefined,
 		reviewedBy:
-			a.status === "published" && a.kind === "health"
+			a.status === "published" && a.kind === "health" && a.reviewer !== null
 				? { name: a.reviewer.name, reviewedAt: a.reviewer.reviewedAt }
 				: undefined,
 		about: topicLabel(a.topic, locale),
@@ -75,14 +75,17 @@ function structuredData(a: Article, locale: Locale, url: string, origin: string)
 
 function InReviewNotice({ locale }: { locale: Locale }): JSX.Element {
 	const o = at(locale);
+	const policy = editorialPolicyLink(locale);
 	return (
 		<div class="bl-notice">
 			<StatusBadge tone="info">{m.status_in_review({}, o)}</StatusBadge>
 			<p class="mt-4 text-body-lg text-ink">{m.in_review_note({}, o)}</p>
-			<a class="bl-more mt-6" href={routes.article(locale, EDITORIAL_POLICY.slug)}>
-				{m.in_review_policy({}, o)}
-				<span aria-hidden="true">→</span>
-			</a>
+			{policy === undefined ? null : (
+				<a class="bl-more mt-6" href={policy.href}>
+					{m.in_review_policy({}, o)}
+					<span aria-hidden="true">→</span>
+				</a>
+			)}
 		</div>
 	);
 }

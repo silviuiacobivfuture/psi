@@ -1,3 +1,4 @@
+import { EDITORIAL_TEAM } from "@psi/content";
 import { describe, expect, it } from "vitest";
 import { readCmsArticles } from "./articles";
 import { articleFromPayload } from "./articles-map";
@@ -50,18 +51,42 @@ describe("articleFromPayload: the CMS → blog contract", () => {
 		expect(m.article.body[1]).toEqual({ type: "list", items: [both("a", "a"), both("b", "b")] });
 	});
 
-	it("refuses a published health article without a clinical reviewer", () => {
+	it("maps a published health article nobody reviewed: no reviewer on the byline", () => {
 		const m = articleFromPayload(doc({ reviewer: null, reviewedAt: null }), CMS);
-		expect(m).toMatchObject({ ok: false, id: "7" });
+		if (!m.ok) throw new Error(m.reason);
+		expect(m.article).toMatchObject({ status: "published", kind: "health", reviewer: null });
 	});
 
-	it("refuses a published health article without sources", () => {
-		expect(articleFromPayload(doc({ sources: [] }), CMS).ok).toBe(false);
+	it("publishes a health article without sources, showing none", () => {
+		for (const sources of [[], null]) {
+			const m = articleFromPayload(doc({ sources }), CMS);
+			expect(m.ok && m.article.status === "published" && m.article.sources).toEqual([]);
+		}
 	});
 
-	it("refuses an article with one locale missing (no fallback across languages)", () => {
-		expect(articleFromPayload(doc({ title: { ro: "Semne" } }), CMS).ok).toBe(false);
-		expect(articleFromPayload(doc({ body: [{ blockType: "p", text: { ro: "x" } }] }), CMS).ok).toBe(
+	it("reads a text not yet translated in Romanian in English too (owner, 1 Dec 2026)", () => {
+		const m = articleFromPayload(
+			doc({
+				title: { ro: "Semne" },
+				standfirst: { ro: "Pe scurt.", en: " " },
+				body: [{ blockType: "p", text: { ro: "x" } }],
+			}),
+			CMS,
+		);
+		if (!m.ok) throw new Error(m.reason);
+		expect(m.article.title).toEqual({ ro: "Semne", en: "Semne" });
+		expect(m.article.status === "published" && m.article.standfirst).toEqual({
+			ro: "Pe scurt.",
+			en: "Pe scurt.",
+		});
+		expect(m.article.status === "published" && m.article.body).toEqual([
+			{ type: "p", text: { ro: "x", en: "x" } },
+		]);
+	});
+
+	it("still refuses an article with no Romanian text (Romanian is the reference)", () => {
+		expect(articleFromPayload(doc({ title: { en: "Signs" } }), CMS).ok).toBe(false);
+		expect(articleFromPayload(doc({ body: [{ blockType: "p", text: { en: "x" } }] }), CMS).ok).toBe(
 			false,
 		);
 	});
@@ -79,6 +104,15 @@ describe("articleFromPayload: the CMS → blog contract", () => {
 		expect(m.ok && m.article.status === "published" && m.article.author).toEqual({
 			team: both("Echipa", "The team"),
 		});
+	});
+
+	it("signs a published editorial article nobody signed as the editors", () => {
+		for (const authorTeam of [null, { ro: " " }]) {
+			const m = articleFromPayload(doc({ kind: "editorial", authorTeam, reviewer: null }), CMS);
+			expect(m.ok && m.article.status === "published" && m.article.author).toEqual({
+				team: EDITORIAL_TEAM,
+			});
+		}
 	});
 
 	it("maps any unpublished text to a draft, whatever its workflow stage", () => {
@@ -102,13 +136,13 @@ describe("articleFromPayload: the CMS → blog contract", () => {
 	});
 
 	it("names the missing fields of the branch the document is in", () => {
-		const m = articleFromPayload(doc({ _status: "draft", title: { ro: "Doar română" } }), CMS);
+		const m = articleFromPayload(doc({ _status: "draft", title: { en: "English only" } }), CMS);
 		expect(m.ok).toBe(false);
 		if (!m.ok) expect(m.reason).toBe("title");
 	});
 
 	it("names failing fields only, never the content", () => {
-		const m = articleFromPayload(doc({ title: { ro: "Secret clinic" } }), CMS);
+		const m = articleFromPayload(doc({ title: { en: "Secret clinic" } }), CMS);
 		expect(m.ok).toBe(false);
 		if (!m.ok) expect(m.reason).not.toContain("Secret");
 	});
@@ -131,7 +165,7 @@ describe("articleFromPayload: seo, faq and related", () => {
 	};
 	const faq = [
 		{ q: both("De ce?", "Why?"), a: both("Pentru că.", "Because.") },
-		{ q: both("Doar ro", null as unknown as string), a: both("x", "y") },
+		{ q: { en: "Only English" }, a: both("x", "y") },
 	];
 
 	it("carries them to a published and to a draft article", () => {
@@ -159,13 +193,32 @@ describe("articleFromPayload: seo, faq and related", () => {
 		}
 	});
 
-	it("an older document has none, and an incomplete seo or an over-long one does not drop the article", () => {
+	it("shortens an over-long SEO title or description at a whole word, in each language", () => {
+		const long = `${"cuvânt ".repeat(30)}final`;
+		const m = articleFromPayload(
+			doc({
+				seo: {
+					...seo,
+					title: both(long, "Short"),
+					description: both(long, long),
+				},
+			}),
+			CMS,
+		);
+		const s = m.ok && m.article.status === "published" ? m.article.seo : null;
+		expect(s?.title.en).toBe("Short");
+		expect(s?.title.ro.length).toBeLessThanOrEqual(65);
+		expect(s?.title.ro.endsWith("cuvânt…")).toBe(true);
+		expect(s?.description.ro.length).toBeLessThanOrEqual(170);
+		expect(s?.description.en.endsWith("…")).toBe(true);
+	});
+
+	it("an older document has none, and an incomplete seo or a too-short description does not drop the article", () => {
 		const old = articleFromPayload(doc(), CMS);
 		expect(old.ok && old.article.status === "published" && old.article.seo).toBeNull();
 		expect(old.ok && old.article.status === "published" && old.article.faq).toEqual([]);
 		for (const bad of [
 			{ ...seo, keywords: { ro: [], en: [] } },
-			{ ...seo, title: both("x".repeat(66), "ok") },
 			{ ...seo, description: both("scurt", "scurt") },
 			{ title: seo.title },
 		]) {
@@ -198,7 +251,10 @@ describe("readCmsArticles", () => {
 			const body =
 				page === "1"
 					? { docs: [doc()], hasNextPage: true, nextPage: 2 }
-					: { docs: [doc({ id: 8, slug: "x", reviewer: null })], hasNextPage: false };
+					: {
+							docs: [doc({ id: 8, slug: "x", title: { en: "No Romanian" } })],
+							hasNextPage: false,
+						};
 			return new Response(JSON.stringify(body), { status: 200 });
 		};
 		const r = await readCmsArticles({ cmsUrl: CMS, drafts: false, fetch: fake });

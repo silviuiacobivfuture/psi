@@ -1,9 +1,9 @@
 import type { GuideLabels } from "@psi/ui";
-import { EDITORIAL_POLICY } from "./content/editorial-policy";
+import { editorialPolicyLink } from "./content/editorial-policy";
+import { ESTATE } from "./estate";
 import { guideCopy } from "./guide-copy";
 import { at, type Locale } from "./i18n";
 import { m } from "./paraglide/messages.js";
-import { routes } from "./routes";
 
 /**
  * The Blog's words for the guide's answer region. A refusal points to how articles are written
@@ -22,9 +22,10 @@ export function guideLabels(locale: Locale): GuideLabels {
 		dropped: m.guide_dropped({}, o),
 		unanswered: m.guide_unanswered({}, o),
 		footer: m.guide_footer({}, o),
-		contact: {
-			label: EDITORIAL_POLICY.title[locale],
-			href: routes.article(locale, EDITORIAL_POLICY.slug),
+		// How we write and review while it is published; until then, the clinic's contact page.
+		contact: editorialPolicyLink(locale) ?? {
+			label: m.guide_contact({}, o),
+			href: `${ESTATE.psizone}${locale === "en" ? "/en" : ""}/contact`,
 		},
 		reviewedBy: (name, date) => m.guide_reviewed_by({ name, date }, o),
 		refusals: {

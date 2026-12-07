@@ -176,9 +176,8 @@ for attempt in 1 2 3; do
 	ln -s "$ORIGIN_REPO/node_modules" "$PRIV/bump/node_modules"
 	moved=0
 	for app in "${built[@]}"; do
-		overlay="gitops/services/$app/overlays/$ENV_BRANCH/kustomization.yaml"
-		sed -i "s/^\(\s*newTag:\s*\).*/\1\"$TAG\"/" "$PRIV/bump/$overlay"
-		git -C "$PRIV/bump" add "$overlay"
+		# The app's pin and every overlay that runs its image (`# image-follows: <app>`), as CI stages them.
+		"$ORIGIN_REPO/tools/ci/bump-tag.sh" "$PRIV/bump" "$ENV_BRANCH" "$app" "$TAG" > /dev/null
 		if git -C "$PRIV/bump" diff --cached --quiet; then echo "$app already at $TAG"; continue; fi
 		git -C "$PRIV/bump" commit -q -m "ci($app): deploy $TAG to $ENV_BRANCH [skip ci] [PATCH]"
 		moved=$((moved + 1))

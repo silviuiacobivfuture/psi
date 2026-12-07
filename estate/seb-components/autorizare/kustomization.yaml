@@ -124,4 +124,4 @@ patches:
 # registry.psizone.ro/psi, signed. The generated Application sets it (estate/seb-image-tags.mjs).
 images:
   - name: WLREGISTRY/WLAPPS/autorizare-svc
-    newTag: seb-44fcd5e68
+    newTag: seb-049c54ec0

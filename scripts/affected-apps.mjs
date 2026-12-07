@@ -6,8 +6,8 @@
 // An app is deployable when apps/<app>/Dockerfile exists. It is affected when a changed file is
 // inside it, or inside a workspace package it depends on (directly or through other workspace
 // packages: package.json dependencies/devDependencies with the workspace: protocol), or inside a
-// packages/<x> folder its Dockerfile names (an app without a package.json, e.g. the Convex deploy
-// image copying packages/scheduling). A change to a file every image installs from
+// packages/<x> or tools/<x> folder its Dockerfile names (an app without a package.json, e.g. the Convex deploy
+// image copying packages/scheduling and bundling tools/scheduling). A change to a file every image installs from
 // (pnpm-lock.yaml, pnpm-workspace.yaml, the root package.json, .npmrc, estate/platform.lock,
 // deploy/, .pnpmfile.cjs) affects every app — except, under --since-deployed where both lockfiles
 // are at hand, pnpm-lock.yaml (an app is affected only when the slice of the lockfile its image
@@ -94,8 +94,8 @@ export function affectedApps(changed, lock) {
 			}
 		}
 		const docker = readFileSync(join(ROOT, "apps", app, "Dockerfile"), "utf8");
-		for (const m of docker.matchAll(/packages\/([a-z0-9-]+)/g)) {
-			const dir = `packages/${m[1]}/`;
+		for (const m of docker.matchAll(/(packages|tools)\/([a-z0-9-]+)/g)) {
+			const dir = `${m[1]}/${m[2]}/`;
 			dirs.add(dir);
 			// The package's own workspace dependencies are in the image too (`--filter "<pkg>..."`).
 			const name = nameAt.get(dir);

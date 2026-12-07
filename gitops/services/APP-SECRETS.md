@@ -491,6 +491,7 @@ declared and not wired yet.
 
 | Path | Kind | Reader | Why / evidence |
 |---|---|---|---|
+| `secret/apps/seb-follow/push-key` | use-time | `.github/workflows/seb-follow.yml` | the automatic take's push: a WRITE deploy key on this repository {sshPrivateKey, publicKey} (GitHub title seb-follow-dev), read as GIT_PUSH_KEY by the deploy-tier login; a write deploy key may change workflow files, the push token without the workflow scope may not. Generated and registered by seed-secrets.sh (SEB lib-deploy-key.sh `seed_deploy_key … write`), 2026-12-02 |
 | `secret/apps/autorizare/e2e` | use-time | `.github/actions/autorizare-journeys/action.yml` | the console journeys' person, pulled per run |
 | `secret/apps/autorizare/e2e-signin` | use-time | `.github/actions/autorizare-journeys/action.yml` | sign-in journeys robot, an ordinary member of the journeys tenant (`lib-journeys-tenant.sh`) |
 | `secret/apps/autorizare/e2e-revocabil` | use-time | `.github/actions/autorizare-journeys/action.yml` | sign-in journeys robot whose listing UI-SIGNIN-06 removes and restores |

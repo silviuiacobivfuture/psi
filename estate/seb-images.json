@@ -1,13 +1,13 @@
 {
-	"autorizare-svc": "registry.psizone.ro/psi/autorizare-svc@sha256:dc7f9fa49cadabc352aa8165b34221a65939fae8d38b0ad254c4765ffffac329",
-	"changelog": "registry.psizone.ro/psi/changelog@sha256:2d9f9a5b1c415c4f560d3f00d956f930db40ea5b87657c4d1f379066bc13f139",
-	"estate-notifier": "registry.psizone.ro/psi/estate-notifier@sha256:ebb27ff19a86450cd31f443b14a11b7f442ae626549dc68745d028fcd18e33d5",
+	"autorizare-svc": "registry.psizone.ro/psi/autorizare-svc@sha256:6516d0fd90f1cdfe532b82ea71a1386a64a9a6199d5a3547205c7099b4db0dc4",
+	"changelog": "registry.psizone.ro/psi/changelog@sha256:f37e2e513f45c7c83ecd2a7dd147c67580e43cc8c3b19666acd66acc1629d5ce",
+	"estate-notifier": "registry.psizone.ro/psi/estate-notifier@sha256:942c1bfc5b274daf9102cb4113f4610980ebf4eaaf015fe5d4db89ca8ca7b245",
 	"flows": "registry.psizone.ro/psi/flows@sha256:9c85028eb9070058694c3c856d1ad9ca127d465b2afa8c53a27192ac6bf37d90",
 	"novu-bridge": "registry.psizone.ro/psi/novu-bridge@sha256:345f29859ab10e1af6a340a283b49b216477bad6a73f5bcbe64ec4b5080d7cde",
-	"nx-cache-svc": "registry.psizone.ro/psi/nx-cache-svc@sha256:490454bd01d6fe2bf4d1f3e0d2fef60b4381d1cebbfc6cf94745c16eed377318",
-	"otel-collector-journald": "registry.psizone.ro/psi/otel-collector-journald@sha256:5c444221fd4ba285fb7a98c949eb77c735702fad03f8084f42327681b0aa0bfb",
-	"register-ocr": "registry.psizone.ro/psi/register-ocr@sha256:0545aafb2dc9ef2425c878e5504f1d747cf30c9c3412fe8c8310c599917e5a1d",
-	"register-svc": "registry.psizone.ro/psi/register-svc@sha256:fdc42c0c830444aee5d4674d448d9d828a2186193fbcb57c15e919b6a3adb27e",
-	"register-web": "registry.psizone.ro/psi/register-web@sha256:04766676e4e88b3bb2e7c6a6fcc5a5c72c2dc2fedf4f59591c7f9319e1132d40",
-	"ubl-validator": "registry.psizone.ro/psi/ubl-validator@sha256:102aa069d1df343293fa3d088cb5ae10e790e7702d3dc49771505f05af038f22"
+	"nx-cache-svc": "registry.psizone.ro/psi/nx-cache-svc@sha256:87514eb95a78d7a1b715b6d077c1d2cbd9c7eca172d70c50d9ba466ed02afbb7",
+	"otel-collector-journald": "registry.psizone.ro/psi/otel-collector-journald@sha256:829a67a3170f567aeda99cdcc312b28e171bed86440e388678fa502a9b6239de",
+	"register-ocr": "registry.psizone.ro/psi/register-ocr@sha256:f6bc2dcf7c2bd0d47a6e39f65de28fa260a931e551e426b11c019fc2f37512b2",
+	"register-svc": "registry.psizone.ro/psi/register-svc@sha256:ac77c450a91335690bb150b8f9cbdf759193cde5a0d25bbe36e7aa5b7807f025",
+	"register-web": "registry.psizone.ro/psi/register-web@sha256:4429b1640b34f3a088ebd11df3e8fee34afc48c4477dc38dd6899940e147e0dd",
+	"ubl-validator": "registry.psizone.ro/psi/ubl-validator@sha256:c3be582a3fbe3eff131272c48db9bf93bc540ba5a2129e2be8e14a7a24cea270"
 }

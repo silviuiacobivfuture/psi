@@ -1,3 +1,4 @@
+import { SESSION_FEEDBACK_KEY } from "@psi/scheduling/clinic";
 import { Skeleton, toastElement } from "@psi/ui/admin";
 import type { Context, Hono } from "hono";
 import { z } from "zod";
@@ -9,33 +10,68 @@ import { signalsOf, sse } from "../lib/sse";
 import { m } from "../paraglide/messages.js";
 import { PortError } from "../port/port";
 import { type Appointment, PaymentMethodSchema } from "../port/schema";
+import type { ClientRecord } from "../port/schema-clinical";
 import { DetailBody, type DetailData } from "./detail";
+
+/** The session's feedback, for who may read the custom reports; `null` when they may not (or it cannot be read now). */
+async function feedbackOf(
+	ctx: Ctx,
+	appointment: Appointment,
+): Promise<ReadonlyArray<ClientRecord> | null> {
+	const { clientId } = appointment;
+	if (clientId === null || !ctx.can.has("report_custom_view")) return null;
+	try {
+		const all = await ctx.port.records(ctx.app, clientId);
+		return all.filter(
+			(r) => r.formKey === SESSION_FEEDBACK_KEY && r.appointmentId === appointment.id,
+		);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Who may write this session's feedback: whoever writes the custom reports for every session, or a therapist for a
+ * session in a calendar of her own (the service decides again).
+ */
+export function mayWriteFeedback(ctx: Ctx, appointment: Appointment): boolean {
+	if (appointment.clientId === null || !ctx.can.write("report_custom_create")) return false;
+	return (
+		ctx.can.scopes("report_custom_create").includes("all") ||
+		ctx.caps.reach.own.includes(appointment.columnId)
+	);
+}
 
 /** Everything the sheet shows about a visit already read: the client, their flags, packages and visits, the lists. */
 async function load(ctx: Ctx, appointment: Appointment): Promise<DetailData> {
 	const { clientId } = appointment;
 	// The client, the flags on them, their packages and visits, and the lists the sheet names things from, all at once.
-	const [client, flag, columns, services, packages, clientAppointments] = await Promise.all([
-		clientId === null ? Promise.resolve(null) : ctx.port.client(ctx.app, clientId),
-		clientId === null || !ctx.can.any("blacklist_view", "clients_view")
-			? Promise.resolve(undefined)
-			: ctx.port
-					.clientFlags(ctx.app, [clientId])
-					.then((all) => {
-						const f = all[clientId];
-						if (f === undefined) return undefined;
-						return {
-							blacklist: ctx.can.has("blacklist_view") ? f.blacklist : null,
-							pinned:
-								f.pinned?.category === "clinical" && !ctx.can.group("clinical") ? null : f.pinned,
-						};
-					})
-					.catch(() => undefined),
-		ctx.port.columns(ctx.app),
-		ctx.port.services(ctx.app),
-		clientId === null ? Promise.resolve([]) : ctx.port.packages(ctx.app, clientId),
-		clientId === null ? Promise.resolve([]) : ctx.port.clientAppointments(ctx.app, clientId),
-	]);
+	// Packages are asked only by who may see them: a therapist's sheet opens without the money it may not read.
+	const [client, flag, columns, services, packages, clientAppointments, feedback] =
+		await Promise.all([
+			clientId === null ? Promise.resolve(null) : ctx.port.client(ctx.app, clientId),
+			clientId === null || !ctx.can.any("blacklist_view", "clients_view")
+				? Promise.resolve(undefined)
+				: ctx.port
+						.clientFlags(ctx.app, [clientId])
+						.then((all) => {
+							const f = all[clientId];
+							if (f === undefined) return undefined;
+							return {
+								blacklist: ctx.can.has("blacklist_view") ? f.blacklist : null,
+								pinned:
+									f.pinned?.category === "clinical" && !ctx.can.group("clinical") ? null : f.pinned,
+							};
+						})
+						.catch(() => undefined),
+			ctx.port.columns(ctx.app),
+			ctx.port.services(ctx.app),
+			clientId === null || !ctx.can.has("packages_view")
+				? Promise.resolve([])
+				: ctx.port.packages(ctx.app, clientId),
+			clientId === null ? Promise.resolve([]) : ctx.port.clientAppointments(ctx.app, clientId),
+			feedbackOf(ctx, appointment),
+		]);
 	return {
 		appointment,
 		flag,
@@ -45,6 +81,8 @@ async function load(ctx: Ctx, appointment: Appointment): Promise<DetailData> {
 		pkg: packages.find((p) => p.id === appointment.packageId) ?? null,
 		clientAppointments,
 		app: ctx.app,
+		feedback,
+		feedbackForm: SESSION_FEEDBACK_KEY,
 	};
 }
 
@@ -57,6 +95,8 @@ async function sheetOf(ctx: Ctx, appointment: Appointment): Promise<string> {
 				edit: ctx.can.write("appointments_edit"),
 				cancel: ctx.can.write("appointments_cancel"),
 				pay: ctx.can.write("payments_create"),
+				money: ctx.can.has("appointments_view_money") || ctx.can.group("money"),
+				feedback: mayWriteFeedback(ctx, appointment),
 			}}
 		/>
 	).toString();

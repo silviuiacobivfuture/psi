@@ -1,0 +1,130 @@
+# psi's automatic take of SEB — the thin caller of SEB's follower (SEB docs/estate/follow.md,
+# tools/estate/follow/seb-follow.yml), with its placeholders filled for psi: the branch (dev) and
+# the runner (psi's own in-cluster runners, `k8s`: psi runs no mesh, and the shared CI pool reaches
+# an estate's OpenBao only through its mesh). Its inputs are estate/seb-follow.conf (release-source
+# tag: psi's Harbor receives no release source); psi's own steps are estate/follow/pre-real.sh and
+# post-real.sh; the needs a person met are estate/seb-follow.acks.
+#
+# psi's differences from SEB's caller, each for a reason of psi's:
+#   - the bundle step is psi's own .github/actions/seb-bundle, which takes its OpenBao settings as
+#     inputs (the repository's variables), as every other psi workflow calls it;
+#   - no schedule of its own: the CI pool's dispatcher dispatches this workflow, when SEB announces
+#     a release (its relay) and hourly when psi's lock is behind SEB's newest tag (its catch-up),
+#     with psi's own token (the pool config's follow entry). SEB's sign tier admits a dispatch, never
+#     a scheduled run, so a dispatch is the one way in.
+#
+#   workflow_dispatch  the pool's relay of SEB's release, its hourly catch-up, or a person
+#   push of estate/seb-follow.conf or estate/seb-follow.acks: a person recorded a need met; take now
+# Never by hand except to break glass: the take of the newest release is this workflow's.
+name: seb-follow
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - "estate/seb-follow.conf"
+      - "estate/seb-follow.acks"
+
+# One take at a time; a newer trigger waits as THE pending run, and every run asks which release is
+# newest. Never cancelled in flight: a take mid-push must finish or refuse on its own.
+concurrency:
+  group: seb-follow-dev
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  follow:
+    name: Take the newest SEB release
+    runs-on: k8s
+    # A take builds psi's nine SEB images (about 50 minutes on psi's one runner: estate/follow/images.sh),
+    # then the bundle, and may wait out a whole backup window (90 minutes) before it lands: 150
+    # minutes cut a take of 0.1.267 off inside the window, after everything was built.
+    timeout-minutes: 300
+    permissions:
+      contents: read
+      id-token: write # the GitHub OIDC token OpenBao verifies
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: dev
+          fetch-depth: 0
+          persist-credentials: false
+      # GATE: the pull-only robot (the bundle installed).
+      - name: OIDC → OpenBao (pull-only Harbor robot)
+        uses: ./.github/actions/openbao-login
+        with:
+          trust: gate
+          secrets: |
+            secret/data/platform/harbor/pull username | SEB_RELEASE_PULL_USER ;
+            secret/data/platform/harbor/pull password | SEB_RELEASE_PULL_PASSWORD
+      # DEPLOY: the push robot (the bundle), the read key on SEB, the git push token, the notifier.
+      # The push: the estate's write deploy key (secret/apps/seb-follow/push-key, seeded by
+      # seed-secrets.sh), which may change workflow files; the token stays as the follower's fallback.
+      - name: OIDC → OpenBao (push robot, SEB read key, git push key and token, notifier)
+        uses: ./.github/actions/openbao-login
+        with:
+          trust: deploy
+          secrets: |
+            secret/data/platform/harbor/ci-robot username | HARBOR_USERNAME ;
+            secret/data/platform/harbor/ci-robot password | HARBOR_PASSWORD ;
+            secret/data/platform/github/seb-read private_key | SEB_READ_KEY ;
+            secret/data/apps/seb-follow/push-key sshPrivateKey | GIT_PUSH_KEY ;
+            secret/data/platform/github/token token | GIT_PUSH_TOKEN ;
+            secret/data/platform/notifier/sender/ci token | NOTIFY_TOKEN
+      # SIGN: SEB's signing key alone.
+      - name: OIDC → OpenBao (SEB's signing key)
+        uses: ./.github/actions/openbao-login
+        with:
+          trust: sign
+          secrets: |
+            secret/data/platform/seb/cosign key | COSIGN_PRIVATE_KEY ;
+            secret/data/platform/seb/cosign password | COSIGN_PASSWORD
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc }
+      # Go, for the fga CLI psi's inputs are composed with (estate/follow/pre-real.sh runs the
+      # release's authz/tools/install-fga.sh, a `go install`): the runner image carries none.
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: "1.25"
+          cache: false
+      # The locked bundle, whose follower takes the next one.
+      - uses: ./.github/actions/seb-bundle
+        with:
+          openbao-addr: ${{ vars.OPENBAO_ADDR }}
+          openbao-mount: ${{ vars.OPENBAO_JWT_MOUNT }}
+          openbao-audience: ${{ vars.OPENBAO_AUDIENCE }}
+          openbao-role: ${{ vars.OPENBAO_ROLE_GATE }}
+          pull-secret: ${{ vars.REGISTRY_PULL_SECRET }}
+      # The estate root's own dependencies, AFTER the locked bundle (SEB's caller says why).
+      - name: The estate root's dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline --ignore-scripts --filter .
+      # The take's tools on this runner (kubectl; podman as a service in the runner's docker), which
+      # SEB's follower brings itself from the release after 0.1.260 (ci/actions/seb-follow/tools.sh,
+      # SEB b56ba109c; cosign c021dd8ce; helm 961bb6d2f; push digest e2bc0472b). While the locked bundle predates it, the same script is read from that SEB
+      # commit, pinned by its full sha, with the SEB read key: the follower of the locked bundle
+      # refuses a runner without podman and kubectl before it asks which release is newest. Once
+      # the bundle carries the script this step does nothing (the follower runs it).
+      - name: The take's tools, while the locked bundle has none
+        env:
+          TOOLS_COMMIT: e2bc0472b62315366cd66a739fea91905db6e0e1
+        run: |
+          set -euo pipefail
+          if [ -f .seb-bundle/ci/actions/seb-follow/tools.sh ]; then echo "the locked bundle's follower brings them"; exit 0; fi
+          d="$(mktemp -d)"; trap 'rm -rf "$d"' EXIT
+          umask 077; printf '%s\n' "$SEB_READ_KEY" > "$d/key"
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$d/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $d/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$d/known_hosts -o StrictHostKeyChecking=yes"
+          repo="$(sed -n 's/^release-repo[[:space:]]*=[[:space:]]*//p' estate/seb-follow.conf)"
+          git init -q "$d/seb" && git -C "$d/seb" fetch -q --depth 1 "$repo" "$TOOLS_COMMIT"
+          git -C "$d/seb" checkout -q "$TOOLS_COMMIT" -- ci/actions/seb-follow/tools.sh tools/release/cosign.sh
+          SEB_TOOLS_TREE="$d/seb" bash "$d/seb/ci/actions/seb-follow/tools.sh"
+      - uses: ./.seb-bundle/ci/actions/seb-follow
+        with:
+          notify-token: ${{ env.NOTIFY_TOKEN }}
+      - name: Stop the podman service
+        if: always() && env.SEB_PODMAN_SERVICE != ''
+        run: docker rm -f "$SEB_PODMAN_SERVICE" >/dev/null 2>&1 || true

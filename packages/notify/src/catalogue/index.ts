@@ -3,7 +3,7 @@ import { CLIENT_ENTRIES } from "./entries-client";
 import { OWNER_ENTRIES } from "./entries-owner";
 import { PERSONAL_ENTRIES, PRACTITIONER_ENTRIES, RECEPTION_ENTRIES } from "./entries-staff";
 import type { Entry } from "./entry";
-import { type Audience, CHANNELS, type Channel, type NotifyKind } from "./kinds";
+import { type Audience, CHANNELS, type Channel, channelAvailable, type NotifyKind } from "./kinds";
 
 export { CLIENT_ENTRIES } from "./entries-client";
 export { OWNER_ENTRIES } from "./entries-owner";
@@ -15,6 +15,8 @@ export {
 	AudienceSchema,
 	CHANNELS,
 	type Channel,
+	CONFIGURED_CHANNELS,
+	channelAvailable,
 	NOTIFY_KINDS,
 	type NotifyKind,
 	NotifyKindSchema,
@@ -63,15 +65,21 @@ export function kindsOf(side: "client" | "staff"): ReadonlyArray<NotifyKind> {
 	return [...kinds];
 }
 
-/** What a kind offers one side: the union of its entries' channels, defaults and locks (a lock holds only if every entry has it). */
+/**
+ * What a kind offers one side: the union of its entries' channels, defaults and locks (a lock holds only if every entry
+ * has it). A channel that needs a sender (`CONFIGURED_CHANNELS`) is offered only when `configured` names it.
+ */
 export function kindInfo(
 	side: "client" | "staff",
 	kind: NotifyKind,
+	configured: ReadonlyArray<Channel> = [],
 ): { offered: Channel[]; defaults: Channel[]; locked: Channel[] } {
 	const entries = CATALOGUE.filter(
 		(e) => e.kind === kind && (e.audience === "client") === (side === "client"),
 	);
-	const offered = CHANNELS.filter((c) => entries.some((e) => e.channels.includes(c)));
+	const offered = CHANNELS.filter(
+		(c) => channelAvailable(c, configured) && entries.some((e) => e.channels.includes(c)),
+	);
 	const defaults = offered.filter((c) => entries.some((e) => defaultChannels(e).includes(c)));
 	const locked = offered.filter(
 		(c) =>

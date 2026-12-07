@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# psi's layer for the SEB piece `openbao-store` (slots: schema/slots/openbao-store.yaml). It replaces
+# SEB's default component of the same name and, like it, adds no resources: what psi supplies is
+# read by the bundle builder before kustomize renders the piece, slots/github-ci-repo-reads.hcl (a
+# line added to the deploy tier's github-ci policy: SEB's read-only deploy key, for the automatic
+# take of SEB).
+resources: []

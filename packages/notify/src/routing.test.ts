@@ -158,8 +158,16 @@ describe("routing: preferences", () => {
 		await n.notify("psizone", "request.new", SAMPLES["request.new"], [{ audience: "team" }]);
 		await n.drain();
 		const byPerson = new Map(to().map((s, i) => [s, channelsOf(i)]));
-		expect(byPerson.get("sub-ana")).toEqual({ in_app: true, push: true, email: true });
-		expect(byPerson.get("sub-bia")).toEqual({ in_app: true, push: false, email: false });
+		expect(byPerson.get("sub-ana")).toEqual({
+			in_app: true,
+			push: true,
+			email: true,
+		});
+		expect(byPerson.get("sub-bia")).toEqual({
+			in_app: true,
+			push: false,
+			email: false,
+		});
 		expect(asked.sort()).toEqual(["sub-ana", "sub-bia", "sub-cora"]);
 	});
 	it("a person who switched everything off is skipped: nothing queued for them, a suppressed step recorded", async () => {
@@ -323,7 +331,7 @@ describe("no clinical content", () => {
 	const meta = (event: (typeof EVENT_IDS)[number], audience: Meta["audience"]): Meta => ({
 		event,
 		audience,
-		channels: { in_app: true, push: true, email: true },
+		channels: { in_app: true, push: true, email: true, whatsapp: false },
 		brandName: "Psizone",
 		theme: "psizone-light",
 		timeZone: "Europe/Bucharest",

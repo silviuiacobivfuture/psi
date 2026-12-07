@@ -19,6 +19,8 @@ export interface FakeNovu {
 	/** Triggers Novu actually accepted (a repeated Idempotency-Key is not accepted twice). */
 	accepted: Recorded[];
 	script: Script | undefined;
+	/** How long a trigger takes to answer; while it runs, a second trigger under its key is answered 409, as Novu does. */
+	delayMs: number;
 	close(): Promise<void>;
 }
 
@@ -26,11 +28,14 @@ export interface FakeNovu {
 export async function startFakeNovu(): Promise<FakeNovu> {
 	/** Novu keeps the first answer under an Idempotency-Key, a refusal too, and replays it. */
 	const answers = new Map<string, { status: number; body: unknown }>();
+	/** Keys whose first request is still being processed. */
+	const inFlight = new Set<string>();
 	const fake: FakeNovu = {
 		url: "",
 		requests: [],
 		accepted: [],
 		script: undefined,
+		delayMs: 0,
 		close: () => new Promise((resolve) => server.close(() => resolve())),
 	};
 	const server: Server = createServer((req, res) => {
@@ -55,6 +60,12 @@ export async function startFakeNovu(): Promise<FakeNovu> {
 			const key = String(req.headers["idempotency-key"] ?? "");
 			if (rec.path === "/v1/events/trigger" && key !== "") {
 				const kept = answers.get(key);
+				if (inFlight.has(key)) {
+					res.writeHead(409, { "content-type": "application/json" });
+					return void res.end(
+						JSON.stringify({ message: `Request with key "${key}" is currently being processed` }),
+					);
+				}
 				if (kept !== undefined) {
 					res.writeHead(kept.status, {
 						"content-type": "application/json",
@@ -63,11 +74,19 @@ export async function startFakeNovu(): Promise<FakeNovu> {
 					return void res.end(JSON.stringify(kept.body));
 				}
 			}
+			const trigger = rec.path === "/v1/events/trigger" && key !== "";
+			if (trigger) inFlight.add(key);
 			const reply = (status: number, answer: unknown): void => {
-				if (rec.path === "/v1/events/trigger" && key !== "")
-					answers.set(key, { status, body: answer });
-				res.writeHead(status, { "content-type": "application/json" });
-				res.end(JSON.stringify(answer));
+				const send = () => {
+					if (trigger) {
+						answers.set(key, { status, body: answer });
+						inFlight.delete(key);
+					}
+					res.writeHead(status, { "content-type": "application/json" });
+					res.end(JSON.stringify(answer));
+				};
+				if (fake.delayMs > 0) setTimeout(send, fake.delayMs);
+				else send();
 			};
 			const scripted = fake.script?.(rec, attempt);
 			if (scripted !== undefined) return reply(scripted.status, scripted.body ?? {});

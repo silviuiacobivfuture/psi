@@ -292,3 +292,65 @@ describe("a member is bootstrapped through the store, and their tuples follow", 
 		expect(() => parseMemberSpec(`${sub}=Owner`)).not.toThrow();
 	});
 });
+
+describe("a person the old-app sync wrote straight into the store (no tuples) becomes editable after the reconcile", () => {
+	const A = "/v1/apps/psizone";
+	/** What the sync does (convex/importPeople.ts): a row in the store, and nothing in OpenFGA. */
+	const synced = async (): Promise<string> => {
+		const now = Date.now();
+		const row = await w.store.c.people.insert({
+			id: "synced-volunteer",
+			app: "psizone",
+			displayName: "Synced Volunteer",
+			kind: "staff",
+			active: true,
+			external: false,
+			createdAt: now,
+			updatedAt: now,
+		});
+		return row.id;
+	};
+
+	it("before: the owner's Save and Remove are refused as not found, and nothing changes", async () => {
+		const id = await synced();
+		expect(w.authz.tuples().some((t) => t.object === `sched_calendar:${id}`)).toBe(false);
+		expect(
+			(await w.call("olga", "PATCH", `${A}/people/${id}`, { displayName: "Renamed" })).status,
+		).toBe(404);
+		expect((await w.call("olga", "DELETE", `${A}/people/${id}`)).status).toBe(404);
+		const row = await w.store.c.people.get("psizone", id);
+		expect(row?.displayName).toBe("Synced Volunteer");
+		expect(row?.active).toBe(true);
+	});
+
+	it("after the additive reconcile the sync step runs: Save and Remove work, and nothing else was deleted", async () => {
+		const id = await synced();
+		const before = keysOf(w.authz);
+		await reconcile({
+			store: w.store,
+			authz: w.authz,
+			apps: ["psizone"],
+			members: [],
+			prefix: "",
+			dryRun: false,
+			prune: false,
+		});
+		expect(
+			w.authz
+				.tuples()
+				.some(
+					(t) =>
+						t.object === `sched_calendar:${id}` &&
+						t.relation === "app" &&
+						t.user === "sched_app:psizone",
+				),
+		).toBe(true);
+		for (const k of before) expect(keysOf(w.authz).has(k)).toBe(true);
+		expect(
+			(await w.call("olga", "PATCH", `${A}/people/${id}`, { displayName: "Renamed" })).status,
+		).toBe(200);
+		expect((await w.store.c.people.get("psizone", id))?.displayName).toBe("Renamed");
+		expect((await w.call("olga", "DELETE", `${A}/people/${id}`)).status).toBeLessThan(300);
+		expect(await w.store.c.people.get("psizone", id)).toBeUndefined();
+	});
+});

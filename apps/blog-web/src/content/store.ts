@@ -1,4 +1,4 @@
-import { readCmsArticles } from "@psi/cms-client";
+import { readCmsArticles, serialized } from "@psi/cms-client";
 import {
 	type Article,
 	type ArticleSummary,
@@ -86,8 +86,11 @@ export function contentSource(): { source: Snapshot["source"]; at: Date; cms: bo
 	return { source: current.source, at: current.at, cms: env.CMS_URL !== undefined };
 }
 
-/** Reads the CMS once; keeps the last good snapshot on any failure. Never throws. */
-export async function refreshContent(): Promise<boolean> {
+/** Reads the CMS once (one read at a time); keeps the last good snapshot on any failure. */
+export const refreshContent: () => Promise<boolean> = serialized(readContent);
+
+/** One read of the CMS; keeps the last good snapshot on any failure. Never throws. */
+async function readContent(): Promise<boolean> {
 	if (env.CMS_URL === undefined) return false;
 	try {
 		const r = await readCmsArticles({

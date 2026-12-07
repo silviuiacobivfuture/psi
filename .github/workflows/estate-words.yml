@@ -49,4 +49,20 @@ jobs:
           tool=.seb-bundle/tools/estate/words.mjs
           [ -d .seb-bundle/pieces ] || { echo "::error::no SEB bundle installed: estate/platform.lock names no digest, so there is no render to judge"; exit 1; }
           [ -f "$tool" ] || { echo "::error::the locked SEB bundle carries no tools/estate/words.mjs: it predates SEB's real-estate proof; lock a release that has it"; exit 1; }
-          node "$tool" refuse --self psi .seb-bundle/pieces gitops pieces components
+          # THE BASELINE (estate/words-baseline.json, the tool's ratchet: a count above it fails, and a
+          # count below it fails until re-recorded with --record, so the file is always true). Every
+          # word in it is a NAME psi keeps on purpose, none a leak (2026-12-02, after the register's
+          # module was renamed to `register`):
+          #   autorizare 1  Sigma's application SLUG `vega` in the hub's client registry: the live
+          #                 record's key in Polaris (a module rename moves modules, not slugs)
+          #   register   2  IDENTIFIER_INDEX_DOMAIN vega-identifier-v1 (API and worker): the blind
+          #                 index psi's identifiers are stored under, permanent by design (changing
+          #                 it would orphan every stored identifier)
+          #   register   1  REGISTER_LEGACY_PURPOSE_PREFIX vega_intent_: the read log's rows written
+          #                 under the former namespace
+          #   register   1  REGISTER_MINIMAL_PROFILE_ID vega.minimal: the capture profile psi's rows name
+          #   register   1  REGISTER_LEGACY_WIRE_PACKAGE rmx.vega.v1: TO BE REMOVED once Rho runs a
+          #                 build from SEB 0.1.261 or later (its held mid-November build may still
+          #                 call the register on the old wire package); then drop the line from
+          #                 estate/seb-components/register and re-record (4).
+          node "$tool" refuse --self psi --baseline estate/words-baseline.json .seb-bundle/pieces gitops pieces components

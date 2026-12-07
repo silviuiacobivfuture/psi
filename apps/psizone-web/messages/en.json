@@ -561,5 +561,16 @@
 	"pick_paused_callback": "Leave your details below and we will call you, or call us directly.",
 	"pick_paused_call": "To book, please call us directly.",
 	"guide_booking_paused": "Online booking is paused right now. Here is what the team asked me to tell you:",
-	"guide_booking_summary_paused": "I told the visitor online booking is paused, with the clinic's message: \"{message}\". I proposed no times."
+	"guide_booking_summary_paused": "I told the visitor online booking is paused, with the clinic's message: \"{message}\". I proposed no times.",
+	"nav_prices": "Services and prices",
+	"prices_overline": "Prices",
+	"prices_title": "Services and prices",
+	"prices_lead": "What the centre's services cost, as the Psizone team published them. When a price changes, you see it here at once.",
+	"prices_seo_description": "Prices of the Psizone centre's services in Galați, as the team publishes them, up to date.",
+	"prices_list_title": "Price list",
+	"prices_note": "Prices are in lei. If you are not sure what suits you, book an appointment: we tell you what comes next and what each step costs.",
+	"prices_empty": "The price list is not published yet. The team will tell you by phone or at the first conversation.",
+	"prices_book": "Book an appointment",
+	"prices_section_title": "What a session costs",
+	"prices_all": "All services and prices"
 }

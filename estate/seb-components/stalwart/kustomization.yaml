@@ -13,6 +13,9 @@ kind: Component
 #   adi       Authentik adrian          (ady_rar@yahoo.com; adi_rar disabled 2026-11-27)
 #   nicholas  Authentik nicholas.turcu  (nicholas.turcu@icloud.com)
 #   iuliana   Authentik iuliana         (psizone.srl@icloud.com; owner, 2026-11-24: all five have an inbox)
+# The clinic's team (ACCES-1, 2026-12-07), <first name>.<last name> because two are called Nicoleta; each
+# Authentik account of the same name, recovery psizone.srl@icloud.com until each gives her own:
+#   nicoleta.nafureanu, nicoleta.hancu, irina.pavel, georgiana.gheorghita, catalina.dragan
 patches:
   - target: { kind: ConfigMap, name: stalwart-mailboxes }
     patch: |-
@@ -24,6 +27,11 @@ patches:
           adi
           nicholas
           iuliana
+          nicoleta.nafureanu
+          nicoleta.hancu
+          irina.pavel
+          georgiana.gheorghita
+          catalina.dragan
       # GROUP ADDRESSES (owner, 2026-11-24: every account has a recovery address and nobody is
       # locked out): a mailing list, so mail to <group>@psizone.ro lands in each member's own inbox.
       # ops@ is OPS_EMAIL (the break-glass and service accounts' address: akadmin, the CMS

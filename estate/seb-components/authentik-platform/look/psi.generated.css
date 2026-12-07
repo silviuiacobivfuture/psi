@@ -48,9 +48,9 @@
 	--rx-card-foreground: #16120A;
 	--rx-popover: #ECE3D1;
 	--rx-popover-foreground: #16120A;
-	--rx-primary: #A97B24;
-	--rx-primary-hover: #B8892F;
-	--rx-primary-foreground: #1A1405;
+	--rx-primary: #86650F;
+	--rx-primary-hover: #A97B24;
+	--rx-primary-foreground: #F4EEE2;
 	--rx-secondary: #ECE3D1;
 	--rx-secondary-foreground: #16120A;
 	--rx-muted: #ECE3D1;
@@ -87,9 +87,9 @@ html[data-theme="dark"],
 	--rx-card-foreground: #F7F1E3;
 	--rx-popover: #1E1A12;
 	--rx-popover-foreground: #F7F1E3;
-	--rx-primary: #C2983F;
-	--rx-primary-hover: #CDA449;
-	--rx-primary-foreground: #1A1405;
+	--rx-primary: #D2AA50;
+	--rx-primary-hover: #C2983F;
+	--rx-primary-foreground: #0D0B07;
 	--rx-secondary: #1E1A12;
 	--rx-secondary-foreground: #F7F1E3;
 	--rx-muted: #1E1A12;

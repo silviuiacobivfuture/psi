@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLES, EDITORIAL_POLICY, parseCatalogue } from "./articles/catalogue";
 import { LOCALES } from "./locale";
-import { Article, type ArticleInput, isReadable } from "./schema";
+import { Article, type ArticleInput, EDITORIAL_TEAM, isReadable } from "./schema";
 
 const draft: ArticleInput = {
 	slug: "o-ciorna",
@@ -92,7 +92,7 @@ describe("the article schema", () => {
 		expect(() => Article.parse({ ...draft, provenance: [] })).toThrow();
 	});
 
-	it("refuses a published health article without a clinical reviewer", () => {
+	it("publishes a health article with or without a clinical reviewer (review is optional)", () => {
 		const health = {
 			slug: "x",
 			brand: "psizone",
@@ -107,12 +107,52 @@ describe("the article schema", () => {
 			author: { name: "A", credentials: { ro: "Psiholog", en: "Psychologist" } },
 			sources: [{ label: { ro: "S", en: "S" }, href: "https://example.org" }],
 		};
-		expect(() => Article.parse({ ...health, reviewer: null })).toThrow();
+		expect(Article.parse({ ...health, reviewer: null })).toMatchObject({ reviewer: null });
+		expect(() => Article.parse({ ...health, reviewer: null, author: null })).toThrow();
 		expect(
 			Article.parse({
 				...health,
 				reviewer: { name: "R", credentials: { ro: "C", en: "C" }, reviewedAt: "2026-11-12" },
 			}).status,
 		).toBe("published");
+	});
+
+	it("publishes a health article without sources, and shows none (sources are optional)", () => {
+		const health = {
+			slug: "x",
+			brand: "psizone",
+			topic: "autism",
+			backlogNo: null,
+			title: { ro: "X", en: "X" },
+			standfirst: { ro: "Răspuns.", en: "Answer." },
+			body: [{ type: "p", text: { ro: "Text.", en: "Text." } }],
+			status: "published",
+			kind: "health",
+			publishedAt: "2026-12-01",
+			author: {
+				name: "A",
+				credentials: { ro: "Psiholog", en: "Psychologist" },
+			},
+			reviewer: null,
+		};
+		expect(Article.parse(health)).toMatchObject({
+			status: "published",
+			sources: [],
+		});
+		expect(Article.parse({ ...health, sources: [] })).toMatchObject({
+			sources: [],
+		});
+		// A source that is there must still be a real link.
+		expect(() =>
+			Article.parse({
+				...health,
+				sources: [{ label: { ro: "S", en: "S" }, href: "nu-e-link" }],
+			}),
+		).toThrow();
+	});
+
+	it("signs an editorial article nobody signed as the editors, in both languages", () => {
+		expect(EDITORIAL_TEAM).toEqual({ ro: "Redacția", en: "The editors" });
+		expect(EDITORIAL_POLICY.author).toEqual({ team: EDITORIAL_TEAM });
 	});
 });

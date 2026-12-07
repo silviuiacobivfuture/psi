@@ -6,7 +6,7 @@ kind: Component
 # registry.psizone.ro/psi.
 images:
   - name: WLREGISTRY/WLAPPS/register-svc
-    newTag: seb-44fcd5e68
+    newTag: seb-049c54ec0
 # Slot `homepage-name`: the API's tile on psi's homepage carries the product's name.
 patches:
   - target: { kind: Ingress, name: ".*-svc" }
@@ -18,8 +18,8 @@ patches:
   # 792b85f5, e8f39a41, 5f380106). Its live names are kept by setting them, as SEB's register-svc
   # CLAUDE.md asks of an estate that started under the old ones:
   #   IDENTIFIER_INDEX_DOMAIN        the blind index psi's identifiers were indexed under, for ever
-  #   REGISTER_AUTHZ_MODULE          psi's store and programs carry `vega` (estate/authz.json
-  #                                  module_names: name vega, twin register) until psi switches
+  #   (REGISTER_AUTHZ_MODULE is gone: psi renamed the module to `register` on 2026-12-02, copy and
+  #   switch per SEB docs/HANDOVER.md, so the service runs under the manifest's own name)
   #   REGISTER_LEGACY_WIRE_PACKAGE   one release, while a client built before the take still calls
   #   REGISTER_LEGACY_PURPOSE_PREFIX the read log's rows written under the old namespace
   #   REGISTER_MINIMAL_PROFILE_ID    the capture profile psi's rows name
@@ -27,7 +27,6 @@ patches:
     patch: |-
       - { op: test, path: /spec/template/spec/containers/0/name, value: psi-register-svc }
       - { op: add, path: /spec/template/spec/containers/0/env/-, value: { name: IDENTIFIER_INDEX_DOMAIN, value: vega-identifier-v1 } }
-      - { op: add, path: /spec/template/spec/containers/0/env/-, value: { name: REGISTER_AUTHZ_MODULE, value: vega } }
       - { op: add, path: /spec/template/spec/containers/0/env/-, value: { name: REGISTER_LEGACY_WIRE_PACKAGE, value: rmx.vega.v1 } }
       - { op: add, path: /spec/template/spec/containers/0/env/-, value: { name: REGISTER_LEGACY_PURPOSE_PREFIX, value: vega_intent_ } }
       - { op: add, path: /spec/template/spec/containers/0/env/-, value: { name: REGISTER_MINIMAL_PROFILE_ID, value: vega.minimal } }
@@ -35,4 +34,3 @@ patches:
     patch: |-
       - { op: test, path: /spec/template/spec/containers/0/name, value: psi-register-worker }
       - { op: add, path: /spec/template/spec/containers/0/env/-, value: { name: IDENTIFIER_INDEX_DOMAIN, value: vega-identifier-v1 } }
-      - { op: add, path: /spec/template/spec/containers/0/env/-, value: { name: REGISTER_AUTHZ_MODULE, value: vega } }

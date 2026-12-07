@@ -1,0 +1,11 @@
+{
+	"self": "psi",
+	"counts": {
+		".seb-bundle/pieces/autorizare/rendered.yaml": {
+			"rmx:Vega": 1
+		},
+		".seb-bundle/pieces/register/rendered.yaml": {
+			"rmx:Vega": 5
+		}
+	}
+}

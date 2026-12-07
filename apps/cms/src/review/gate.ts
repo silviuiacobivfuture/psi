@@ -7,8 +7,8 @@ import { approversFor } from "./approvers";
 import { allApproved, publishRefusals, staleApproval } from "./decide";
 import { DRAFT_SAVE, isDraftSave, isLive, WAS_LIVE } from "./live";
 import { keepingLocale } from "./locale-safe";
-import { peopleStore, profileFor } from "./profile";
-import { publishRefusalMessage } from "./refusal";
+import { bylineFor, peopleStore, profileFor } from "./profile";
+import { publishRefusalMessage, refusalFieldErrors } from "./refusal";
 import {
 	flattenLocale,
 	LOCALES,
@@ -42,6 +42,13 @@ function idOf(v: z.infer<typeof Ref> | null | undefined): string | null {
 
 /** Set by the review endpoints so their own write is not treated as an edit. */
 export const REVIEW_ACTION = "psiReviewAction";
+/**
+ * Set by a server-side import that publishes on its own (the clinic's price list, import/offers.ts):
+ * it has no person to hold `publish`. Only the publisher check is skipped; a document the
+ * collection would refuse (a missing price, a missing locale) is still refused. A request's
+ * context is server-side only: nothing over REST or GraphQL can set it.
+ */
+export const SYSTEM_PUBLISH = "psiSystemPublish";
 
 /** The stored document's latest draft in every locale (null before its first save). */
 async function latestDraft(
@@ -135,6 +142,7 @@ export function reviewGate(spec: ReviewSpec): CollectionBeforeChangeHook {
 		const current = all === null ? original : Obj.parse(flattenLocale(all, locale.data));
 		const merged = { ...current, ...out };
 		const fromReview = req.context[REVIEW_ACTION] === true;
+		const fromSystem = req.context[SYSTEM_PUBLISH] === true;
 		const locales = byLocale(spec, merged, locale.data, all);
 
 		if (!fromReview && staleApproval(spec, merged)) {
@@ -156,14 +164,39 @@ export function reviewGate(spec: ReviewSpec): CollectionBeforeChangeHook {
 		if (draftSave) return out;
 		if (merged._status !== "published") {
 			// A write that takes a live text down is a withdrawal: a publisher's decision.
-			if (wasLive && !fromReview && !(brand.success && (await can(req, "publish", brand.data)))) {
+			if (
+				wasLive &&
+				!fromReview &&
+				!fromSystem &&
+				!(brand.success && (await can(req, "publish", brand.data)))
+			) {
 				throw new Forbidden(req.t);
 			}
 			return out;
 		}
 
-		if (!brand.success) throw new APIError(say("needsBrand", lang), 400);
-		if (!fromReview && !(await can(req, "publish", brand.data))) throw new Forbidden(req.t);
+		if (!brand.success) {
+			throw new APIError(say("needsBrand", lang), 400, {
+				errors: [{ path: "brand", message: say("needsBrand", lang) }],
+			});
+		}
+		if (!fromReview && !fromSystem && !(await can(req, "publish", brand.data)))
+			throw new Forbidden(req.t);
+
+		// What the CMS can know is filled in, never refused (owner, 1 Dec 2026).
+		if (spec.autofill !== undefined) {
+			const writer = idOf(Author.parse(merged).authorUser);
+			const publisher =
+				subject === null
+					? null
+					: { ...AccountName.parse(req.user ?? {}), id: subject.userId, email: subject.email };
+			const filled = await spec.autofill(merged, {
+				locale: locale.data,
+				byline: () => bylineFor(peopleStore(req), writer, publisher),
+			});
+			Object.assign(out, filled);
+			Object.assign(merged, filled);
+		}
 
 		const missing = spec.missing(merged);
 		const refusals = publishRefusals(spec, locales);
@@ -182,7 +215,13 @@ export function reviewGate(spec: ReviewSpec): CollectionBeforeChangeHook {
 				{ missing, refusals, clinical, stage, approvers },
 				lang,
 			);
-			throw new APIError(message, 400, { missing, refusals });
+			// `errors` (with a path each) marks the fields in the form, and the editor is taken to
+			// the first of them (components/go-to-field.ts).
+			throw new APIError(message, 400, {
+				missing,
+				refusals,
+				errors: refusalFieldErrors({ missing, refusals }, lang),
+			});
 		}
 		if (spec.stampsPublishedAt && !merged.publishedAt) {
 			out.publishedAt = new Date().toISOString();

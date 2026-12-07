@@ -145,7 +145,7 @@ export function changedSiteSettings(before: unknown, after: unknown): Site[] {
 
 const announce: GlobalAfterChangeHook = async ({ doc, previousDoc, req }) => {
 	const sites = changedSiteSettings(previousDoc, doc);
-	if (sites.length > 0) await announceSiteSettings(req, sites);
+	if (sites.length > 0) announceSiteSettings(req, sites);
 	return doc;
 };
 

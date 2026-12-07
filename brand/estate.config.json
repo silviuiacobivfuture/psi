@@ -124,7 +124,7 @@
 				"host": "api.sigma",
 				"path": "/v1/estate/search"
 			},
-			"module": "vega",
+			"module": "register",
 			"impersonable": false,
 			"email": {
 				"light": {

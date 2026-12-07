@@ -69,5 +69,8 @@
 	"print_orient": "Foaia",
 	"print_portrait": "A4 portret",
 	"print_landscape": "A4 peisaj",
-	"print_open": "Deschide pagina de tipărit"
+	"print_open": "Deschide pagina de tipărit",
+	"ap_feedback_title": "Feedback ședință",
+	"ap_feedback_write": "Scrie feedback",
+	"ap_feedback_none": "Nu s-a scris încă feedback pentru această ședință."
 }

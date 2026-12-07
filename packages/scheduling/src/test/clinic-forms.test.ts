@@ -113,9 +113,10 @@ describe("the five seeded templates", () => {
 			"risk_factors",
 			"therapeutic_goals",
 		],
+		"session-feedback": ["feedback"],
 	};
 
-	it("carry exactly the fields of the old app, in order", () => {
+	it("carry exactly the fields of the old app and of the session feedback, in order", () => {
 		expect(SEED_FORM_TEMPLATES.map((t) => t.key)).toEqual(Object.keys(EXPECTED));
 		for (const t of SEED_FORM_TEMPLATES)
 			expect(t.fields.map((f) => f.key)).toEqual(EXPECTED[t.key]);

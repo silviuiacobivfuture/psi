@@ -87,12 +87,14 @@ export function Byline({ article: a, locale }: { article: Article; locale: Local
 	return (
 		<p class="bl-byline">
 			<span class="text-ink">{m.byline_by({ name: a.author.name }, o)}</span>
-			<span>
-				{m.byline_reviewed(
-					{ name: a.reviewer.name, date: longDate(a.reviewer.reviewedAt, locale) },
-					o,
-				)}
-			</span>
+			{a.reviewer === null ? null : (
+				<span>
+					{m.byline_reviewed(
+						{ name: a.reviewer.name, date: longDate(a.reviewer.reviewedAt, locale) },
+						o,
+					)}
+				</span>
+			)}
 			{published}
 			{minutes}
 		</p>

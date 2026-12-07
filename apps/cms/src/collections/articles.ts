@@ -11,8 +11,10 @@ import {
 	workflowField,
 } from "../review/fields";
 import { reviewGate } from "../review/gate";
+import { keepRefusalFields } from "../review/refusal-response";
 import type { ReviewSpec } from "../review/spec";
 import { announceArticle, announceDeleted } from "../webhook/hooks";
+import { articleFill, uniqueSlug } from "./article-fill";
 import { seoTab } from "./article-seo";
 import { asArticleDraft, missingForPublish } from "./publishable";
 import { validator, validSlug, validStandfirst } from "./validate";
@@ -77,16 +79,41 @@ export function slugify(title: string): string {
 		.replace(/-+$/g, "");
 }
 
-const slugFromTitle: FieldHook = ({ value, siblingData }) => {
+/**
+ * An empty slug is made from the title, and made free: when another article already has it, the
+ * next free `-2`, `-3`… (article-fill.ts), so a title like an existing one never refuses a save.
+ * A slug the editor typed is kept as typed.
+ */
+const slugFromTitle: FieldHook = async ({ value, siblingData, req, originalDoc }) => {
 	if (typeof value === "string" && value !== "") return value;
 	const t: unknown = siblingData.title;
-	return typeof t === "string" && t.trim() !== "" ? slugify(t) : value;
+	if (typeof t !== "string" || t.trim() === "") return value;
+	const self: unknown = originalDoc?.id;
+	return uniqueSlug(slugify(t), async (slug) => {
+		const { totalDocs } = await req.payload.count({
+			collection: "articles",
+			where: {
+				and: [
+					{ slug: { equals: slug } },
+					...(typeof self === "number" || typeof self === "string"
+						? [{ id: { not_equals: self } }]
+						: []),
+				],
+			},
+			overrideAccess: true,
+			req,
+		});
+		return totalDocs > 0;
+	});
 };
 
 /**
- * Every article is approved before it is published: a health article by a clinical reviewer
- * (`clinical_review`), any other by a publisher (`publish`). Both locales are reviewed: the blog
- * publishes only articles written in Romanian and English.
+ * Publishing an article needs no review (owner, 29 Nov 2026): whoever may publish on the brand
+ * publishes it in one click, a health article included. The reviewer and review date stay as
+ * optional information on the byline. Publishing fills in by itself what the CMS can know — the
+ * author, the team, the standfirst, the kind (article-fill.ts) — and needs only the Romanian text
+ * (owner, 1 Dec 2026): an untranslated text reads in Romanian on the English blog until it is
+ * translated (@psi/cms-client). What is left to refuse is what the blog cannot show: no body.
  */
 export const articleReview: ReviewSpec = {
 	slug: "articles",
@@ -112,12 +139,13 @@ export const articleReview: ReviewSpec = {
 	// Added after articles were first approved: empty, they leave an earlier approval valid.
 	optional: ["seo", "faq", "related"],
 	titleField: "title",
-	requiredLocales: ["ro", "en"],
+	requiredLocales: ["ro"],
 	signsReviewer: true,
 	stampsPublishedAt: true,
-	required: () => true,
+	required: () => false,
 	clinical: (doc) => doc.kind === "health",
 	missing: (doc) => missingForPublish(asArticleDraft(doc)),
+	autofill: articleFill,
 };
 
 /** The blog's articles: @psi/content's schema, authored per locale, through the review gate. */
@@ -141,6 +169,7 @@ export const Articles: CollectionConfig = {
 		beforeChange: [reviewGate(articleReview)],
 		afterChange: [announceArticle, indexContent("articles")],
 		afterDelete: [announceDeleted, unindexContent("articles")],
+		afterError: [keepRefusalFields],
 	},
 	fields: [
 		{
@@ -157,8 +186,8 @@ export const Articles: CollectionConfig = {
 							label: L.standfirst,
 							admin: {
 								description: {
-									ro: "Răspunde titlului, în cel mult 60 de cuvinte.",
-									en: "Answers the headline, in 60 words at most.",
+									ro: "Răspunde titlului, în cel mult 60 de cuvinte. Gol, se ia la publicare din primul paragraf.",
+									en: "Answers the headline, in 60 words at most. Left empty, publishing takes it from the first paragraph.",
 								},
 							},
 							validate: validator(validStandfirst),
@@ -210,12 +239,24 @@ export const Articles: CollectionConfig = {
 							type: "text",
 							localized: true,
 							label: { ro: "Echipa (articol editorial)", en: "Team (editorial article)" },
+							admin: {
+								description: {
+									ro: "Goală, se completează la publicare cu „Redacția”.",
+									en: "Left empty, publishing fills in “The editors”.",
+								},
+							},
 						},
 						{
 							name: "author",
 							type: "relationship",
 							relationTo: "people",
 							label: { ro: "Autor (articol de sănătate)", en: "Author (health article)" },
+							admin: {
+								description: {
+									ro: "Gol, se completează la publicare cu cine a scris textul (sau cine îl publică).",
+									en: "Left empty, publishing fills in whoever wrote the text (or whoever publishes it).",
+								},
+							},
 						},
 						{
 							name: "reviewer",
@@ -241,14 +282,6 @@ export const Articles: CollectionConfig = {
 					],
 				},
 			],
-		},
-		{
-			name: "reviewPanel",
-			type: "ui",
-			admin: {
-				position: "sidebar",
-				components: { Field: "/components/ReviewPanel#ReviewPanel" },
-			},
 		},
 		{
 			name: "slug",

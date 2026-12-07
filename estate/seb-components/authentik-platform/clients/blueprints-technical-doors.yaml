@@ -1,0 +1,103 @@
+# Authentik Blueprint ConfigMap — psi's doors on the technical applications (ACCES-2, 2026-12-07).
+#
+# WHY. Argo CD, Headlamp and OpenBao carry NO policy binding in the directory, and an application
+# without one lets ANY signed-in person through: their tiles showed in "Aplicațiile mele" for every
+# account, the clinic's therapists included (found 2026-12-07 evaluating a new therapist's tiles).
+# Inside, each still refused (no Argo role, no Kubernetes binding, no OpenBao role), but the
+# clinic's rule is that nobody outside the estate's administrators sees them at all.
+#
+# WHAT. Each application opens to the groups that already give a right in it (the view and admin
+# groups, rosters.yaml), and to `authentik Admins` as break-glass, engine mode `any`. A person in
+# none of them sees no tile and is refused at the door. Registered as the clinic's blueprints are:
+# listed in kustomization.yaml, mounted by the chart (../../authentik/estate-blueprints.yaml). The
+# applications exist first: psi-oidc-providers is applied before this names them.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-blueprints-technical-doors
+  namespace: authentik
+data:
+  technical-doors.yaml: |
+    version: 1
+    metadata:
+      name: psi-technical-doors
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      - model: authentik_blueprints.metaapplyblueprint
+        attrs:
+          identifiers:
+            name: psi-oidc-providers
+          required: false
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, argocd]]
+          group: !Find [authentik_core.group, [name, app-argocd-view]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 0
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, argocd]]
+          group: !Find [authentik_core.group, [name, app-argocd-admin]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 1
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, argocd]]
+          group: !Find [authentik_core.group, [name, authentik Admins]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 2
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, headlamp]]
+          group: !Find [authentik_core.group, [name, app-k8s-view]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 0
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, headlamp]]
+          group: !Find [authentik_core.group, [name, app-k8s-admin]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 1
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, headlamp]]
+          group: !Find [authentik_core.group, [name, authentik Admins]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 2
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, openbao]]
+          group: !Find [authentik_core.group, [name, app-openbao-read]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 0
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, openbao]]
+          group: !Find [authentik_core.group, [name, app-openbao-admin]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 1
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, openbao]]
+          group: !Find [authentik_core.group, [name, authentik Admins]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 2

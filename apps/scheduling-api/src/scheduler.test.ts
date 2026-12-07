@@ -307,8 +307,23 @@ describe("the daily summaries, in the clinic's own clock", () => {
 		await s.tick();
 		expect(reception()).toHaveLength(1);
 	});
-	it("a therapist's evening list names tomorrow and goes to that therapist only", async () => {
+	it("psi's brands send no therapist an evening list (INBUNATATI-2: therapists get no reminders)", async () => {
 		const s = scheduler();
+		for (const t of ["2026-12-01T17:00:00Z", "2026-12-01T19:59:00Z"]) {
+			w.clock.now = at(t);
+			await s.tick();
+		}
+		expect(calls.filter((c) => c.event === "digest.practitioner_evening")).toEqual([]);
+		expect(calls.filter((c) => c.to.kind === "person")).toEqual([]);
+	});
+	it("where an app turns it on, a therapist's evening list names tomorrow and goes to that therapist only", async () => {
+		const s = createScheduler({
+			store: w.store,
+			port,
+			clock: () => w.clock.now,
+			log: (e) => w.logs.push(e),
+			off: () => [],
+		});
 		w.clock.now = at("2026-12-01T17:00:00Z");
 		await s.tick();
 		const mine = events("digest.practitioner_evening");

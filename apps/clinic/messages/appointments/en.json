@@ -69,5 +69,8 @@
 	"print_orient": "Page",
 	"print_portrait": "A4 portrait",
 	"print_landscape": "A4 landscape",
-	"print_open": "Open the print page"
+	"print_open": "Open the print page",
+	"ap_feedback_title": "Session feedback",
+	"ap_feedback_write": "Write feedback",
+	"ap_feedback_none": "No feedback has been written for this session yet."
 }

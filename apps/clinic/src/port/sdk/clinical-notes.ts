@@ -21,6 +21,7 @@ import type {
 } from "../schema-clinical";
 import { CONTACT_REQUIRED } from "../schema-clinical";
 import type { SdkContext } from "./context";
+import { toPortError } from "./errors";
 import { clientOf, drain } from "./map";
 import { wallOf } from "./time";
 
@@ -118,6 +119,8 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 	async function ensureForm(app: AppSlug, key: string): Promise<void> {
 		const def = template(key);
 		if (def === undefined) throw new PortError("invalid", `unknown form ${key}`);
+		// Only who may read the builder can see (and so complete) the app's forms: a therapist writes against the forms
+		// the app holds, and the service answers for a form it lacks.
 		const held = await drain((cursor) =>
 			api.builder.list({
 				app,
@@ -125,7 +128,11 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 				limit: 500,
 				...(cursor === undefined ? {} : { cursor }),
 			}),
-		);
+		).catch((error: unknown) => {
+			if (toPortError(error).code === "forbidden") return undefined;
+			throw error;
+		});
+		if (held === undefined) return;
 		if (held.some((f) => f.id === key)) return;
 		await api.builder.put({
 			app,

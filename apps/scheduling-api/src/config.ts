@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EmailOnlyEnv, EmailSendersEnv, type NotifyChannels, WhatsAppEnv } from "./notify-channels";
 
 const Hex64 = z.string().regex(/^[0-9a-f]{64}$/, "64 lowercase hex characters");
 const Url = z.string().url();
@@ -59,6 +60,12 @@ const Common = z.object({
 	REMINDER_DAY_BEFORE_HOURS: z.coerce.number().int().min(12).max(72).default(24),
 	/** How long before a session the short nudge goes, in hours (1 to 11; default 2). */
 	REMINDER_SOON_HOURS: z.coerce.number().int().min(1).max(11).default(2),
+	/** The Plunk sender each app's Novu e-mail leaves through (`notify-channels.ts`). */
+	NOTIFY_EMAIL_SENDERS: EmailSendersEnv,
+	/** The apps whose reminders may go by WhatsApp: a WhatsApp Business sender exists in Novu (`notify-channels.ts`). */
+	NOTIFY_WHATSAPP: WhatsAppEnv,
+	/** The only addresses and domains this environment mails (`notify-channels.ts`); every one when empty. */
+	NOTIFY_EMAIL_ONLY: EmailOnlyEnv,
 });
 
 const Memory = z.object({
@@ -160,6 +167,8 @@ export interface Config {
 				secretAccessKey: string;
 		  }
 		| undefined;
+	/** The senders this environment's Novu has per app: e-mail's integration, and WhatsApp where one exists. */
+	channels: NotifyChannels;
 	/** Absent: notifications are logged and none is delivered (development and tests). Production requires it. */
 	notify:
 		| { novuApiUrl: string; novuSecretKey: string; reminderLinkSecret: string; consoleUrl: string }
@@ -260,6 +269,11 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
 		reminders: {
 			dayBeforeHours: common.data.REMINDER_DAY_BEFORE_HOURS,
 			soonHours: common.data.REMINDER_SOON_HOURS,
+		},
+		channels: {
+			emailSenders: common.data.NOTIFY_EMAIL_SENDERS,
+			whatsapp: common.data.NOTIFY_WHATSAPP,
+			emailOnly: common.data.NOTIFY_EMAIL_ONLY,
 		},
 		store:
 			backing.data.SCHEDULING_STORE === "convex"

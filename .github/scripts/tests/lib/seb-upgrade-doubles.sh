@@ -19,16 +19,26 @@
 #     unsigned, held in an in-memory registry on loopback ($sreg, lib/oci-registry.mjs) that cosign
 #     reads through COSIGN_REPOSITORY. The shims serve whichever digest $fake/digest holds.
 #
+#   a VIEW of the estate ($_d_view) — what the take reads as the estate: a clone of <estate root>
+#     (its HEAD and history, its remote-tracking branches, the working tree's changes on top) whose
+#     installed bundle ($seb_view, the tree's files linked) records, as its source commit, the
+#     double's commit for that bundle's version (its tag v<version> in the release double). The take
+#     resolves an ESTATE-NUMBERED lock (0.1.121-acme.1) from <repo>/.seb-bundle/bundle.json and looks
+#     for that commit in SEB's history (SEB tools/estate/locked-release.mjs); the double's history is
+#     its own, so the real record names a commit it can never hold. A version the double has no tag
+#     for keeps its recorded commit, and is refused as the real take refuses it.
+#
 #   fup <args>… — runs the estate's estate/seb-upgrade.sh against the doubles (stdout+stderr), the
 #     lock at $SEB_LOCK when the caller sets it, else <scratch dir>/out/platform.lock; in the estate
-#     at $FUP_ESTATE when the caller sets it (a scratch copy), else <estate root>.
+#     at $FUP_ESTATE when the caller sets it (a scratch copy, whose .seb-bundle the caller links to
+#     $seb_view), else in the view of <estate root>.
 
 doubles_up() {
   local tmp="$1" seb="$2" estate="$3" host here
   here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   host="$(sed -n 's/^REGISTRY_HOST:[[:space:]]*//p' "$estate/estate/identity.yaml")"
   [ -n "$host" ] || gate_abort "the estate's identity names no REGISTRY_HOST"
-  _d_tmp="$tmp" _d_estate="$estate"
+  _d_tmp="$tmp"
   rel="$tmp/release"; mkdir -p "$rel"
   cp -r "$seb"/. "$rel/"; chmod -R u+w "$rel"  # the installed bundle is sealed read-only; its copy is not
   # The platform's image list a real release carries: one image kept in Harbor, so the upgrade's
@@ -64,6 +74,25 @@ doubles_up() {
     && "${g[@]}" add -A && "${g[@]}" commit -qm release ${DOUBLES_TAKE_NEEDS:+-m "Take-Needs: $DOUBLES_TAKE_NEEDS"} \
     && "${g[@]}" tag v9.9.9 || gate_abort "the release double could not be committed"
   relc="$("${g[@]}" rev-parse HEAD)"
+  _d_view="$tmp/estate-view" seb_view="$tmp/estate-view/.seb-bundle"
+  local G=(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git) f iv ic
+  "${G[@]}" clone -q --shared "$estate" "$_d_view" 2>"$tmp/estate-view.err" \
+    && [ "$("${G[@]}" -C "$_d_view" rev-parse -q --verify HEAD)" = "$("${G[@]}" -C "$estate" rev-parse -q --verify HEAD)" ] \
+    && "${G[@]}" -C "$_d_view" remote remove origin \
+    || gate_abort "the estate could not be viewed at its HEAD: $(tail -n1 "$tmp/estate-view.err")"
+  [ -z "$("${G[@]}" -C "$estate" for-each-ref refs/remotes)" ] \
+    || "${G[@]}" -C "$_d_view" fetch -q "$estate" '+refs/remotes/*:refs/remotes/*' || gate_abort "the estate's remote-tracking branches could not be viewed"
+  while IFS= read -r -d '' f; do
+    if [ -e "$estate/$f" ] || [ -L "$estate/$f" ]; then mkdir -p "$_d_view/$(dirname "$f")" && cp -P --preserve=mode "$estate/$f" "$_d_view/$f"
+    else rm -f "$_d_view/$f"; fi
+  done < <("${G[@]}" -C "$estate" ls-files -z -m -o --exclude-standard)
+  [ ! -e "$estate/node_modules" ] || [ -e "$_d_view/node_modules" ] || ln -s "$estate/node_modules" "$_d_view/node_modules"
+  rm -rf "$seb_view"; mkdir "$seb_view"
+  for f in "$seb"/* "$seb"/.[!.]*; do if [ -e "$f" ] && [ "${f##*/}" != bundle.json ]; then ln -s "$f" "$seb_view/${f##*/}"; fi; done
+  iv="$(jq -r .version "$seb/bundle.json")"
+  if ic="$("${g[@]}" rev-parse -q --verify "refs/tags/v$iv^{commit}")"; then
+    jq --arg c "$ic" '.source.commit = $c' "$seb/bundle.json" >"$seb_view/bundle.json"
+  else cp "$seb/bundle.json" "$seb_view/bundle.json"; fi
   fake="$tmp/fake"; mkdir -p "$fake/bin" "$fake/bundle"
   cp -r "$seb/pieces" "$fake/bundle/"; [ ! -d "$seb/profiles" ] || cp -r "$seb/profiles" "$fake/bundle/"; chmod -R u+w "$fake/bundle"
   jq --arg c "$relc" '.version = "9.9.9" | .source = {commit: $c, dirty: false}' "$seb/bundle.json" >"$fake/bundle/bundle.json"
@@ -102,7 +131,7 @@ SHIM
 }
 
 fup() {
-  ( cd "${FUP_ESTATE:-$_d_estate}" && PATH="$fake/bin:$PATH" REGISTRY_AUTH_FILE="$fake/auth.json" SEB_RELEASE_REPO="file://$rel" \
+  ( cd "${FUP_ESTATE:-$_d_view}" && PATH="$fake/bin:$PATH" REGISTRY_AUTH_FILE="$fake/auth.json" SEB_RELEASE_REPO="file://$rel" \
       SEB_LOCK="${SEB_LOCK:-$_d_tmp/out/platform.lock}" COSIGN_REPOSITORY="$sreg/seb/bundle" SEB_COSIGN_PUB="$_d_tmp/sign/seb.pub" \
       estate/seb-upgrade.sh "$@" 2>&1 )
 }

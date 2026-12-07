@@ -1,3 +1,4 @@
+import { e164Phone } from "./addresses";
 import type { AppKey, AppSettings, EventId } from "./apps";
 import {
 	AudienceSchema,
@@ -26,7 +27,7 @@ import {
 	type TeamRecipient,
 	target,
 } from "./recipients";
-import type { Meta } from "./render";
+import { type MetaInput, UNNAMED } from "./render";
 
 export type { PersonRecipient, Recipient, TeamPerson, TeamRecipient } from "./recipients";
 export { idempotencyKey } from "./recipients";
@@ -40,6 +41,13 @@ export interface AppRuntime {
 	settings: AppSettings;
 	siteUrl: string;
 	consoleUrl: string;
+	/**
+	 * Novu's e-mail integration this app's mail leaves through (a Plunk sender, `plunk-<sender>`); `plunk-<app>` when
+	 * absent, the app's own sender.
+	 */
+	emailIntegration?: string;
+	/** Whether this environment's Novu has a WhatsApp Business sender for the app; without one WhatsApp is not offered. */
+	whatsapp?: boolean;
 }
 
 export type Logger = (line: {
@@ -71,6 +79,14 @@ export interface NotifyOptions {
 	maxAttempts?: number;
 	/** First retry delay; doubles each attempt, capped at one hour. */
 	backoffMs?: number;
+	/** How long a drain holds the jobs it claimed before another may take them (`CLAIM_LEASE_MS`). */
+	leaseMs?: number;
+	/**
+	 * Whether mail to an address can be delivered at all. An address it refuses is treated as none: Novu is never given
+	 * it and the e-mail of that delivery is suppressed (`no-address`). Every address when absent; the scheduling service
+	 * passes `deliverableEmail`, because its development data is anonymized onto reserved domains.
+	 */
+	deliverable?: (email: string) => boolean;
 }
 
 export interface Notifier {
@@ -100,6 +116,34 @@ export interface Notifier {
 	pending(): Promise<number>;
 }
 
+/**
+ * How long a drain holds what it claimed. Longer than a whole drain (50 jobs, each at most Novu's 8 s deadline) and than
+ * the 5 minutes Novu remembers a request in progress, so a lease never runs out under a send that is still going; a
+ * replica that died mid-drain hands its jobs back after it.
+ */
+export const CLAIM_LEASE_MS = 10 * 60_000;
+const DRAIN_BATCH = 50;
+
+/**
+ * Novu answers 409 while a request under the same Idempotency-Key is still being processed: the same notification is
+ * already on its way (another claimer's send whose lease ran out, or a retry racing its own first try). It is that
+ * delivery, not a failure of this one.
+ */
+const IN_PROGRESS = 409;
+
+/**
+ * What a CLIENT's message carries, for the person it goes to: it greets its addressee by their own name (a guardian by the
+ * guardian's, never the child's), or neutrally when that name is unknown (`UNNAMED`), and it never names the therapist. The
+ * team's and the therapist's copies of the same event keep the client's name: it is whom the session is about.
+ */
+function forRecipient(r: Recipient, payload: Record<string, unknown>): Record<string, unknown> {
+	if (r.audience !== "client") return payload;
+	const { practitionerName: _never, ...kept } = payload;
+	if (!("clientName" in kept)) return kept;
+	const name = r.name?.trim() ?? "";
+	return { ...kept, clientName: name === "" ? UNNAMED : name };
+}
+
 const ownerOf = (r: PersonRecipient): PrefsOwner =>
 	r.audience === "client"
 		? { side: "client", clientId: r.clientId }
@@ -111,7 +155,16 @@ export function createNotifier(options: NotifyOptions): Notifier {
 	const now = options.now ?? Date.now;
 	const maxAttempts = options.maxAttempts ?? 8;
 	const backoff = options.backoffMs ?? 5_000;
+	const lease = options.leaseMs ?? CLAIM_LEASE_MS;
 	const log: Logger = options.log ?? ((line) => console.log(JSON.stringify(line)));
+	const deliverable = options.deliverable ?? (() => true);
+	/** The recipient without an address no mail can reach. */
+	function addressable<R extends Recipient>(r: R): R {
+		if (r.email === undefined || deliverable(r.email)) return r;
+		const kept: R = { ...r };
+		delete kept.email;
+		return kept;
+	}
 
 	async function record(
 		job: Pick<Job, "app" | "event" | "idempotencyKey" | "attempts">,
@@ -188,7 +241,8 @@ export function createNotifier(options: NotifyOptions): Notifier {
 				for (const asked of to) {
 					const entry = entryFor(event, asked.audience);
 					if (entry === undefined) return { status: "invalid", reason: "recipient" };
-					for (const r of await expand(app, asked, entry)) {
+					for (const found of await expand(app, asked, entry)) {
+						const r = addressable(found);
 						reachable++;
 						const person = isPerson(r) ? r : undefined;
 						const prefs = person === undefined ? undefined : await prefsOf(app, person);
@@ -198,12 +252,17 @@ export function createNotifier(options: NotifyOptions): Notifier {
 							appQuiet: settings.quietHours,
 							now: now(),
 							hasEmail: r.audience !== "client" || r.email !== undefined,
+							hasPhone:
+								r.audience === "client" &&
+								r.phone !== undefined &&
+								e164Phone(r.phone) !== undefined,
+							configured: runtime.whatsapp === true ? ["whatsapp"] : [],
 						});
 						const who = recipientKey(app, r);
 						const key = idempotencyKey(app, event, r.audience, parsed.data, who, occurrence);
 						const base = { app, event, idempotencyKey: key, attempts: 0 };
 						const meta = { audience: r.audience, to: shortHash(who), ref: refOf(parsed.data) };
-						if (!channels.in_app && !channels.push && !channels.email) {
+						if (!Object.values(channels).some(Boolean)) {
 							await record(base, meta, {
 								status: "suppressed",
 								channels,
@@ -212,10 +271,13 @@ export function createNotifier(options: NotifyOptions): Notifier {
 							});
 							continue;
 						}
-						const body: Meta = {
+						// WhatsApp is named only when it goes: a payload without it is valid under the workflow schema Novu held
+						// before the channel existed, so a service that rolls out before the bridge is re-synced loses nothing.
+						const { whatsapp, ...always } = channels;
+						const body: MetaInput = {
 							event,
 							audience: r.audience,
-							channels,
+							channels: whatsapp ? { ...always, whatsapp } : always,
 							brandName: settings.brandName,
 							theme: settings.theme,
 							timeZone: settings.timeZone,
@@ -229,10 +291,10 @@ export function createNotifier(options: NotifyOptions): Notifier {
 							body: {
 								workflow: workflowId(app, event, r.audience),
 								to: target(app, r, prefs?.locale ?? r.locale),
-								payload: { ...parsed.data, meta: body },
+								payload: { ...forRecipient(r, parsed.data), meta: body },
 								overrides: {
 									email: {
-										integrationIdentifier: `plunk-${app}`,
+										integrationIdentifier: runtime.emailIntegration ?? `plunk-${app}`,
 										replyTo: settings.replyTo,
 										senderName: settings.senderName,
 									},
@@ -259,7 +321,8 @@ export function createNotifier(options: NotifyOptions): Notifier {
 
 		async drain() {
 			let delivered = 0;
-			for (const job of await outbox.due(now(), 50)) {
+			// Claimed, not merely read: a second replica draining at the same moment gets none of these.
+			for (const job of await outbox.claim(now(), DRAIN_BATCH, lease)) {
 				const meta = {
 					audience: audienceOf(job),
 					to: shortHash(recipientOf(job)),
@@ -274,6 +337,20 @@ export function createNotifier(options: NotifyOptions): Notifier {
 					delivered++;
 					await record({ ...job, attempts: job.attempts + 1 }, meta, { status: "sent" });
 				} catch (error) {
+					if (error instanceof NovuRefused && error.status === IN_PROGRESS) {
+						// Already on its way under this very key: sent, and nobody is told it failed.
+						await outbox.remove(job.id);
+						delivered++;
+						log({
+							level: "info",
+							msg: "notification already in progress at Novu",
+							app: job.app,
+							event: job.event,
+							key: shortHash(job.id),
+						});
+						await record({ ...job, attempts: job.attempts + 1 }, meta, { status: "sent" });
+						continue;
+					}
 					const retryable = error instanceof NovuRefused ? error.retryable : true;
 					const attempts = job.attempts + 1;
 					const status = error instanceof NovuRefused ? error.status : 0;
@@ -331,7 +408,8 @@ export function createNotifier(options: NotifyOptions): Notifier {
 			return () => clearInterval(timer);
 		},
 
-		async upsertSubscriber(app, r) {
+		async upsertSubscriber(app, person) {
+			const r = addressable(person);
 			const t = target(app, r, r.locale);
 			if ("topicKey" in t || t.fields === undefined) return;
 			const fields: SubscriberFields = t.fields;

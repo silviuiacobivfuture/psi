@@ -98,6 +98,9 @@ app-mail-user:
   - adrian
   - nicholas.turcu
   - iuliana
+  # The clinic's team (ACCES-1, 2026-12-07): each opens her own inbox. Only the first therapist until the
+  # clinic has checked what she sees (ACCES-5); the others are added here then.
+  - nicoleta.nafureanu
 app-novu-admin:
   - turcu_daniela
   - adrian
@@ -185,3 +188,8 @@ app-plane-instance-admin:
   - adrian
   - iuliana
   - nicholas.turcu
+# The clinic's own groups (slots/groups.yaml; ACCES-2/5, 2026-12-07). The first therapist alone until the
+# clinic has checked what she sees; then Nicoleta Hâncu, Irina Pavel and Georgiana Gheorghiță join
+# Terapeuți, and Cătălina Drăgan gets an Administrativ list of her own here.
+"Terapeuți":
+  - nicoleta.nafureanu

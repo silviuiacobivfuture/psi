@@ -61,6 +61,8 @@ upgrade() {
   for id in "${ids[@]}"; do
     [ "${kindof[$id]}" != helm ] || continue  # a helm piece's Application is the bundle's template
     carried "$id" "$apps" "$WORK/carry" || refuse "cannot read the Application piece $id replaces — nothing written"
+    durable_claims "$id" "$WORK/bundle-${digest#sha256:}/pieces/$id" "$WORK/carry" \
+      || refuse "cannot add the durable claims' class ignore to piece $id's Application — nothing written"
   done
   # A piece whose image the estate builds (bundle.json estateImages): its Application sets that image's
   # tag from the estate's component, so CI's builds deploy between bundles (estate/seb-image-tags.mjs).
@@ -242,6 +244,8 @@ write_env() {
     if [ ! -e "$WORK/carry-$env/$id.name" ]; then
       carried "$id" "$APPS" "$WORK/carry-$env" "$WORK/no-legacy" || refuse "cannot read $FIRST_ENV's Application of piece $id — nothing written for $env"
     fi
+    durable_claims "$id" "$WORK/bundle-${digest#sha256:}/${pathof[$id]}" "$WORK/carry-$env" \
+      || refuse "cannot add the durable claims' class ignore to $env's Application of piece $id — nothing written for $env"
     if [ "${nsof[$id]}" = - ]; then
       [ -s "$WORK/carry-$env/$id.dest" ] \
         || refuse "piece $id in bundle $version renders no namespaced object and has no predecessor Application to take its destination namespace from — nothing written for $env"

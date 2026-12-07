@@ -38,9 +38,11 @@ export const CLIENT_ENTRIES: ReadonlyArray<Entry> = [
 		path: accountPath,
 	},
 	{
+		// The day before: e-mail and push today; WhatsApp (an approved template, `whatsapp.ts`) wherever the environment
+		// has a WhatsApp Business sender. Every channel names the date and time only, never the therapist.
 		event: "reminder.day_before",
 		audience: "client",
-		channels: ["email", "push"],
+		channels: ["email", "push", "whatsapp"],
 		kind: "reminders",
 		push: "reminders",
 		path: accountPath,

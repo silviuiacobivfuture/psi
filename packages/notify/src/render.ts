@@ -13,7 +13,15 @@ export const MetaSchema = z
 		event: EventIdSchema,
 		audience: AudienceSchema,
 		/** Channels this delivery may use after settings, quiet hours, preferences and the catalogue. */
-		channels: z.object({ in_app: z.boolean(), push: z.boolean(), email: z.boolean() }).strict(),
+		channels: z
+			.object({
+				in_app: z.boolean(),
+				push: z.boolean(),
+				email: z.boolean(),
+				// Absent in a job queued before the channel existed: it was not asked for.
+				whatsapp: z.boolean().default(false),
+			})
+			.strict(),
 		brandName: z.string().min(1).max(80),
 		theme: EmailThemeSchema,
 		timeZone: z.string().min(1).max(64),
@@ -23,12 +31,20 @@ export const MetaSchema = z
 	})
 	.strict();
 export type Meta = z.infer<typeof MetaSchema>;
+/** What the notifier sends: `channels.whatsapp` may be left out (it then reads `false`). */
+export type MetaInput = z.input<typeof MetaSchema>;
 
 export function localeOf(raw: string | null | undefined): Locale {
 	return raw?.toLowerCase().startsWith("en") ? "en" : "ro";
 }
 
 const CLIENT_SIDE: ReadonlySet<Audience> = new Set(["client"]);
+
+/**
+ * A client's message whose addressee has no known name carries this as `clientName` (the field is required by every
+ * appointment payload), and greets neutrally. The same mark the service prints for a session with no client.
+ */
+export const UNNAMED = "—";
 
 export interface Rendered {
 	readonly subject: string;
@@ -109,6 +125,10 @@ export function render(
 		links.push({ label: m.email_ics_link({}, opt), href: str(payload, "icsUrl") });
 	const reminder = entry.event === "reminder.day_before";
 	if (reminder) links.push({ label: m.email_decline({}, opt), href: str(payload, "cancelUrl") });
+	// Only a client's message greets by name: its addressee's (the notifier puts it there), never the team's or a therapist's.
+	const named = str(payload, "clientName").trim();
+	const greetName =
+		CLIENT_SIDE.has(entry.audience) && named !== "" && named !== UNNAMED ? named : undefined;
 	const parts = {
 		lang: locale,
 		palette: paletteOf(meta.theme),
@@ -116,9 +136,9 @@ export function render(
 		logoUrl: new URL("/assets/pwa/icon-192.png", meta.siteUrl).toString(),
 		preheader: body,
 		greeting:
-			str(payload, "clientName") !== "" && CLIENT_SIDE.has(entry.audience)
-				? m.email_greeting({ name: str(payload, "clientName") }, opt)
-				: m.email_greeting_plain({}, opt),
+			greetName === undefined
+				? m.email_greeting_plain({}, opt)
+				: m.email_greeting({ name: greetName }, opt),
 		title: subject,
 		body,
 		facts,

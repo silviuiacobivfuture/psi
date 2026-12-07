@@ -1,6 +1,8 @@
-# The old-app sync talks to three things and nothing else: DNS, the scheduling backend of ITS OWN namespace (the target
-# it writes to), and the internet on 443 (the old app's Supabase, the object store for files). No ingress at all.
-# The backend's own policy admits `app: scheduling-sync` pods of its namespace on :3210.
+# The old-app sync talks to four things and nothing else: DNS, the scheduling backend of ITS OWN namespace (the target
+# it writes to), OpenFGA's write port (the reconcile that follows each pass writes the synced rows' tuples), and the
+# internet on 443 (the old app's Supabase, the object store for files). No ingress at all.
+# The backend's own policy admits `app: scheduling-sync` pods of its namespace on :3210; OpenFGA admits them on :8080
+# by psi's own policy (gitops/services/openfga-access).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -23,6 +25,13 @@ spec:
             matchLabels: { app: scheduling-backend }
       ports:
         - { protocol: TCP, port: 3210 }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: openfga }
+          podSelector:
+            matchLabels: { app: openfga }
+      ports:
+        - { protocol: TCP, port: 8080 }
     - to:
         - ipBlock: { cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16] }
       ports:

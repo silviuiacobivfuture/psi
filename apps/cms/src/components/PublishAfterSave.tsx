@@ -12,6 +12,7 @@ import {
 } from "@payloadcms/ui";
 import { type ReactElement, useCallback } from "react";
 import type { CustomKey } from "../i18n";
+import { goToRefusedField } from "./go-to-field";
 import { afterPublish } from "./save-first";
 import { useSaveFirst } from "./use-save-first";
 
@@ -24,8 +25,10 @@ import { useSaveFirst } from "./use-save-first";
  * message says why it is not live yet. Otherwise it is Payload's: the same rule for when it is
  * enabled, and "publish in this language" stays in its menu. It is the SECOND button, styled
  * secondary and labelled "Publică pe site": the first is Save draft (SaveDraftAlways.tsx, which
- * also owns Ctrl/⌘+S). A refused publish adds that the draft is kept, so it never reads as a
- * failed save.
+ * also owns Ctrl/⌘+S). A publish says so in plain words ("Publicat pe site."); a refused one adds
+ * that the draft is kept, so it never reads as a failed save, and takes the editor to the field
+ * it refused (go-to-field.ts: its tab opened, the field focused and highlighted), with "Arată
+ * câmpul" in the toast to go there again.
  */
 export function PublishAfterSave(): ReactElement | null {
 	const {
@@ -51,6 +54,8 @@ export function PublishAfterSave(): ReactElement | null {
 					action,
 					method: "PATCH",
 					overrides: { _status: "published" },
+					// Our own plain "Publicat pe site." replaces Payload's success toast.
+					disableSuccessStatus: true,
 				});
 				published = result?.res.ok === true;
 				if (!published) return;
@@ -58,7 +63,20 @@ export function PublishAfterSave(): ReactElement | null {
 				setMostRecentVersionIsAutosaved(false);
 				setHasPublishedDoc(true);
 			});
-			if (afterPublish(outcome, published) === "draft-kept") toast.info(t("psi:draftKept"));
+			const notice = afterPublish(outcome, published);
+			if (notice === "published") toast.success(t("psi:publishedDone"));
+			if (notice !== "draft-kept") return;
+			const field = await goToRefusedField();
+			if (field === null) {
+				toast.info(t("psi:draftKept"));
+				return;
+			}
+			toast.info(t("psi:fieldToFill"), {
+				action: {
+					label: t("psi:goToField"),
+					onClick: () => void goToRefusedField(),
+				},
+			});
 		},
 		[
 			run,

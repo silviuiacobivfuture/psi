@@ -1,0 +1,334 @@
+{
+	"$comment": "The styling gate's baseline (tools/style/style-check.mjs): findings an older tree already had, per file and rule. It may only fall: --baseline-write lowers it, never raises it.",
+	"apps/blog-web/src/styles.css": {
+		"font-family": 13,
+		"raw-shape": 1
+	},
+	"apps/clinic/src/appointment.css": {
+		"font-family": 3
+	},
+	"apps/clinic/src/audit.css": {
+		"font-family": 1
+	},
+	"apps/clinic/src/audit/page.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/calendar-page.css": {
+		"raw-shape": 1
+	},
+	"apps/clinic/src/calendar.css": {
+		"font-family": 3,
+		"raw-shape": 9
+	},
+	"apps/clinic/src/client.css": {
+		"font-family": 1
+	},
+	"apps/clinic/src/pages/assistant-fields.tsx": {
+		"local-primitive": 3
+	},
+	"apps/clinic/src/pages/client-page.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/pages/clients-filters.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/pages/design.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/pages/editor-form.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/pages/invite-page.tsx": {
+		"raw-colour": 1
+	},
+	"apps/clinic/src/pages/my-settings.tsx": {
+		"local-primitive": 2
+	},
+	"apps/clinic/src/pages/online.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/pages/org-profile.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/pages/view-as.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/print.css": {
+		"font-family": 3
+	},
+	"apps/clinic/src/profile.css": {
+		"font-family": 1,
+		"raw-shape": 2
+	},
+	"apps/clinic/src/profile/sections.tsx": {
+		"local-primitive": 2
+	},
+	"apps/clinic/src/screens.css": {
+		"font-family": 2,
+		"raw-shape": 1,
+		"token-override": 3
+	},
+	"apps/clinic/src/stats.css": {
+		"font-family": 1
+	},
+	"apps/clinic/src/stats/page.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/stats/table.tsx": {
+		"local-primitive": 1
+	},
+	"apps/clinic/src/topbar.css": {
+		"font-family": 2
+	},
+	"apps/cms/src/app/(payload)/psi-admin.css": {
+		"raw-colour": 18,
+		"raw-shape": 5
+	},
+	"apps/cms/src/app/(payload)/psi-scheduling.css": {
+		"raw-shape": 17
+	},
+	"apps/cms/src/app/(payload)/psi-studio-fields.css": {
+		"raw-shape": 12
+	},
+	"apps/cms/src/app/(payload)/psi-studio-panels.css": {
+		"raw-shape": 14
+	},
+	"apps/cms/src/app/(payload)/psi-studio.css": {
+		"raw-shape": 12
+	},
+	"apps/cms/src/components/brand/PsiMark.tsx": {
+		"raw-colour": 3
+	},
+	"apps/cms/src/components/knowledge/SourceFilters.tsx": {
+		"inline-style": 3
+	},
+	"apps/cms/src/components/knowledge/SourcePanel.tsx": {
+		"font-family": 1,
+		"inline-style": 1
+	},
+	"apps/cms/src/components/knowledge/StatusCell.tsx": {
+		"inline-style": 4
+	},
+	"apps/cms/src/components/knowledge/TestRetrieval.tsx": {
+		"font-family": 1,
+		"inline-style": 3
+	},
+	"apps/cms/src/components/scheduling/SchedulingStudio.tsx": {
+		"local-primitive": 1
+	},
+	"apps/cms/src/components/studio/controls.tsx": {
+		"local-primitive": 2
+	},
+	"apps/cms/src/views/AnalyticsView.tsx": {
+		"inline-style": 6
+	},
+	"apps/cms/src/views/platform/OverviewView.tsx": {
+		"font-family": 1
+	},
+	"apps/cms/src/views/platform/SchedulingView.tsx": {
+		"local-primitive": 1
+	},
+	"apps/cms/src/views/platform/parts.tsx": {
+		"inline-style": 1,
+		"local-primitive": 2
+	},
+	"apps/design-gallery/src/floor-plan-demo.tsx": {
+		"font-family": 1
+	},
+	"apps/design-gallery/src/theme-panel.tsx": {
+		"local-primitive": 1
+	},
+	"apps/eqsync-web/src/styles.css": {
+		"font-family": 13
+	},
+	"apps/hemisync-web/src/pages/content-pages.tsx": {
+		"raw-shape": 1
+	},
+	"apps/hemisync-web/src/pages/doc.tsx": {
+		"font-family": 1
+	},
+	"apps/hemisync-web/src/pages/shell.tsx": {
+		"raw-shape": 2
+	},
+	"apps/hemisync-web/src/sections/club-guide.tsx": {
+		"raw-shape": 1
+	},
+	"apps/hemisync-web/src/styles.css": {
+		"font-family": 1,
+		"raw-shape": 1
+	},
+	"apps/psizone-web/src/styles.css": {
+		"font-family": 6,
+		"raw-shape": 10
+	},
+	"apps/scheduling-api/src/store/contract/catalog.contract.ts": {
+		"raw-colour": 7
+	},
+	"packages/account/dev/mock-login-page.ts": {
+		"raw-colour": 1
+	},
+	"packages/account/src/journey/views-history.tsx": {
+		"raw-shape": 1
+	},
+	"packages/account/src/journey/views-manage.tsx": {
+		"raw-shape": 1
+	},
+	"packages/account/src/journey/views-shell.tsx": {
+		"local-primitive": 1
+	},
+	"packages/design/scripts/build-logos.mjs": {
+		"raw-colour": 4
+	},
+	"packages/pwa/scripts/icons.ts": {
+		"raw-colour": 3
+	},
+	"packages/pwa/src/ui/devices.tsx": {
+		"raw-shape": 1
+	},
+	"packages/pwa/src/ui/notify-panel.tsx": {
+		"raw-shape": 1
+	},
+	"packages/scheduling/scripts/import-old/fixture.ts": {
+		"raw-colour": 4
+	},
+	"packages/ui/src/admin/admin-base.css": {
+		"font-family": 5,
+		"raw-shape": 1
+	},
+	"packages/ui/src/admin/admin-data.css": {
+		"font-family": 1,
+		"raw-shape": 1
+	},
+	"packages/ui/src/admin/admin-pager.css": {
+		"font-family": 4,
+		"raw-shape": 1
+	},
+	"packages/ui/src/admin/admin-palette.css": {
+		"font-family": 1
+	},
+	"packages/ui/src/admin/admin-parts.css": {
+		"font-family": 9,
+		"raw-shape": 10
+	},
+	"packages/ui/src/admin/admin-rail.css": {
+		"font-family": 3,
+		"raw-shape": 2
+	},
+	"packages/ui/src/admin/admin-responsive.css": {
+		"raw-shape": 1
+	},
+	"packages/ui/src/admin/admin-subnav.css": {
+		"font-family": 1,
+		"raw-shape": 1
+	},
+	"packages/ui/src/admin/parts.tsx": {
+		"local-primitive": 5
+	},
+	"packages/ui/src/admin/permission-matrix.tsx": {
+		"local-primitive": 1
+	},
+	"packages/ui/src/admin/shell.tsx": {
+		"local-primitive": 2
+	},
+	"packages/ui/src/admin/timeline.tsx": {
+		"local-primitive": 1
+	},
+	"packages/ui/src/ai-glow.css": {
+		"raw-colour": 2
+	},
+	"packages/ui/src/booking/chat-details.tsx": {
+		"local-primitive": 1
+	},
+	"packages/ui/src/brand-blog.css": {
+		"font-family": 8
+	},
+	"packages/ui/src/brand-eqsync.css": {
+		"font-family": 3,
+		"raw-shape": 1
+	},
+	"packages/ui/src/brand-hemisync.css": {
+		"font-family": 8,
+		"raw-colour": 12,
+		"raw-shape": 8
+	},
+	"packages/ui/src/capsule.css": {
+		"font-family": 4,
+		"raw-shape": 13
+	},
+	"packages/ui/src/compass-chat.css": {
+		"font-family": 7,
+		"raw-shape": 2
+	},
+	"packages/ui/src/compass-fullscreen.css": {
+		"raw-shape": 1
+	},
+	"packages/ui/src/compass-invite.css": {
+		"font-family": 2,
+		"raw-shape": 3
+	},
+	"packages/ui/src/compass-pages.css": {
+		"font-family": 4,
+		"raw-shape": 1
+	},
+	"packages/ui/src/compass.css": {
+		"font-family": 4,
+		"raw-shape": 13
+	},
+	"packages/ui/src/components.css": {
+		"font-family": 49,
+		"raw-shape": 13
+	},
+	"packages/ui/src/components/button.tsx": {
+		"local-primitive": 1
+	},
+	"packages/ui/src/components/filter-chips.tsx": {
+		"local-primitive": 1
+	},
+	"packages/ui/src/components/theme-toggle.tsx": {
+		"local-primitive": 1
+	},
+	"packages/ui/src/components/timeline.tsx": {
+		"local-primitive": 1
+	},
+	"packages/ui/src/effects.css": {
+		"raw-colour": 3,
+		"raw-shape": 2
+	},
+	"packages/ui/src/flat.css": {
+		"raw-shape": 2
+	},
+	"packages/ui/src/floor-plan/floor-plan-base.css": {
+		"raw-shape": 16
+	},
+	"packages/ui/src/floor-plan/floor-plan-canvas.css": {
+		"raw-shape": 4
+	},
+	"packages/ui/src/floor-plan/floor-plan-responsive.css": {
+		"raw-shape": 1
+	},
+	"packages/ui/src/floor-plan/parts.tsx": {
+		"local-primitive": 2
+	},
+	"packages/ui/src/notifications/inbox.css": {
+		"font-family": 1,
+		"raw-shape": 3
+	},
+	"packages/ui/src/slot-picker.css": {
+		"font-family": 14,
+		"raw-shape": 3
+	},
+	"packages/ui/src/staff-assistant/staff-assistant.css": {
+		"font-family": 9,
+		"raw-shape": 9
+	},
+	"packages/ui/src/staff-assistant/staff-capsule.css": {
+		"font-family": 1
+	},
+	"packages/ui/src/staff-assistant/staff-messages.css": {
+		"font-family": 1
+	},
+	"packages/ui/src/timeline.css": {
+		"font-family": 5,
+		"raw-shape": 1
+	}
+}

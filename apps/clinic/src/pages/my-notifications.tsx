@@ -3,7 +3,12 @@ import { cellName } from "../actions/registry-me";
 import type { Ctx } from "../lib/context";
 import { at, type Locale } from "../lib/i18n";
 import { m } from "../paraglide/messages.js";
-import type { MyNotificationsView, NotifyChannel, NotifyKind } from "../port/schema-settings";
+import {
+	type MyNotificationsView,
+	NOTIFY_CHANNELS,
+	type NotifyChannel,
+	type NotifyKind,
+} from "../port/schema-settings";
 
 const KIND_LABEL: Readonly<Record<NotifyKind, (l: Locale) => string>> = {
 	requests: (l) => m.pf_k_requests({}, at(l)),
@@ -23,8 +28,8 @@ const CHANNEL_LABEL: Readonly<Record<NotifyChannel, (l: Locale) => string>> = {
 	in_app: (l) => m.pf_c_in_app({}, at(l)),
 	email: (l) => m.pf_c_email({}, at(l)),
 	push: (l) => m.pf_c_push({}, at(l)),
+	whatsapp: (l) => m.pf_c_whatsapp({}, at(l)),
 };
-const COLUMNS: ReadonlyArray<NotifyChannel> = ["in_app", "push", "email"];
 
 /**
  * What reaches the person and how: per kind the service offers the team, each of its channels (one it keeps on is shown
@@ -40,6 +45,8 @@ export function NotificationsForm({
 }): JSX.Element {
 	const o = at(ctx.locale);
 	const quiet = view.prefs.quietHours;
+	// A column per channel some kind offers here: a channel this environment has no sender for (WhatsApp) has none.
+	const columns = NOTIFY_CHANNELS.filter((c) => view.kinds.some((k) => k.offered.includes(c)));
 	return (
 		<form
 			method="post"
@@ -53,7 +60,7 @@ export function NotificationsForm({
 					<thead>
 						<tr>
 							<th scope="col">{m.pf_notif_kind({}, o)}</th>
-							{COLUMNS.map((c) => (
+							{columns.map((c) => (
 								<th key={c} scope="col">
 									{CHANNEL_LABEL[c](ctx.locale)}
 								</th>
@@ -64,7 +71,7 @@ export function NotificationsForm({
 						{view.kinds.map((k) => (
 							<tr key={k.kind}>
 								<th scope="row">{KIND_LABEL[k.kind](ctx.locale)}</th>
-								{COLUMNS.map((c) => {
+								{columns.map((c) => {
 									if (!k.offered.includes(c))
 										return (
 											<td key={c} class="adm-muted">
