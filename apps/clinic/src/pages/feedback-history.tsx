@@ -5,9 +5,9 @@ import type { Ctx } from "../lib/context";
 import { dayLong, hhmm, IsoDay } from "../lib/dates";
 import { at } from "../lib/i18n";
 import { m } from "../paraglide/messages.js";
-import type { Appointment } from "../port/schema";
+import type { Appointment, Column } from "../port/schema";
 import type { ClientRecord } from "../port/schema-clinical";
-import { FeedbackSummary } from "./session-feedback-view";
+import { FeedbackSummary, feedbackAuthor } from "./session-feedback-view";
 
 const Ask = z.object({
 	fb_by: z.string().max(200).optional().catch(undefined),
@@ -21,12 +21,15 @@ interface Dated {
 	date: string;
 	/** The session's start, when known. */
 	start: number | null;
+	/** Who wrote it, as this reader can name her. */
+	author: string;
 }
 
 /** The child's session feedback, newest first, dated by its session. */
 export function datedFeedback(
 	records: ReadonlyArray<ClientRecord>,
 	appointments: ReadonlyArray<Appointment>,
+	columns: ReadonlyArray<Column>,
 ): ReadonlyArray<Dated> {
 	const byId = new Map(appointments.map((a) => [a.id, a] as const));
 	return records
@@ -37,6 +40,7 @@ export function datedFeedback(
 				record,
 				date: a?.date ?? record.createdAt.slice(0, 10),
 				start: a?.startMin ?? null,
+				author: feedbackAuthor(record, columns.find((c) => c.id === a?.columnId)?.name),
 			};
 		})
 		.sort((x, y) =>
@@ -55,19 +59,21 @@ export function FeedbackHistory({
 	clientId,
 	records,
 	appointments,
+	columns,
 }: {
 	ctx: Ctx;
 	clientId: string;
 	records: ReadonlyArray<ClientRecord>;
 	appointments: ReadonlyArray<Appointment>;
+	columns: ReadonlyArray<Column>;
 }): JSX.Element | null {
-	const all = datedFeedback(records, appointments);
+	const all = datedFeedback(records, appointments, columns);
 	if (all.length === 0) return null;
 	const o = at(ctx.locale);
 	const ask = Ask.parse(ctx.c.req.query());
-	const authors = [
-		...new Map(all.map((d) => [d.record.authorSubject, d.record.authorName] as const)),
-	].sort((a, b) => a[1].localeCompare(b[1]));
+	const authors = [...new Map(all.map((d) => [d.record.authorSubject, d.author] as const))].sort(
+		(a, b) => a[1].localeCompare(b[1]),
+	);
 	const shown = all.filter(
 		(d) =>
 			(ask.fb_by === undefined || ask.fb_by === "" || d.record.authorSubject === ask.fb_by) &&
@@ -115,7 +121,7 @@ export function FeedbackHistory({
 							<div class="fr-card__head">
 								<span>
 									<strong>{dayLong(ctx.locale, d.date)}</strong>
-									{d.start === null ? "" : ` ${hhmm(d.start)}`} · {d.record.authorName}
+									{d.start === null ? "" : ` ${hhmm(d.start)}`} · {d.author}
 									{d.record.status === "draft" ? ` · ${m.fr_draft({}, o)}` : ""}
 								</span>
 								<a

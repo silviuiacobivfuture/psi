@@ -258,7 +258,11 @@ describe("the coordinator's page", () => {
 		const cora = await k.as("cora");
 		const page = await cora.get(`/feedback?from=${day}`);
 		expect(page.status).toBe(200);
-		expect(await page.text()).toContain('href="/feedback"');
+		const body = await page.text();
+		expect(body).toContain('href="/feedback"');
+		// She may not read the team: the author is named by her session's calendar, never by the bare sign-in id.
+		expect(body).toContain('data-record="');
+		expect(body).not.toMatch(/<span class="adm-muted">dora(<| ·)/);
 	});
 
 	it.each([

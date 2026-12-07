@@ -127,6 +127,14 @@ export function FeedbackSummary({
 }
 
 /**
+ * Who wrote a session's feedback, as this reader can name her: the team's name for her, or, for a reader who may not
+ * read the team (a therapist, a coordinator), the session's therapist (her calendar), never the bare sign-in id.
+ */
+export function feedbackAuthor(record: ClientRecord, sessionTherapist: string | undefined): string {
+	return record.authorName !== record.authorSubject ? record.authorName : (sessionTherapist ?? "");
+}
+
+/**
  * Whether this person may change this session feedback: its author, or whoever holds the custom reports' edit for the
  * whole app (the service decides again).
  */
@@ -144,6 +152,7 @@ export function renderFeedbackReading(
 	client: Client,
 	def: FormDefinition,
 	record: ClientRecord,
+	sessionTherapist: string | undefined,
 ): Promise<JSX.Element> {
 	const o = at(ctx.locale);
 	return Page({
@@ -158,7 +167,7 @@ export function renderFeedbackReading(
 				</a>
 				<h1 class="adm-h1">{def.title[ctx.locale]}</h1>
 				<p class="adm-muted">
-					{m.sf_readonly({ name: record.authorName }, o)} ·{" "}
+					{m.sf_readonly({ name: feedbackAuthor(record, sessionTherapist) }, o)} ·{" "}
 					{stampText(ctx.locale, record.updatedAt)}
 				</p>
 				<FeedbackSummary def={def} data={record.data} locale={ctx.locale} />

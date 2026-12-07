@@ -91,6 +91,19 @@ export function registerClientActions(app: Hono<Env>): void {
 	);
 
 	// Records: pick a template, fill it in (draft or final), open it again, delete it.
+	/** The therapist of a record's session (her calendar's name), when the reader may see the calendar. */
+	const therapistOf = async (
+		c: Context<Env>,
+		record: { appointmentId: string | null },
+	): Promise<string | undefined> => {
+		const ctx = c.var.ctx;
+		if (record.appointmentId === null || !ctx.can.has("calendars_view")) return undefined;
+		const [session, columns] = await Promise.all([
+			ctx.port.appointment(ctx.app, record.appointmentId).catch(() => null),
+			ctx.port.columns(ctx.app).catch(() => []),
+		]);
+		return columns.find((col) => col.id === session?.columnId)?.name;
+	};
 	const filler = async (c: Context<Env>, recordId: string | null): Promise<Response> => {
 		const ctx = c.var.ctx;
 		const client = await ctx.port.client(ctx.app, cid(c));
@@ -107,9 +120,13 @@ export function registerClientActions(app: Hono<Env>): void {
 			});
 		// A colleague's session feedback is read, never rewritten: its author changes it (ACCES-6).
 		if (record !== null && def.key === SESSION_FEEDBACK_KEY && !mayChangeFeedback(ctx, record))
-			return c.html(await renderFeedbackReading(ctx, client, def, record), 200, {
-				"cache-control": "private, no-store",
-			});
+			return c.html(
+				await renderFeedbackReading(ctx, client, def, record, await therapistOf(c, record)),
+				200,
+				{
+					"cache-control": "private, no-store",
+				},
+			);
 		const appointments = await sessionsFor(ctx, client.id, def.key);
 		return c.html(
 			await renderRecordFiller(ctx, client, def, {

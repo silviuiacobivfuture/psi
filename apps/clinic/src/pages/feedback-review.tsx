@@ -13,7 +13,7 @@ import { m } from "../paraglide/messages.js";
 import { PortError } from "../port/port";
 import type { Appointment, Client, Column } from "../port/schema";
 import type { ClientRecord } from "../port/schema-clinical";
-import { FeedbackSummary, flagLabel } from "./session-feedback-view";
+import { FeedbackSummary, feedbackAuthor, flagLabel } from "./session-feedback-view";
 
 /** The most days the page reads at once. */
 export const REVIEW_MAX_DAYS = 31;
@@ -170,6 +170,10 @@ function Who({ ctx, r, a }: { ctx: Ctx; r: Review; a: Appointment }): JSX.Elemen
 	);
 }
 
+/** Who wrote it: her name, or for a reader who may not read the team, the session's therapist. */
+const authorOf = (r: Review, s: Seen): string =>
+	feedbackAuthor(s.record, r.columns.find((c) => c.id === s.appointment.columnId)?.name);
+
 const recordHref = (s: Seen): string => `/clients/${s.appointment.clientId}/records/${s.record.id}`;
 
 function Flags({ ctx, r }: { ctx: Ctx; r: Review }): JSX.Element {
@@ -208,7 +212,7 @@ function Flags({ ctx, r }: { ctx: Ctx; r: Review }): JSX.Element {
 								</a>
 							</div>
 							<Who ctx={ctx} r={r} a={f.s.appointment} />
-							<span class="adm-muted">{f.s.record.authorName}</span>
+							<span class="adm-muted">{authorOf(r, f.s)}</span>
 							{f.note === "" ? null : <p>{f.note}</p>}
 						</li>
 					))}
@@ -238,7 +242,7 @@ function Written({ ctx, r }: { ctx: Ctx; r: Review }): JSX.Element {
 								</a>
 							</div>
 							<span class="adm-muted">
-								{s.record.authorName}
+								{authorOf(r, s)}
 								{s.record.status === "draft" ? ` · ${m.fr_draft({}, o)}` : ""}
 							</span>
 							<FeedbackSummary def={SESSION_FEEDBACK} data={s.record.data} locale={ctx.locale} />

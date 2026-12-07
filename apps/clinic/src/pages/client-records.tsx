@@ -13,7 +13,7 @@ import { dayLong, hhmm, nowMinutes, todayIso } from "../lib/dates";
 import { at, type Locale } from "../lib/i18n";
 import { cellName } from "../lib/record-form";
 import { m } from "../paraglide/messages.js";
-import type { Appointment, Client } from "../port/schema";
+import type { Appointment, Client, Column } from "../port/schema";
 import type { ClientRecord } from "../port/schema-clinical";
 import { stampText } from "./client-notes";
 import { cutTab, TabPager, type TabPaging } from "./client-tab-pager";
@@ -72,6 +72,7 @@ export function RecordsTab({
 	templates,
 	paging,
 	appointments,
+	columns,
 }: {
 	ctx: Ctx;
 	clientId: string;
@@ -80,6 +81,7 @@ export function RecordsTab({
 	paging: TabPaging;
 	/** The client's sessions: the feedback history is dated by them. */
 	appointments: ReadonlyArray<Appointment>;
+	columns: ReadonlyArray<Column>;
 }): JSX.Element {
 	const o = at(ctx.locale);
 	const entity = { clientId };
@@ -92,6 +94,7 @@ export function RecordsTab({
 				clientId={clientId}
 				records={records}
 				appointments={appointments}
+				columns={columns}
 			/>
 			{page.total === 0 ? (
 				<EmptyState

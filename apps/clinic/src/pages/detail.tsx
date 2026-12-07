@@ -15,7 +15,7 @@ import { initials } from "./appt-tile";
 import { BlacklistBadge } from "./client-flags";
 import { stampText } from "./client-notes";
 import { emailHref, whatsappHref } from "./reminders";
-import { FeedbackSummary } from "./session-feedback-view";
+import { FeedbackSummary, feedbackAuthor } from "./session-feedback-view";
 
 export interface DetailData {
 	appointment: Appointment;
@@ -82,7 +82,8 @@ function SessionFeedback({
 						<li key={r.id} class="cl-row" data-feedback={r.id}>
 							<div class="cl-row__main">
 								<span class="adm-muted">
-									{r.authorName} · {stampText(locale, r.updatedAt)}
+									{feedbackAuthor(r, d.columns.find((c) => c.id === a.columnId)?.name)} ·{" "}
+									{stampText(locale, r.updatedAt)}
 									{r.status === "draft" ? ` · ${m.fr_draft({}, o)}` : ""}
 								</span>
 								<FeedbackSummary def={SESSION_FEEDBACK} data={r.data} locale={locale} />
