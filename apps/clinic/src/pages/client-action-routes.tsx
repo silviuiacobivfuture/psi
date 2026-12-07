@@ -6,7 +6,7 @@ import type { Env } from "../app";
 import { formToData } from "../lib/record-form";
 import { FILE_MAX_BYTES, FILE_TYPES, type NewFile } from "../port/schema-clinical";
 import { previewable } from "./client-files";
-import { renderRecordFiller, renderTemplatePicker } from "./client-records";
+import { renderRecordFiller, renderTemplatePicker, sessionsFor } from "./client-records";
 
 type Body = Record<string, string | File | Array<string | File>>;
 
@@ -103,9 +103,7 @@ export function registerClientActions(app: Hono<Env>): void {
 			return c.html(await renderTemplatePicker(ctx, client, templates), 200, {
 				"cache-control": "private, no-store",
 			});
-		const appointments = ctx.can.has("appointments_view")
-			? await ctx.port.clientAppointments(ctx.app, client.id)
-			: [];
+		const appointments = await sessionsFor(ctx, client.id, def.key);
 		return c.html(
 			await renderRecordFiller(ctx, client, def, {
 				record,
@@ -142,9 +140,7 @@ export function registerClientActions(app: Hono<Env>): void {
 				await renderRecordFiller(ctx, client, def, {
 					record: null,
 					values: data,
-					appointments: ctx.can.has("appointments_view")
-						? await ctx.port.clientAppointments(ctx.app, client.id)
-						: [],
+					appointments: await sessionsFor(ctx, client.id, def.key),
 					appointmentId: typeof body.appointmentId === "string" ? body.appointmentId : null,
 					invalid: true,
 				}),

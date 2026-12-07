@@ -1,10 +1,11 @@
+import { SESSION_FEEDBACK_KEY } from "@psi/scheduling/clinic";
 import { recordResourceFor } from "@psi/scheduling/permissions";
 import type { RouteSpec } from "@psi/scheduling-sdk/contract";
 import { appLink, parentLink } from "../authz/links";
 import type { Ctx, HandlersOf } from "../http/context";
 import { fail, forbidden } from "../http/errors";
 import { FIELDS } from "../ports/crypto";
-import type { RecordRow } from "../store/types";
+import type { AppointmentRow, ClientRow, RecordRow } from "../store/types";
 import { must, newId, paginate, stamps, writeTuples } from "./shared";
 
 type C = Ctx<RouteSpec>;
@@ -65,6 +66,38 @@ async function sealed(ctx: C, app: string, data: Record<string, unknown>): Promi
 	return ctx.deps.crypto.seal(app, FIELDS.record, json);
 }
 
+/** Whether the caller holds this permission on the whole app (not only on their own or assigned rows). */
+const appWide = async (ctx: C, key: string): Promise<boolean> =>
+	(await ctx.scopesOf(key)).includes("all");
+
+/**
+ * The session feedback (SESSION_FEEDBACK_KEY) is written FOR a session, of this client, by the therapist who held it:
+ * whoever does not hold report_custom_create for the whole app writes it only for a session in a calendar of their own.
+ * Each refusal is its own reason and writes nothing.
+ */
+async function sessionFeedbackMayBeWritten(
+	ctx: C,
+	client: ClientRow,
+	appointment: AppointmentRow | undefined,
+): Promise<void> {
+	if (appointment === undefined)
+		throw fail("invalid", "a session feedback names its session", {
+			field: "appointmentId",
+		});
+	if (appointment.clientId !== client.id)
+		throw fail("invalid", "the session is not this client's", {
+			field: "appointmentId",
+		});
+	if (await appWide(ctx, "report_custom_create")) return;
+	const own = (await ctx.deps.store.c.people.list(ctx.app))
+		.filter((p) => p.subject === ctx.subject)
+		.map((p) => p.id);
+	if (!own.includes(appointment.practitionerId))
+		throw forbidden("a session's feedback is written by who held it", {
+			permission: "report_custom_create",
+		});
+}
+
 export const recordHandlers: HandlersOf<
 	| "records.list"
 	| "records.withoutClient"
@@ -123,8 +156,12 @@ export const recordHandlers: HandlersOf<
 		const client = await must(ctx.deps.store.c.clients, ctx.app, String(ctx.params.id), "client");
 		if (form === undefined || form.kind !== "forms")
 			throw fail("invalid", "unknown form", { field: "formId" });
-		if (ctx.body.appointmentId !== undefined)
-			await must(ctx.deps.store.c.appointments, ctx.app, ctx.body.appointmentId, "appointment");
+		const appointment =
+			ctx.body.appointmentId === undefined
+				? undefined
+				: await must(ctx.deps.store.c.appointments, ctx.app, ctx.body.appointmentId, "appointment");
+		if (form.id === SESSION_FEEDBACK_KEY)
+			await sessionFeedbackMayBeWritten(ctx, client, appointment);
 		const draft: RecordRow = {
 			id: newId("x"),
 			app: ctx.app,
@@ -151,6 +188,15 @@ export const recordHandlers: HandlersOf<
 	async "records.update"(ctx) {
 		const row = await must(ctx.deps.store.c.records, ctx.app, String(ctx.params.id), "record");
 		await ctx.authorize(`${await resourceOfForm(ctx, row.formId)}_edit`, "sched_record", row.id);
+		// A session's feedback is its author's: another therapist of the client reads it and never rewrites it.
+		if (
+			row.formId === SESSION_FEEDBACK_KEY &&
+			row.authorSubject !== ctx.subject &&
+			!(await appWide(ctx, "report_custom_edit"))
+		)
+			throw forbidden("a session's feedback is changed by who wrote it", {
+				permission: "report_custom_edit",
+			});
 		const next: RecordRow = {
 			...row,
 			sealed: await sealed(ctx, ctx.app, ctx.body.data),

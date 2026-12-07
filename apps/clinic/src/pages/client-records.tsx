@@ -1,4 +1,4 @@
-import type { FormDefinition, FormField } from "@psi/scheduling/clinic";
+import { type FormDefinition, type FormField, SESSION_FEEDBACK_KEY } from "@psi/scheduling/clinic";
 import { Banner, EmptyState, Icon, OverflowMenu } from "@psi/ui/admin";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { ActionBar, EmptyActions, menuItems } from "../actions/render";
@@ -343,6 +343,23 @@ const TABLE_JS = `(() => {
   });
 })();`;
 
+/**
+ * The client's sessions a record may name. A session's feedback names one of the sessions the person held (every
+ * session for whoever writes it for all of them); any other form, any session the person may see.
+ */
+export async function sessionsFor(
+	ctx: Ctx,
+	clientId: string,
+	formKey: string,
+): Promise<ReadonlyArray<Appointment>> {
+	if (!ctx.can.has("appointments_view")) return [];
+	const all = await ctx.port.clientAppointments(ctx.app, clientId);
+	if (formKey !== SESSION_FEEDBACK_KEY || ctx.can.scopes("report_custom_create").includes("all"))
+		return all;
+	const own = new Set(ctx.caps.reach.own);
+	return all.filter((a) => own.has(a.columnId) && a.status !== "cancelled");
+}
+
 /** The form filler: every field of the template by its type, the table type as stacked rows, draft or final. */
 export async function renderRecordFiller(
 	ctx: Ctx,
@@ -388,8 +405,14 @@ export async function renderRecordFiller(
 					{options.appointments.length === 0 ? null : (
 						<label class="adm-field">
 							<span>{m.cl_rec_appointment({}, o)}</span>
-							<select class="adm-input" name="appointmentId">
-								<option value="">{m.cl_rec_none({}, o)}</option>
+							<select
+								class="adm-input"
+								name="appointmentId"
+								required={def.key === SESSION_FEEDBACK_KEY}
+							>
+								{def.key === SESSION_FEEDBACK_KEY ? null : (
+									<option value="">{m.cl_rec_none({}, o)}</option>
+								)}
 								{options.appointments.map((a) => (
 									<option key={a.id} value={a.id} selected={options.appointmentId === a.id}>
 										{dayLong(ctx.locale, a.date)} {hhmm(a.startMin)}

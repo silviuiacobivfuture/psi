@@ -182,6 +182,7 @@ describe("the catalogue's new resources, actions and helpers", () => {
 		// The intake is the psychotherapists' own, like their reports: never an owner-built form's report_custom.
 		expect(recordResourceFor("psychotherapy-intake")).toBe("report_psychotherapy");
 		expect(recordResourceFor("parent-questionnaire")).toBe("questionnaire_parent");
+		expect(recordResourceFor("session-feedback")).toBe("report_custom");
 		expect(recordResourceFor("anything-an-owner-built")).toBe("report_custom");
 		expect(recordResourceFor("")).toBe("report_custom");
 		for (const r of [

@@ -295,6 +295,8 @@ const RECORD_RESOURCES: Readonly<Record<string, Resource>> = {
 	// The intake is written and read by the same clinicians as the psychotherapy report.
 	"psychotherapy-intake": "report_psychotherapy",
 	"parent-questionnaire": "questionnaire_parent",
+	// A therapist's feedback after a session she held: no report kind of its own, so the custom reports' key.
+	"session-feedback": "report_custom",
 };
 
 /**
