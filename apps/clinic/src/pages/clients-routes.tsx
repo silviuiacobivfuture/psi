@@ -153,7 +153,7 @@ export function registerClients(app: Hono<Env>): void {
 				templates,
 				invite,
 			] = await Promise.all([
-				needs("appointments", "packages") && can.has("appointments_view")
+				needs("appointments", "packages", "records") && can.has("appointments_view")
 					? ctx.port.clientAppointments(ctx.app, id)
 					: [],
 				needs("overview", "packages") && can.has("packages_view")

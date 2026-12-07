@@ -93,6 +93,7 @@ function Body({ ctx, view, tab }: { ctx: Ctx; view: ClientView; tab: PagedTab })
 					records={view.records}
 					templates={view.templates}
 					paging={view.paging}
+					appointments={view.appointments}
 				/>
 			);
 		case "files":

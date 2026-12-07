@@ -34,6 +34,7 @@ import { registerDesign } from "./pages/design";
 import { registerDetail } from "./pages/detail-routes";
 import { registerEditor } from "./pages/editor-routes";
 import { FailureState } from "./pages/failure";
+import { registerFeedbackReview } from "./pages/feedback-review";
 import { NoAccessPage } from "./pages/gate";
 import { registerHours } from "./pages/hours-routes";
 import { registerLive } from "./pages/live";
@@ -267,6 +268,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
 	registerProfile(app, deps);
 	registerRolesMatrix(app);
 	registerReminders(app);
+	registerFeedbackReview(app);
 	app.get("/roster", async (c) =>
 		c.html(await renderRoster(c.var.ctx, c.req.query("date")), 200, {
 			"cache-control": "private, no-store",

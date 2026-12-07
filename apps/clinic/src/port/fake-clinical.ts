@@ -1,4 +1,4 @@
-import { SEED_FORM_TEMPLATES, validateResponse } from "@psi/scheduling/clinic";
+import { recordAnswers, SEED_FORM_TEMPLATES, validateRecord } from "@psi/scheduling/clinic";
 import { ledger } from "../domain/ledger";
 import { paidBani } from "../domain/usage";
 import { numberedOf } from "./numbered";
@@ -48,6 +48,7 @@ type ClinicalMethods = Pick<
 	| "formTemplates"
 	| "records"
 	| "recordsWithoutClient"
+	| "recordsOfAppointments"
 	| "record"
 	| "createRecord"
 	| "updateRecord"
@@ -85,13 +86,19 @@ export function createFakeClinical(deps: ClinicalDeps): ClinicalMethods {
 			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
 	const newest = <T extends { createdAt: string }>(rows: T[]): T[] =>
 		[...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-	const check = (formKey: string, data: Record<string, unknown>, final: boolean): number => {
+	/** The answers kept (`recordAnswers`) and the form's version, once they satisfy it (a draft may leave out what is required). */
+	const check = (
+		formKey: string,
+		raw: Record<string, unknown>,
+		final: boolean,
+	): { version: number; data: Record<string, unknown> } => {
 		const def = SEED_FORM_TEMPLATES.find((t) => t.key === formKey);
 		if (def === undefined) throw new PortError("invalid", `unknown form ${formKey}`);
-		const res = validateResponse(def, data);
+		const data = recordAnswers(def, raw);
+		const res = validateRecord(def, data);
 		if (!res.ok && res.problems.some((p) => final || p.code !== "required"))
 			throw new PortError("invalid", res.problems.map((p) => `${p.field}:${p.code}`).join(","));
-		return def.version;
+		return { version: def.version, data };
 	};
 	const withClient = <T extends { clientId: string | null }>(
 		app: AppSlug,
@@ -280,6 +287,18 @@ export function createFakeClinical(deps: ClinicalDeps): ClinicalMethods {
 			guard("recordsWithoutClient");
 			return newest(state(app).records.filter((r) => r.clientId === null));
 		},
+		async recordsOfAppointments(app, appointmentIds, formKey) {
+			guard("recordsOfAppointments");
+			const wanted = new Set(appointmentIds);
+			return state(app)
+				.records.filter(
+					(r) =>
+						r.appointmentId !== null &&
+						wanted.has(r.appointmentId) &&
+						(formKey === undefined || r.formKey === formKey),
+				)
+				.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+		},
 		async record(app, id) {
 			guard("record");
 			return state(app).records.find((r) => r.id === id) ?? null;
@@ -289,18 +308,19 @@ export function createFakeClinical(deps: ClinicalDeps): ClinicalMethods {
 			known(app, clientId);
 			const input = NewRecordSchema.safeParse(raw);
 			if (!input.success) throw new PortError("invalid", "record");
-			const formVersion = check(input.data.formKey, input.data.data, input.data.status === "final");
+			const kept = check(input.data.formKey, input.data.data, input.data.status === "final");
 			const rec: ClientRecord = {
 				id: nextId("r"),
 				clientId,
 				formKey: input.data.formKey,
-				formVersion,
+				formVersion: kept.version,
 				appointmentId: input.data.appointmentId,
 				status: input.data.status,
+				authorSubject: by.subject,
 				authorName: by.name,
 				createdAt: stamp(),
 				updatedAt: stamp(),
-				data: input.data.data,
+				data: kept.data,
 			};
 			state(app).records.push(rec);
 			log(deps.data(app), by.name, "record.create", rec.id);
@@ -314,12 +334,15 @@ export function createFakeClinical(deps: ClinicalDeps): ClinicalMethods {
 			if (held === undefined) throw new PortError("not-found", id);
 			const patch = RecordPatchSchema.safeParse(raw);
 			if (!patch.success) throw new PortError("invalid", "record");
-			const next: ClientRecord = {
+			const merged: ClientRecord = {
 				...held,
 				...Object.fromEntries(Object.entries(patch.data).filter(([, v]) => v !== undefined)),
 				updatedAt: stamp(),
 			};
-			check(next.formKey, next.data, next.status === "final");
+			const next = {
+				...merged,
+				data: check(merged.formKey, merged.data, merged.status === "final").data,
+			};
 			s.records[i] = next;
 			log(deps.data(app), "console", "record.update", id);
 			return next;

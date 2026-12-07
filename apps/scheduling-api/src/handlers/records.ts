@@ -1,6 +1,7 @@
 import { SESSION_FEEDBACK_KEY } from "@psi/scheduling/clinic";
 import { recordResourceFor } from "@psi/scheduling/permissions";
 import type { RouteSpec } from "@psi/scheduling-sdk/contract";
+import { type Reach, reaches } from "../authz/access";
 import { appLink, parentLink } from "../authz/links";
 import type { Ctx, HandlersOf } from "../http/context";
 import { fail, forbidden } from "../http/errors";
@@ -101,6 +102,7 @@ async function sessionFeedbackMayBeWritten(
 export const recordHandlers: HandlersOf<
 	| "records.list"
 	| "records.withoutClient"
+	| "records.ofAppointments"
 	| "records.create"
 	| "records.get"
 	| "records.update"
@@ -125,6 +127,44 @@ export const recordHandlers: HandlersOf<
 		return {
 			...page,
 			items: await Promise.all(page.items.map((r) => full(ctx, r, "records.withoutClient"))),
+		};
+	},
+
+	async "records.ofAppointments"(ctx) {
+		// Each record is shown as its form's resource reaches it (app-wide, or the clients one treats or is assigned):
+		// a role that reads no record at all is refused, and a record it cannot read is simply not there.
+		const reachBy = new Map<string, Reach>();
+		for (const resource of RECORD_RESOURCES)
+			if ((await ctx.scopesOf(`${resource}_view`)).length > 0)
+				reachBy.set(`${resource}_view`, await ctx.reachOf(`${resource}_view`, "sched_record"));
+		if (reachBy.size === 0)
+			throw forbidden("the role does not allow this", { permission: "record:dynamic" });
+		const wanted = new Set(ctx.query.appointments);
+		const form = ctx.query.form;
+		const rows = (
+			await ctx.deps.store.c.records.list(ctx.app, {
+				...(form === undefined ? {} : { eq: { formId: form } }),
+				oneOf: { field: "appointmentId", values: [...wanted] },
+			})
+		)
+			.filter(
+				(r) =>
+					r.appointmentId !== undefined &&
+					wanted.has(r.appointmentId) &&
+					(form === undefined || r.formId === form),
+			)
+			.sort((a, b) => a.createdAt - b.createdAt);
+		const resources = new Map<string, string>();
+		const shown: RecordRow[] = [];
+		for (const r of rows) {
+			const resource = resources.get(r.formId) ?? (await resourceOfForm(ctx, r.formId));
+			resources.set(r.formId, resource);
+			const reach = reachBy.get(`${resource}_view`);
+			if (reach !== undefined && reaches(reach, r.id)) shown.push(r);
+		}
+		ctx.note({ appointments: wanted.size, records: shown.length });
+		return {
+			items: await Promise.all(shown.map((r) => full(ctx, r, "records.ofAppointments"))),
 		};
 	},
 

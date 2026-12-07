@@ -26,6 +26,8 @@ const BOUNDED: Readonly<Record<string, string>> = {
 	"feedback.list": "keyset page: `before` and a `limit` of at most 200",
 	"feedback.get": "one item and its replies",
 	"notes.pinned": "the pinned notes of at most MAX_IDS named clients",
+	"records.ofAppointments":
+		"the records of at most MAX_IDS named appointments (each session holds a few)",
 	"visitor.notifications":
 		"a visitor's preferences: one row per notification kind, fixed by the catalogue",
 	"me.notifications":

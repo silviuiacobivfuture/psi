@@ -85,6 +85,45 @@ export const recordsList = query({
 	},
 });
 
+/** The most visits one read of their records names (the API's MAX_IDS). */
+export const VISITS_MAX = 100;
+
+/**
+ * The records written for these visits (a day's sessions and their feedback, the coordinator's page), ciphertext; narrowed
+ * by form key. Read through the visit index, never by reading every record of the app. An id that is not one of this
+ * app's visits has none; more than VISITS_MAX ids is refused.
+ */
+export const recordsOfVisits = query({
+	args: {
+		key: serverKeyValidator,
+		tenant: v.string(),
+		visits: v.array(v.string()),
+		definitionKey: v.optional(v.string()),
+	},
+	handler: async (ctx, args) => {
+		requireServer(args.key);
+		if (args.visits.length > VISITS_MAX) return REFUSED(TOO_MANY_ROWS);
+		const records: Doc<"formResponses">[] = [];
+		for (const visitId of new Set(args.visits)) {
+			const visit = await owned(ctx, "visits", args.tenant, visitId);
+			if (visit === null) continue;
+			const rows = await within(
+				ctx.db
+					.query("formResponses")
+					.withIndex("by_tenant_visit", (q) => q.eq("tenant", args.tenant).eq("visit", visit._id)),
+				PER_CLIENT_MAX,
+			);
+			if (rows === undefined) return REFUSED(TOO_MANY_ROWS);
+			records.push(
+				...rows.filter(
+					(r) => args.definitionKey === undefined || r.definitionKey === args.definitionKey,
+				),
+			);
+		}
+		return { ok: true as const, records: records.map(recordOut) };
+	},
+});
+
 /** The app's records that belong to no client (kept from the old app with their visit), ciphertext. */
 export const recordsWithoutClient = query({
 	args: { key: serverKeyValidator, tenant: v.string() },

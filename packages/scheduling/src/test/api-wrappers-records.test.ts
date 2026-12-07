@@ -123,6 +123,30 @@ describe.skipIf(!backendReady)("the server-keyed clinic wrappers, part 2", () =>
 		const list = await mut("apiRecords:recordsOfClient", { client: ids.c2 }, { audit: 1 });
 		expect((list.records as unknown[]).length).toBe(1);
 		expect(dumpTable("formResponses")).not.toContain("SENTINEL");
+		// The records of visits (the coordinator's day): by the visit index, narrowed by form, no audit event; a
+		// client's id, an unknown id and another form's key answer none; more than VISITS_MAX ids are refused.
+		const ofVisits = async (args: Record<string, unknown>) =>
+			z
+				.array(z.object({ id: z.string(), visit: z.string().optional() }))
+				.parse((await qry("apiRecordsExtra:recordsOfVisits", args, { audit: 0 })).records);
+		expect(await ofVisits({ visits: [ids.vr, ids.vr] })).toEqual([
+			expect.objectContaining({ id: ids.rec, visit: ids.vr }),
+		]);
+		expect(await ofVisits({ visits: [ids.vr], definitionKey: "aba-session-report" })).toHaveLength(
+			1,
+		);
+		expect(await ofVisits({ visits: [ids.vr], definitionKey: "session-feedback" })).toEqual([]);
+		expect(await ofVisits({ visits: [ids.c2, "nope"] })).toEqual([]);
+		const tooMany = result.parse(
+			await callQuery("apiRecordsExtra:recordsOfVisits", {
+				tenant: TENANT,
+				visits: Array.from({ length: 101 }, () => ids.vr),
+			}),
+		);
+		expect(tooMany.ok).toBe(false);
+		await expect(
+			callQuery("apiRecordsExtra:recordsOfVisits", { tenant: TENANT, visits: [ids.vr] }, null),
+		).rejects.toThrow();
 		await mut("apiRecords:deleteRecord", { record: ids.rec });
 		ids.file = id(
 			await mut("apiRecords:addFile", {

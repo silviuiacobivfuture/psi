@@ -82,6 +82,8 @@ const GATES: ReadonlyArray<Gate> = [
 	g("POST", "/reminders/[^/]+/sent", ["reminders_send"], true),
 	g("POST", "/settings/roles/[^/]+", ["roles_edit"], true),
 	g("GET", "/stats", ["reports_view_core"]),
+	// The coordinator's page: the route also asks for the session feedback's view (lib/feedback-review.ts).
+	g("GET", "/feedback", ["leave_approve"]),
 	// Records of no client: an app-wide record scope is what the page itself demands; any record view key gets this far.
 	g("GET", "/records(/[^/]+)?", recordKeys("view")),
 	g(

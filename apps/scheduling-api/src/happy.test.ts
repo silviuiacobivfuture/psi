@@ -424,6 +424,8 @@ const OWN: Record<
 			data: { summary: "second synthetic summary" },
 		}),
 	"records.withoutClient": (w) => olga(w, "GET", "/records-without-client"),
+	"records.ofAppointments": (w) =>
+		olga(w, "GET", `/records-of-appointments?appointments=${w.ids.a1},${w.ids.a2}`),
 	"records.get": (w) => olga(w, "GET", `/records/${w.ids.record}`),
 	"records.update": (w) =>
 		olga(w, "PATCH", `/records/${w.ids.record}`, { data: { summary: "edited synthetic summary" } }),

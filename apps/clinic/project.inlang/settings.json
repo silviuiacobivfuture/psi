@@ -18,7 +18,8 @@
 			"./messages/assistant/{locale}.json",
 			"./messages/lists/{locale}.json",
 			"./messages/roles/{locale}.json",
-			"./messages/availability/{locale}.json"
+			"./messages/availability/{locale}.json",
+			"./messages/feedback/{locale}.json"
 		]
 	}
 }

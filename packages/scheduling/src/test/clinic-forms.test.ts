@@ -4,6 +4,8 @@ import {
 	type FormDefinition,
 	formDefinitionSchema,
 	SEED_FORM_TEMPLATES,
+	SESSION_FEEDBACK,
+	SESSION_FEEDBACK_KEY,
 	validateResponse,
 } from "../clinic";
 import { isPermissionKey, recordResourceFor } from "../permissions";
@@ -113,7 +115,8 @@ describe("the five seeded templates", () => {
 			"risk_factors",
 			"therapeutic_goals",
 		],
-		"session-feedback": ["feedback"],
+		// Its own fields are asserted where it is tested (session-feedback-rules.test.ts).
+		"session-feedback": SESSION_FEEDBACK.fields.map((f) => f.key),
 	};
 
 	it("carry exactly the fields of the old app and of the session feedback, in order", () => {
@@ -122,13 +125,14 @@ describe("the five seeded templates", () => {
 			expect(t.fields.map((f) => f.key)).toEqual(EXPECTED[t.key]);
 	});
 
-	it("are version 1, valid, bilingual, clinical and optional, and governed by a real permission", () => {
+	it("are version 1 (the session feedback 2), valid, bilingual, clinical, optional but its evolution, and governed by a real permission", () => {
 		for (const t of SEED_FORM_TEMPLATES) {
+			const feedback = t.key === SESSION_FEEDBACK_KEY;
 			expect(formDefinitionSchema.safeParse(t).success).toBe(true);
-			expect(t.version).toBe(1);
+			expect(t.version).toBe(feedback ? 2 : 1);
 			for (const f of t.fields) {
 				expect(f.group).toBe("clinical");
-				expect(f.required).toBe(false);
+				expect(f.required).toBe(feedback && f.key === "evolution");
 				expect(f.label.ro.length).toBeGreaterThan(0);
 				expect(f.label.en.length).toBeGreaterThan(0);
 			}
@@ -147,6 +151,7 @@ describe("the five seeded templates", () => {
 			"rating",
 			"table",
 			"text",
+			"yesno",
 		]);
 	});
 });

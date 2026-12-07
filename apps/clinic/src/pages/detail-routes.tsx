@@ -12,6 +12,7 @@ import { PortError } from "../port/port";
 import { type Appointment, PaymentMethodSchema } from "../port/schema";
 import type { ClientRecord } from "../port/schema-clinical";
 import { DetailBody, type DetailData } from "./detail";
+import { mayChangeFeedback } from "./session-feedback-view";
 
 /** The session's feedback, for who may read the custom reports; `null` when they may not (or it cannot be read now). */
 async function feedbackOf(
@@ -87,9 +88,10 @@ async function load(ctx: Ctx, appointment: Appointment): Promise<DetailData> {
 }
 
 async function sheetOf(ctx: Ctx, appointment: Appointment): Promise<string> {
+	const data = await load(ctx, appointment);
 	return await (
 		<DetailBody
-			d={await load(ctx, appointment)}
+			d={data}
 			locale={ctx.locale}
 			rights={{
 				edit: ctx.can.write("appointments_edit"),
@@ -97,6 +99,10 @@ async function sheetOf(ctx: Ctx, appointment: Appointment): Promise<string> {
 				pay: ctx.can.write("payments_create"),
 				money: ctx.can.has("appointments_view_money") || ctx.can.group("money"),
 				feedback: mayWriteFeedback(ctx, appointment),
+				ownFeedback:
+					data.feedback?.find(
+						(r) => mayChangeFeedback(ctx, r) && r.authorSubject === ctx.caps.subject,
+					)?.id ?? null,
 			}}
 		/>
 	).toString();

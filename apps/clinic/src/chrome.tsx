@@ -20,6 +20,7 @@ import { Layout } from "./layout";
 import { orgSettingsOpen, PLATFORM_KEY } from "./lib/areas";
 import type { Ctx } from "./lib/context";
 import { worstFailure } from "./lib/failures";
+import { mayReviewFeedback } from "./lib/feedback-review";
 import { at, type Locale } from "./lib/i18n";
 import { joinRoles } from "./lib/roles-joined";
 import { FailureState } from "./pages/failure";
@@ -40,6 +41,7 @@ export type NavKey =
 	| "reminders"
 	| "settings"
 	| "stats"
+	| "feedback"
 	| "profile"
 	| "me"
 	| "platform";
@@ -250,6 +252,7 @@ export async function Page({
 		can.has("web_requests_view") ? item("requests", m.nav_requests({}, o), "inbox", open) : null,
 		can.has("roster_view") ? item("roster", m.nav_roster({}, o), "briefcase") : null,
 		can.has("reminders_view") ? item("reminders", m.nav_reminders({}, o), "chat") : null,
+		mayReviewFeedback(can) ? item("feedback", m.fr_title({}, o), "file") : null,
 		can.has("reports_view_core") ? item("stats", m.nav_stats({}, o), "chart") : null,
 		settingsAllowed ? item("settings", m.nav_settings({}, o), "settings") : null,
 		can.has(PLATFORM_KEY)
@@ -261,6 +264,7 @@ export async function Page({
 		"floor",
 		"roster",
 		"reminders",
+		"feedback",
 		"stats",
 		"settings",
 		"me",

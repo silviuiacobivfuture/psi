@@ -1,4 +1,4 @@
-import { SEED_FORM_TEMPLATES, validateResponse } from "@psi/scheduling/clinic";
+import { recordAnswers, SEED_FORM_TEMPLATES, validateRecord } from "@psi/scheduling/clinic";
 import { SchedulingApiError } from "@psi/scheduling-sdk";
 import {
 	type ClientNote as ApiNoteSchema,
@@ -133,7 +133,11 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 			throw error;
 		});
 		if (held === undefined) return;
-		if (held.some((f) => f.id === key)) return;
+		// A form the app holds at the template's version or later stays (its owners may have changed it since); one held
+		// at an older version (the session feedback's free text, before its version 2) is replaced once by the template,
+		// which the service keeps as its next version.
+		if (held.some((f) => f.id === key && f.version >= def.version)) return;
+		const fields = def.fields.map((f) => f.key);
 		await api.builder.put({
 			app,
 			kind: "forms",
@@ -141,7 +145,7 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 			name: def.title,
 			body: {
 				kind: def.kind === "report" ? "session_report" : "questionnaire",
-				fields: def.fields.map((f) => f.key),
+				fields,
 			},
 		});
 	}
@@ -155,6 +159,7 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 			formVersion: r.formVersion,
 			appointmentId: r.appointmentId ?? null,
 			status: status === "draft" ? "draft" : "final",
+			authorSubject: r.authorSubject,
 			authorName: who.get(r.authorSubject) ?? r.authorSubject,
 			createdAt: stamp(r.createdAt, tz),
 			updatedAt: stamp(r.updatedAt, tz),
@@ -162,13 +167,22 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 		};
 	}
 
-	/** A final record must satisfy its form (the engine's own check); a draft may be incomplete but not wrong. */
-	function checked(formKey: string, data: Record<string, unknown>, final: boolean): void {
+	/**
+	 * The answers a record keeps (`recordAnswers`), once they satisfy its form (the engine's own check, with the rules
+	 * between its fields); a draft may be incomplete but not wrong.
+	 */
+	function checked(
+		formKey: string,
+		raw: Record<string, unknown>,
+		final: boolean,
+	): Record<string, unknown> {
 		const def = template(formKey);
-		if (def === undefined) return;
-		const res = validateResponse(def, data);
+		if (def === undefined) return raw;
+		const data = recordAnswers(def, raw);
+		const res = validateRecord(def, data);
 		if (!res.ok && res.problems.some((p) => final || p.code !== "required"))
 			throw new PortError("invalid", res.problems.map((p) => `${p.field}:${p.code}`).join(","));
+		return data;
 	}
 
 	return {
@@ -274,6 +288,31 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 				]);
 				return list.map((r) => recordOf(r, tz, who));
 			}),
+		recordsOfAppointments: (
+			app: AppSlug,
+			appointmentIds: ReadonlyArray<string>,
+			formKey?: string,
+		): Promise<ClientRecord[]> =>
+			run(async () => {
+				const ids = [...new Set(appointmentIds)];
+				if (ids.length === 0) return [];
+				const batches: string[][] = [];
+				for (let at = 0; at < ids.length; at += MAX_IDS) batches.push(ids.slice(at, at + MAX_IDS));
+				const [tz, who, answers] = await Promise.all([
+					sdk.zone(app),
+					names(app),
+					Promise.all(
+						batches.map((batch) =>
+							api.records.ofAppointments({
+								app,
+								appointments: batch.join(","),
+								...(formKey === undefined ? {} : { form: formKey }),
+							}),
+						),
+					),
+				]);
+				return answers.flatMap((a) => a.items.map((r) => recordOf(r, tz, who)));
+			}),
 		record: (app: AppSlug, id: string): Promise<ClientRecord | null> =>
 			run(async () => {
 				const [tz, who] = await Promise.all([sdk.zone(app), names(app)]);
@@ -292,7 +331,7 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 		): Promise<ClientRecord> =>
 			run(async () => {
 				const status = input.status ?? "draft";
-				checked(input.formKey, input.data, status === "final");
+				const data = checked(input.formKey, input.data, status === "final");
 				await ensureForm(app, input.formKey);
 				const tz = await sdk.zone(app);
 				const made = await api.records.create({
@@ -300,7 +339,7 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 					id: clientId,
 					formId: input.formKey,
 					...(input.appointmentId == null ? {} : { appointmentId: input.appointmentId }),
-					data: { ...input.data, [STATUS_KEY]: status },
+					data: { ...data, [STATUS_KEY]: status },
 				});
 				// The create answers a summary (no content): the record is read back as the person will see it.
 				const full = await api.records.get({ app, id: made.id });
@@ -313,8 +352,7 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 				if (patch.appointmentId !== undefined && patch.appointmentId !== held.appointmentId)
 					throw new PortError("invalid", "a record is not moved to another appointment");
 				const status = patch.status ?? held.status;
-				const data = patch.data ?? held.data;
-				checked(held.formKey, data, status === "final");
+				const data = checked(held.formKey, patch.data ?? held.data, status === "final");
 				await api.records.update({ app, id, data: { ...data, [STATUS_KEY]: status } });
 				return recordOf(await api.records.get({ app, id }), tz, who);
 			}),

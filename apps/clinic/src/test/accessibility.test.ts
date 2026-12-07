@@ -38,6 +38,10 @@ const SCREENS = [
 	"/more",
 	"/records",
 	"/records/r3",
+	// The session feedback (INBUNATATI-4): the form, the coordinator's page, the history under „Fișe”.
+	"/clients/c1/records/new?form=session-feedback",
+	"/feedback?from=2026-11-16",
+	"/clients/c1/records",
 ] as const;
 
 const VIEWPORTS = [

@@ -112,6 +112,8 @@ export const ClientRecordSchema = z.object({
 	formVersion: z.number().int().positive(),
 	appointmentId: z.string().nullable(),
 	status: RecordStatusSchema,
+	/** Who wrote it: a session's feedback is changed only by its author (or whoever holds the edit for everyone). */
+	authorSubject: z.string(),
 	authorName: z.string(),
 	createdAt: z.string(),
 	updatedAt: z.string(),

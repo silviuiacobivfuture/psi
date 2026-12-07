@@ -31,6 +31,7 @@ import {
 	countedPage,
 	DateKey,
 	Id,
+	IdList,
 	IdParam,
 	NumberedQuery,
 	Ok,
@@ -217,6 +218,21 @@ export const OPERATION_ROUTES = [
 		params: AppParam,
 		query: PageQuery,
 		response: page(RecordFull),
+		permission: {
+			key: "record:dynamic",
+			target: { kind: "dynamic", type: "sched_record", candidates: recordKeys("view") },
+		},
+	}),
+	route({
+		id: "records.ofAppointments",
+		method: "GET",
+		path: "/v1/apps/:app/records-of-appointments",
+		side: "team",
+		summary:
+			"The records written for these appointments (a day's session feedback), narrowed by form; only those the caller may read, each read audited",
+		params: AppParam,
+		query: z.object({ appointments: IdList, form: Id.optional() }),
+		response: z.object({ items: z.array(RecordFull) }),
 		permission: {
 			key: "record:dynamic",
 			target: { kind: "dynamic", type: "sched_record", candidates: recordKeys("view") },
