@@ -33,15 +33,11 @@ describe("preferences: defaults", () => {
 			email: true,
 			whatsapp: false,
 		});
-		// The two-hour reminder is a push by default; its e-mail waits until it is chosen.
-		expect(apply(entry("reminder.two_hours", "client"), undefined).channels).toEqual({
-			in_app: false,
-			push: true,
-			email: false,
-			whatsapp: false,
-		});
-		expect(apply(entry("reminder.two_hours", "client"), undefined).suppressed).toEqual({
-			email: "preference",
+		// The owners' daily numbers go by e-mail by default; the bell waits until it is chosen.
+		expect(apply(entry("digest.owner_daily", "owners"), undefined).channels.in_app).toBe(false);
+		expect(apply(entry("digest.owner_daily", "owners"), undefined).channels.email).toBe(true);
+		expect(apply(entry("digest.owner_daily", "owners"), undefined).suppressed).toEqual({
+			in_app: "preference",
 		});
 	});
 	it("an empty set of choices is the same as none", () => {
@@ -59,8 +55,8 @@ describe("preferences: choices by kind and channel", () => {
 		expect(apply(entry("appointment.moved", "client"), prefs).channels.push).toBe(true);
 	});
 	it("turns a channel ON that the default leaves off", () => {
-		const prefs: Prefs = { channels: { reminders: { email: true } }, quietHours: null };
-		expect(apply(entry("reminder.two_hours", "client"), prefs).channels.email).toBe(true);
+		const prefs: Prefs = { channels: { digests: { in_app: true } }, quietHours: null };
+		expect(apply(entry("digest.owner_daily", "owners"), prefs).channels.in_app).toBe(true);
 	});
 	it("everything off leaves nothing to send", () => {
 		const prefs: Prefs = {

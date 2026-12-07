@@ -33,7 +33,6 @@ export const EVENT_IDS = [
 	"leave.declined",
 	"payment.recorded",
 	"assistant.action_done",
-	"reminder.two_hours",
 	"feedback.requested",
 	"account.invite",
 	"account.invite_existing",

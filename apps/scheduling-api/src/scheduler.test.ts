@@ -75,37 +75,46 @@ describe("reminders", () => {
 			}),
 		]);
 	});
-	it("two hours before, a nudge, once", async () => {
+	it("the day before is the only reminder: in the hours before the session nothing more is queued or claimed", async () => {
 		const start = NOW + 5 * DAY;
 		const id = await book(start);
 		const s = scheduler();
-		w.clock.now = start - 3 * HOUR;
-		await s.tick();
-		expect(events("reminder.two_hours", id)).toHaveLength(0);
-		w.clock.now = start - 2 * HOUR + 1000;
-		await s.tick();
-		await s.tick();
-		expect(events("reminder.two_hours", id)).toHaveLength(1);
-	});
-	it("a session booked the day before is its own notice: no day-before reminder follows the confirmation, the nudge still comes", async () => {
-		const start = NOW + 20 * HOUR;
-		const id = await book(start);
-		const s = scheduler();
-		for (const t of [NOW, start - 5 * HOUR, start - 1.5 * HOUR]) {
+		for (let t = start - 24 * HOUR + 1000; t < start; t += HOUR / 4) {
 			w.clock.now = t;
 			await s.tick();
 		}
-		expect(events("reminder.day_before", id)).toHaveLength(0);
-		expect(events("reminder.two_hours", id)).toHaveLength(1);
+		const about = calls.filter((c) => c.payload.appointmentId === id);
+		expect(about.map((c) => c.event)).toEqual(["reminder.day_before"]);
+		expect(calls.some((c) => /two_hours|soon/.test(c.event))).toBe(false);
+		// Nothing written for a second reminder either: the one claim on this session is the day-before one.
+		const claims = (await w.store.keyed.list("psizone", "tick", { limit: 1000 })).map((e) => e.key);
+		expect(claims.filter((k) => k.includes(id))).toEqual([
+			expect.stringMatching(new RegExp(`/day_before/${id}-${start}$`)),
+		]);
 	});
-	it("a session booked less than three hours ahead gets neither", async () => {
+	it("a session booked the day before is its own notice: no reminder follows the confirmation, not even in its last hours", async () => {
+		const start = NOW + 20 * HOUR;
+		const id = await book(start);
+		const s = scheduler();
+		for (const t of [
+			NOW,
+			start - 5 * HOUR,
+			start - 2 * HOUR + 1000,
+			start - 1.5 * HOUR,
+			start - 60_000,
+		]) {
+			w.clock.now = t;
+			await s.tick();
+		}
+		expect(calls.filter((c) => c.payload.appointmentId === id)).toEqual([]);
+	});
+	it("a session booked an hour ahead gets no reminder", async () => {
 		const start = NOW + 2 * HOUR;
 		const id = await book(start);
 		const s = scheduler();
 		w.clock.now = start - HOUR;
 		await s.tick();
-		expect(events("reminder.day_before", id)).toHaveLength(0);
-		expect(events("reminder.two_hours", id)).toHaveLength(0);
+		expect(calls.filter((c) => c.payload.appointmentId === id)).toEqual([]);
 	});
 	it("a client with no e-mail is not mailed: the desk is told, once, to reach them another way", async () => {
 		const bare = String(
@@ -128,7 +137,9 @@ describe("reminders", () => {
 		]);
 		w.clock.now = start - HOUR;
 		await s.tick();
-		expect(events("reminder.two_hours", id)).toHaveLength(0);
+		expect(calls.filter((c) => c.payload.appointmentId === id).map((c) => c.event)).toEqual([
+			"reminder.failed",
+		]);
 	});
 	it("a cancelled, deleted or client-less booking is not reminded", async () => {
 		const start = NOW + 5 * DAY;

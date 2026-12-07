@@ -68,16 +68,8 @@ describe("the translators, through the real adapter", () => {
 	it("a cancelled visit is not reminded, and a missing one is ignored", async () => {
 		await as("olga", "POST", `/appointments/${w.ids.a1}/cancel`, { reason: "synthetic" });
 		await tell("reminder.day_before", { appointmentId: w.ids.a1 });
-		await tell("reminder.two_hours", { appointmentId: w.ids.a1 });
-		await tell("reminder.two_hours", { appointmentId: "gone-gone-gone" });
+		await tell("reminder.day_before", { appointmentId: "gone-gone-gone" });
 		expect(calls).toEqual([]);
-	});
-	it("the two-hour nudge goes to the client with the visit's facts", async () => {
-		await tell("reminder.two_hours", { appointmentId: w.ids.a2 });
-		expect(calls[0]).toMatchObject({
-			event: "reminder.two_hours",
-			payload: { appointmentId: w.ids.a2, serviceName: "Evaluare" },
-		});
 	});
 	it("a report waiting goes to the therapist of the visit, with who and when and nothing of the client's health", async () => {
 		await tell("record.todo", { appointmentId: w.ids.a1 });

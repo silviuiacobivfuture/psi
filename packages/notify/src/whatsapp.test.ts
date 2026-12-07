@@ -103,11 +103,7 @@ describe("the WhatsApp channel in a delivery's channels", () => {
 	});
 
 	it("is never added to a notification whose entry does not offer it", () => {
-		for (const event of [
-			"reminder.two_hours",
-			"appointment.confirmed",
-			"account.invite",
-		] as const) {
+		for (const event of ["appointment.moved", "appointment.confirmed", "account.invite"] as const) {
 			const a = applyPrefs({
 				...base,
 				entry: entry(event),
@@ -192,7 +188,6 @@ describe("the catalogue's WhatsApp entries", () => {
 describe("a client's reminder never carries the therapist", () => {
 	it.each([
 		"reminder.day_before",
-		"reminder.two_hours",
 	] as const)("%s drops the therapist's name from its payload, whatever the caller passed", (event) => {
 		const parsed = PAYLOADS[event].parse(SAMPLES[event]);
 		expect(SAMPLES[event]).toHaveProperty("practitionerName");

@@ -46,7 +46,6 @@ export const SAMPLES: Readonly<Record<EventId, Record<string, unknown>>> = {
 		summary: "Am mutat 3 programări.",
 		openPath: "/calendar",
 	},
-	"reminder.two_hours": { ...appointment, icsUrl: "https://clinic.example/ics/t1" },
 	"reminder.failed": { ...appointment, reason: "no_contact" },
 	"feedback.requested": { ...appointment, feedbackUrl: "https://psizone.example/feedback/t1" },
 	"account.invite": {

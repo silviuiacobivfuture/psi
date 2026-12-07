@@ -57,9 +57,4 @@ export const CLIENT_WORDS = {
 		body: m.reminder_day_before_client_body,
 		cta: m.reminder_day_before_client_cta,
 	},
-	reminder_two_hours_client: {
-		subject: m.reminder_two_hours_client_subject,
-		body: m.reminder_two_hours_client_body,
-		cta: m.reminder_two_hours_client_cta,
-	},
 } as const;
