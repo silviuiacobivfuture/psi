@@ -9,3 +9,23 @@
     is_superuser: false
     # its members are rosters.yaml's (the roster fills this list)
     users: []
+# The clinic's own groups (owner of the clinic, ACCES-2, 2026-12-07): access is given by group, so a new
+# colleague is one line in ../rosters.yaml. Neither opens anything of money (subscriptions, invoices,
+# payments), the mail administration, the settings or the technical applications: their one door
+# is the production Programări (clients/blueprints-clinic-prod.yaml binds both) and their mail
+# (app-mail-user, by roster). What each may do inside Programări is its role there: Terapeut for
+# Terapeuți, Administrativ for Administrativ (roles are the clinic's data, in the console).
+- model: authentik_core.group
+  identifiers:
+    name: Terapeuți
+  attrs:
+    is_superuser: false
+    # its members are rosters.yaml's (the roster fills this list)
+    users: []
+- model: authentik_core.group
+  identifiers:
+    name: Administrativ
+  attrs:
+    is_superuser: false
+    # its members are rosters.yaml's (the roster fills this list; nobody until the clinic opens it)
+    users: []

@@ -101,3 +101,28 @@ data:
           negate: false
           enabled: true
           order: 1
+      # The clinic's own groups (slots/groups.yaml; ACCES-3, 2026-12-07): the therapists and the
+      # administrative colleague open the production console. What they may do there is their role in
+      # it (Terapeut, Administrativ), never this door. The groups exist first: psi-groups is applied
+      # before the clinic's blueprint names them.
+      - model: authentik_blueprints.metaapplyblueprint
+        attrs:
+          identifiers:
+            name: psi-groups
+          required: false
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, clinic-prod]]
+          group: !Find [authentik_core.group, [name, Terapeuți]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 2
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, clinic-prod]]
+          group: !Find [authentik_core.group, [name, Administrativ]]
+        attrs:
+          negate: false
+          enabled: true
+          order: 3

@@ -52,6 +52,58 @@
     email: psizone.srl@icloud.com
     type: internal
     is_active: true
+# The clinic's therapists and its administrative colleague (owner of the clinic, ACCES-1/2,
+# 2026-12-07): each her own account and her own <first name>.<last name>@psizone.ro inbox (two are
+# called Nicoleta, so the whole name, as the clinic asked). Their recovery address is the
+# company's, as Iuliana's is, until each gives a private one. Created only and active, with no
+# password: a person signs in only once she set one through the link an administrator mints for her,
+# and only Nicoleta Năfureanu's is minted before the clinic has checked what she sees (ACCES-5).
+# What each may open is her groups': Terapeuți or Administrativ (slots/groups.yaml, ../rosters.yaml).
+- model: authentik_core.user
+  state: created
+  identifiers:
+    username: nicoleta.nafureanu
+  attrs:
+    name: Nicoleta Năfureanu
+    email: psizone.srl@icloud.com
+    type: internal
+    is_active: true
+- model: authentik_core.user
+  state: created
+  identifiers:
+    username: nicoleta.hancu
+  attrs:
+    name: Nicoleta Hâncu
+    email: psizone.srl@icloud.com
+    type: internal
+    is_active: true
+- model: authentik_core.user
+  state: created
+  identifiers:
+    username: irina.pavel
+  attrs:
+    name: Irina Pavel
+    email: psizone.srl@icloud.com
+    type: internal
+    is_active: true
+- model: authentik_core.user
+  state: created
+  identifiers:
+    username: georgiana.gheorghita
+  attrs:
+    name: Georgiana Gheorghiță
+    email: psizone.srl@icloud.com
+    type: internal
+    is_active: true
+- model: authentik_core.user
+  state: created
+  identifiers:
+    username: catalina.dragan
+  attrs:
+    name: Cătălina Drăgan
+    email: psizone.srl@icloud.com
+    type: internal
+    is_active: true
 # SIGN-IN NAME AND MAILBOX (owner, 2026-11-12), one entry per person, attributes only
 # (the people above are `state: created` and never rewritten; `attributes` is written
 # whole, so every key a person carries is listed here):
@@ -100,6 +152,46 @@
       upn: iuliana@psizone.ro
       mail_address: iuliana@psizone.ro
       mail_account: iuliana
+- model: authentik_core.user
+  identifiers:
+    username: nicoleta.nafureanu
+  attrs:
+    attributes:
+      upn: nicoleta.nafureanu@psizone.ro
+      mail_address: nicoleta.nafureanu@psizone.ro
+      mail_account: nicoleta.nafureanu
+- model: authentik_core.user
+  identifiers:
+    username: nicoleta.hancu
+  attrs:
+    attributes:
+      upn: nicoleta.hancu@psizone.ro
+      mail_address: nicoleta.hancu@psizone.ro
+      mail_account: nicoleta.hancu
+- model: authentik_core.user
+  identifiers:
+    username: irina.pavel
+  attrs:
+    attributes:
+      upn: irina.pavel@psizone.ro
+      mail_address: irina.pavel@psizone.ro
+      mail_account: irina.pavel
+- model: authentik_core.user
+  identifiers:
+    username: georgiana.gheorghita
+  attrs:
+    attributes:
+      upn: georgiana.gheorghita@psizone.ro
+      mail_address: georgiana.gheorghita@psizone.ro
+      mail_account: georgiana.gheorghita
+- model: authentik_core.user
+  identifiers:
+    username: catalina.dragan
+  attrs:
+    attributes:
+      upn: catalina.dragan@psizone.ro
+      mail_address: catalina.dragan@psizone.ro
+      mail_account: catalina.dragan
 # Adrian (the clinic's practitioner; owner, 2026-11-24: no account on the estate without an
 # @psizone.ro identity, and every one keeps a recovery address). His existing account, created
 # 2026-11-14 as `ady_rar`, is renamed `adrian`; its `email` stays his recovery address and its
