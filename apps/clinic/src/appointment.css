@@ -119,6 +119,12 @@
 	width: 84px;
 	text-align: right;
 }
+/* The typed duration and its unit wrap as one. */
+.ed-chip__own {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+}
 .ed-check,
 .ed-choice {
 	display: flex;
@@ -167,11 +173,21 @@
 	gap: var(--space-2);
 	color: var(--ink);
 }
+/* The save bar sits on the panel's very bottom edge: it covers the panel's own bottom padding too, so the form never
+   shows through underneath it while it scrolls. */
 .ed-actions {
 	position: sticky;
-	bottom: 0;
-	padding: var(--space-3) 0;
+	bottom: calc(-1 * (var(--space-4) + env(safe-area-inset-bottom)));
+	z-index: 1;
+	margin-bottom: calc(-1 * (var(--space-4) + env(safe-area-inset-bottom)));
+	padding: var(--space-3) 0 calc(var(--space-3) + var(--space-4) + env(safe-area-inset-bottom));
+	border-top: 1px solid var(--line);
 	background: var(--surface-1);
+}
+/* A tick beside a field stands level with the field, not with its label. */
+.ed-grid2 > .ed-check {
+	align-items: center;
+	min-height: var(--adm-touch);
 }
 
 /* Details */

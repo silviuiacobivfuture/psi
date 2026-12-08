@@ -182,6 +182,8 @@ export interface PageProps {
 	palette?: ReadonlyArray<PaletteItem>;
 	/** No floating "new appointment" button: a screen with its own sticky save bar (the form filler). */
 	noFab?: boolean;
+	/** The day the floating "new appointment" opens on (the calendar's day in view); today when absent. */
+	newOn?: string;
 	/** The calendar: the navigation starts as a rail so the columns fill the screen. */
 	wide?: boolean;
 	/** The page offers "full screen" (the calendar): the saved choice is read from the `adm-full` cookie. */
@@ -207,6 +209,7 @@ export async function Page({
 	overlays,
 	palette,
 	noFab,
+	newOn,
 	wide,
 	canvas,
 	fullscreen,
@@ -311,7 +314,9 @@ export async function Page({
 				user={{ name: ctx.person.name, email: ctx.person.email }}
 				labels={labels(locale)}
 				newAppointmentHref={
-					can.write("appointments_create") && noFab !== true ? "/calendar?new=1" : undefined
+					can.write("appointments_create") && noFab !== true
+						? `/calendar?new=1${newOn === undefined ? "" : `&date=${newOn}`}`
+						: undefined
 				}
 				rail={railPreferenceFrom(getCookie(ctx.c, "adm-rail")) ?? wide === true}
 				canvas={canvas === true}

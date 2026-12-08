@@ -179,7 +179,6 @@
 	"cl_gate_reason": "Why you book anyway (required)",
 	"cl_gate_need_reason": "Write why you book this client despite the flag. Nothing was saved.",
 	"cl_gate_refused": "This client is blocked and you may not override. Nothing was saved.",
-	"cl_err_room": "This service needs a room of its own kind (for example a neuro room for neurofeedback).",
 	"ac_client_clear_contact": "Clear the phone or e-mail",
 	"cl_clear_phone": "Clear the phone",
 	"cl_clear_email": "Clear the e-mail",

@@ -251,6 +251,22 @@ describe.each(
 				deviceIds: [device],
 			});
 		});
+		it("a null room category clears it (any room); leaving it out keeps it", async () => {
+			const made = ok(
+				await as("olga", "POST", "/services", body({ roomCategory: "therapy", roomIds: [room] })),
+				"service",
+			);
+			const kept = await as("olga", "PATCH", `/services/${made.id}`, { durationMinutes: 40 });
+			expect(kept.json).toMatchObject({ roomCategory: "therapy", durationMinutes: 40 });
+			const cleared = await as("olga", "PATCH", `/services/${made.id}`, { roomCategory: null });
+			expect(cleared.status).toBe(200);
+			expect(cleared.json).not.toHaveProperty("roomCategory");
+			expect(cleared.json).toMatchObject({ roomIds: [room], durationMinutes: 40 });
+			const listed = (await list("/services")).find((s) => s.id === made.id);
+			expect(listed).not.toHaveProperty("roomCategory");
+			expect(listed).toMatchObject({ roomIds: [room] });
+			await refused(() => as("olga", "PATCH", `/services/${made.id}`, { roomCategory: "" }), 400);
+		});
 		it("is refused for an unknown room, device or practitioner, on create and on change", async () => {
 			await refused(() => as("olga", "POST", "/services", body({ roomIds: ["nope"] })), 400);
 			await refused(() => as("olga", "POST", "/services", body({ deviceIds: ["nope"] })), 400);

@@ -17,7 +17,10 @@ import type { BlacklistEntry } from "../port/schema-clinical";
 import { initials } from "./appt-tile";
 import { BlacklistBadge } from "./client-flags";
 
-const bind = (k: string): Record<string, string> => ({ [`data-bind:ed.${k}`]: "" });
+/** The signal as the attribute's VALUE: HTML lowercases attribute names, so `data-bind:ed.nName` would bind `ed.nname`. */
+const bind = (k: string): Record<string, string> => ({
+	"data-bind": `ed.${k}`,
+});
 const quote = (s: string): string => JSON.stringify(s);
 
 /** Who matches what was typed: a monogram, the name, the phone. One tap chooses. */
@@ -133,7 +136,11 @@ export function ConflictPanel({
 					{conflicts.map((c) => (
 						<li key={`${c.columnId}-${c.appointmentId}`}>
 							{m.ap_busy(
-								{ who: names([c.columnId], columns), from: hhmm(c.startMin), to: hhmm(c.endMin) },
+								{
+									who: names([c.columnId], columns),
+									from: hhmm(c.startMin),
+									to: hhmm(c.endMin),
+								},
 								o,
 							)}
 						</li>

@@ -23,7 +23,10 @@ async function open(
 	opts: { width?: number; theme?: "light" | "dark"; hasTouch?: boolean } = {},
 ): Promise<{ page: Page; done: () => Promise<void> }> {
 	const context = await browser.newContext({
-		viewport: { width: opts.width ?? 1280, height: (opts.width ?? 1280) < 600 ? 812 : 900 },
+		viewport: {
+			width: opts.width ?? 1280,
+			height: (opts.width ?? 1280) < 600 ? 812 : 900,
+		},
 		colorScheme: opts.theme ?? "light",
 		...(opts.hasTouch === undefined ? {} : { hasTouch: opts.hasTouch }),
 	});
@@ -43,6 +46,10 @@ const axe = async (page: Page): Promise<string[]> => {
 };
 
 const DAY = "/calendar?date=2026-11-17";
+
+/** The editor's select under a label (a select's accessible name also carries its chosen option, so not by label). */
+const field = (page: Page, label: string) =>
+	page.locator(`#editor-body label.adm-field:has(> span:text-is("${label}")) select`);
 
 /** The panel moves focus into itself shortly after it opens: that is what makes Escape work. */
 const focusInside = (page: Page): Promise<unknown> =>
@@ -81,7 +88,9 @@ describe("creating, the way a person does", () => {
 		expect(await page.inputValue('#editor-body input[type="time"]')).toBe(time);
 		expect(
 			await page
-				.locator("#editor-body select", { has: page.locator('option[value="p2"]') })
+				.locator("#editor-body select", {
+					has: page.locator('option[value="p2"]'),
+				})
 				.first()
 				.inputValue(),
 		).toBe("p2");
@@ -145,6 +154,161 @@ describe("creating, the way a person does", () => {
 		expect(
 			await page.getByRole("button", { name: "60", exact: true }).getAttribute("aria-pressed"),
 		).toBe("true");
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+		).toBeLessThanOrEqual(0);
+		await done();
+	});
+});
+
+describe("a new client, made right in the appointment window", () => {
+	for (const width of [375, 1280]) {
+		it(`${width}px: the typed name, phone and guardian become the client, and the appointment is theirs`, async () => {
+			const { page, done } = await open(DAY, { width, hasTouch: width < 600 });
+			if (width < 600) await page.locator(".adm-fab").click();
+			else await page.getByRole("button", { name: "Programare", exact: true }).click();
+			await page.waitForSelector("#editor-body", { state: "visible" });
+			await page.getByRole("button", { name: "Client nou" }).click();
+			await page.waitForSelector(".ed-newc", { state: "visible" });
+			await page.locator(".ed-newc input").nth(0).fill("Maria Testescu");
+			await page.locator(".ed-newc input").nth(1).fill("0722 111 222");
+			await page.locator(".ed-newc input").nth(2).fill("Ion Testescu");
+			const before = (await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments
+				.length;
+			await page.getByRole("button", { name: "Adaugă programarea" }).click();
+			await expect
+				.poll(
+					async () =>
+						(await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments.length,
+					{ timeout: 8000 },
+				)
+				.toBe(before + 1);
+			const day = (await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments;
+			expect(day.length).toBe(before + 1);
+			const made = (await live.port.clients("psizone", "current", "Testescu"))[0];
+			expect(made?.name).toBe("Maria Testescu");
+			expect(made?.phone?.replace(/\s/g, "")).toBe("0722111222");
+			expect(day.some((a) => a.clientId === made?.id)).toBe(true);
+			await done();
+		});
+	}
+
+	it("a chosen client is saved with paid-now and its method as picked", async () => {
+		const { page, done } = await open(DAY, { width: 375, hasTouch: true });
+		await page.locator(".adm-fab").click();
+		await page.waitForSelector("#editor-body", { state: "visible" });
+		await page.fill('#editor-body input[type="search"]', "Ioana");
+		await page.locator(".ed-client").first().click();
+		await page.waitForSelector(".ed-chosen strong");
+		await page.locator('#editor-body input[type="time"]').fill("07:05");
+		await page.getByLabel("Încasează acum").check();
+		const before = (await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments
+			.length;
+		await page.getByRole("button", { name: "Adaugă programarea" }).click();
+		await expect
+			.poll(
+				async () =>
+					(await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments.length,
+				{ timeout: 8000 },
+			)
+			.toBe(before + 1);
+		await done();
+	});
+});
+
+describe("the cabinet is the receptionist's choice", () => {
+	it("every bookable cabinet is offered, and a neurofeedback session saves in the cabinet chosen", async () => {
+		const { page, done } = await open(DAY);
+		await page.getByRole("button", { name: "Programare", exact: true }).click();
+		await page.waitForSelector("#editor-body", { state: "visible" });
+		const cabinet = field(page, "Cabinet");
+		const offered = await cabinet
+			.locator("option")
+			.evaluateAll((os) => os.map((x) => (x as HTMLOptionElement).value).filter((v) => v !== ""));
+		const rooms = (await live.port.columns("psizone")).filter(
+			(c) => c.kind === "room" && c.active !== false && c.bookable !== false,
+		);
+		expect(offered).toEqual(rooms.map((r) => r.id));
+		const therapy = rooms.find((r) => r.category !== "neuro");
+		expect(therapy).toBeDefined();
+		await page.fill('#editor-body input[type="search"]', "Ioana");
+		await page.locator(".ed-client").first().click();
+		await page.waitForSelector(".ed-chosen strong");
+		await field(page, "Serviciu").selectOption({
+			label: "Neurofeedback · 45 min",
+		});
+		await page.locator('#editor-body input[type="time"]').fill("07:10");
+		await cabinet.selectOption(therapy?.id ?? "");
+		const before = (await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments;
+		await page.getByRole("button", { name: "Adaugă programarea" }).click();
+		await expect
+			.poll(
+				async () =>
+					(await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments.length,
+				{ timeout: 8000 },
+			)
+			.toBe(before.length + 1);
+		const after = (await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments;
+		const made = after.find((a) => !before.some((b) => b.id === a.id));
+		expect(made?.serviceId).toBe("s3");
+		expect(made?.resourceIds).toContain(therapy?.id);
+		await done();
+	});
+
+	it("with no cabinet chosen the session still saves", async () => {
+		const { page, done } = await open(DAY);
+		await page.getByRole("button", { name: "Programare", exact: true }).click();
+		await page.waitForSelector("#editor-body", { state: "visible" });
+		await page.fill('#editor-body input[type="search"]', "Ioana");
+		await page.locator(".ed-client").first().click();
+		await page.waitForSelector(".ed-chosen strong");
+		await field(page, "Serviciu").selectOption({
+			label: "Neurofeedback · 45 min",
+		});
+		await page.locator('#editor-body input[type="time"]').fill("07:10");
+		await field(page, "Cabinet").selectOption("");
+		const before = (await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments
+			.length;
+		await page.getByRole("button", { name: "Adaugă programarea" }).click();
+		await expect
+			.poll(
+				async () =>
+					(await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments.length,
+				{ timeout: 8000 },
+			)
+			.toBe(before + 1);
+		await done();
+	});
+});
+
+describe("phone layout of the appointment window", () => {
+	it("375px: the save bar closes the sheet's bottom edge while it scrolls, and the tick stands level with the price", async () => {
+		const { page, done } = await open(DAY, { width: 375, hasTouch: true });
+		await page.locator(".adm-fab").click();
+		await page.waitForSelector("#editor-body", { state: "visible" });
+		await page.waitForTimeout(400);
+		const panel = page.locator(".adm-sheet__panel", {
+			has: page.locator("#editor-body"),
+		});
+		for (const y of [0, 600, 100000]) {
+			await panel.evaluate((p, to) => p.scrollTo(0, to), y);
+			await page.waitForTimeout(100);
+			const gap = await panel.evaluate((p) => {
+				const bar = p.querySelector(".ed-actions")?.getBoundingClientRect();
+				return bar === undefined ? -1 : Math.abs(p.getBoundingClientRect().bottom - bar.bottom);
+			});
+			expect(gap, `scrolled to ${y}`).toBeLessThanOrEqual(1);
+		}
+		const level = await page.evaluate(() => {
+			const tick = document
+				.querySelector("#editor-body .ed-grid2 > .ed-check input")
+				?.getBoundingClientRect();
+			const price = document.querySelector("#editor-body .pk__amount")?.getBoundingClientRect();
+			return tick === undefined || price === undefined
+				? 99
+				: Math.abs(tick.top + tick.height / 2 - (price.top + price.height / 2));
+		});
+		expect(level).toBeLessThanOrEqual(3);
 		expect(
 			await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
 		).toBeLessThanOrEqual(0);

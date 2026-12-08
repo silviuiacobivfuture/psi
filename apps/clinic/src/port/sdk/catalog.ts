@@ -77,7 +77,12 @@ export function catalogGroup(sdk: SdkContext) {
 				const saved =
 					id === null
 						? await api.people.create({ app, ...body })
-						: await api.people.update({ app, id, ...body, active: p.data.active });
+						: await api.people.update({
+								app,
+								id,
+								...body,
+								active: p.data.active,
+							});
 				return personColumn(saved, p.data.colour - 1);
 			}),
 
@@ -131,13 +136,26 @@ export function catalogGroup(sdk: SdkContext) {
 					roomIds: s.data.roomIds,
 					deviceIds: s.data.deviceIds,
 					...(s.data.category === undefined ? {} : { category: s.data.category }),
-					...(s.data.roomCategory === null ? {} : { roomCategory: s.data.roomCategory }),
 				};
 				const modes = [...shared.modes];
 				const saved =
 					id === null
-						? await api.services.create({ app, slug: slugOf(s.data.name), ...shared, modes })
-						: await api.services.update({ app, id, ...shared, modes, active: s.data.active });
+						? await api.services.create({
+								app,
+								slug: slugOf(s.data.name),
+								...shared,
+								modes,
+								...(s.data.roomCategory === null ? {} : { roomCategory: s.data.roomCategory }),
+							})
+						: // "Any room" is said as null, so a category chosen before is cleared, not kept.
+							await api.services.update({
+								app,
+								id,
+								...shared,
+								modes,
+								active: s.data.active,
+								roomCategory: s.data.roomCategory,
+							});
 				// The price has its own route (and its own permission): only said when there is one to say.
 				const priced =
 					s.data.priceBani === null

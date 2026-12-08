@@ -217,9 +217,11 @@ export const ServiceCreate = ServiceBase.extend({
 	practitionerIds: ServiceBase.shape.practitionerIds.default([]),
 });
 // A patch carries no defaults: an absent field is left alone, never reset.
-export const ServicePatch = ServiceBase.omit({ slug: true })
-	.partial()
-	.extend({ active: z.boolean().optional() });
+export const ServicePatch = ServiceBase.omit({ slug: true }).partial().extend({
+	active: z.boolean().optional(),
+	/** `null` clears it: the service goes in any room. */
+	roomCategory: ServiceBase.shape.roomCategory.unwrap().nullable().optional(),
+});
 export const ServicePrice = Prices;
 
 export const ClientStatus = z.enum(["active", "archived", "deleted"]);
