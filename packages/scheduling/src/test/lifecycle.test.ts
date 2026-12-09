@@ -99,10 +99,14 @@ describe("what blocks a calendar", () => {
 
 describe("reminders, retention, codes and contact", () => {
 	it("reminds only confirmed appointments, and never in the past", () => {
-		const start = NOW + 3 * 60 * MIN;
+		const start = NOW + 30 * 60 * MIN;
 		expect(remindersFor({ reference: "R", start, status: "requested" }, NOW)).toEqual([]);
 		const due = remindersFor({ reference: "R", start, status: "confirmed" }, NOW);
-		expect(due.map((r) => r.leadMinutes)).toEqual([120]);
+		expect(due.map((r) => r.leadMinutes)).toEqual([24 * 60]);
+		// Three hours ahead the day-before moment has passed, and there is no shorter reminder to take its place.
+		expect(
+			remindersFor({ reference: "R", start: NOW + 3 * 60 * MIN, status: "confirmed" }, NOW),
+		).toEqual([]);
 	});
 
 	it("erases the contact a month after the appointment, deletes the record after a year, a hold the next day", () => {

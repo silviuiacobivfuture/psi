@@ -48,7 +48,6 @@ const TRANSLATORS: Readonly<Record<NotifyEvent, Translate>> = {
 	"leave.decided": leaveDecided,
 	"package.low": packageLow,
 	"reminder.day_before": reminderToClient,
-	"reminder.two_hours": reminderToClient,
 	"reminder.failed": reminderFailed,
 	"feedback.requested": feedbackRequested,
 	"feedback.negative": feedbackNegative,

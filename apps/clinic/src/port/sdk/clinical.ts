@@ -334,6 +334,7 @@ export function clinicalGroup(
 		deleteNote: more.deleteNote,
 		records: more.records,
 		recordsWithoutClient: more.recordsWithoutClient,
+		recordsOfAppointments: more.recordsOfAppointments,
 		record: more.record,
 		createRecord: more.createRecord,
 		updateRecord: more.updateRecord,

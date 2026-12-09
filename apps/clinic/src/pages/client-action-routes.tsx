@@ -1,3 +1,4 @@
+import { recordAnswers, SESSION_FEEDBACK_KEY, validateRecord } from "@psi/scheduling/clinic";
 import type { Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { actionCtx } from "../actions/context";
@@ -7,6 +8,7 @@ import { formToData } from "../lib/record-form";
 import { FILE_MAX_BYTES, FILE_TYPES, type NewFile } from "../port/schema-clinical";
 import { previewable } from "./client-files";
 import { renderRecordFiller, renderTemplatePicker, sessionsFor } from "./client-records";
+import { mayChangeFeedback, renderFeedbackReading } from "./session-feedback-view";
 
 type Body = Record<string, string | File | Array<string | File>>;
 
@@ -89,6 +91,19 @@ export function registerClientActions(app: Hono<Env>): void {
 	);
 
 	// Records: pick a template, fill it in (draft or final), open it again, delete it.
+	/** The therapist of a record's session (her calendar's name), when the reader may see the calendar. */
+	const therapistOf = async (
+		c: Context<Env>,
+		record: { appointmentId: string | null },
+	): Promise<string | undefined> => {
+		const ctx = c.var.ctx;
+		if (record.appointmentId === null || !ctx.can.has("calendars_view")) return undefined;
+		const [session, columns] = await Promise.all([
+			ctx.port.appointment(ctx.app, record.appointmentId).catch(() => null),
+			ctx.port.columns(ctx.app).catch(() => []),
+		]);
+		return columns.find((col) => col.id === session?.columnId)?.name;
+	};
 	const filler = async (c: Context<Env>, recordId: string | null): Promise<Response> => {
 		const ctx = c.var.ctx;
 		const client = await ctx.port.client(ctx.app, cid(c));
@@ -103,6 +118,15 @@ export function registerClientActions(app: Hono<Env>): void {
 			return c.html(await renderTemplatePicker(ctx, client, templates), 200, {
 				"cache-control": "private, no-store",
 			});
+		// A colleague's session feedback is read, never rewritten: its author changes it (ACCES-6).
+		if (record !== null && def.key === SESSION_FEEDBACK_KEY && !mayChangeFeedback(ctx, record))
+			return c.html(
+				await renderFeedbackReading(ctx, client, def, record, await therapistOf(c, record)),
+				200,
+				{
+					"cache-control": "private, no-store",
+				},
+			);
 		const appointments = await sessionsFor(ctx, client.id, def.key);
 		return c.html(
 			await renderRecordFiller(ctx, client, def, {
@@ -136,9 +160,21 @@ export function registerClientActions(app: Hono<Env>): void {
 		if (result.status === "refused" && result.code === "invalid") {
 			const client = await ctx.port.client(ctx.app, cid(c));
 			if (client === null) return c.notFound();
+			// What is wrong, field by field: the form marks each one (a record being changed stays that record).
+			const check = validateRecord(def, recordAnswers(def, data));
+			const problems = new Map(
+				(check.ok ? [] : check.problems).flatMap((p) =>
+					p.code === "unknown_field" ? [] : [[p.field, p.code] as const],
+				),
+			);
+			const held =
+				typeof body.id === "string" && body.id !== ""
+					? await ctx.port.record(ctx.app, body.id)
+					: null;
 			return c.html(
 				await renderRecordFiller(ctx, client, def, {
-					record: null,
+					record: held,
+					problems,
 					values: data,
 					appointments: await sessionsFor(ctx, client.id, def.key),
 					appointmentId: typeof body.appointmentId === "string" ? body.appointmentId : null,

@@ -113,7 +113,7 @@ describe("therapists get no reminders", () => {
 		expect(log.map((i) => i.event)).not.toContain("digest.practitioner_evening");
 	});
 
-	it("a session reminded a day and two hours ahead: the client is told, no therapist is sent any reminder", async () => {
+	it("a session reminded a day ahead: the client is told once, nothing in the hours before, no therapist is sent any reminder", async () => {
 		const child = await childWithGuardian("Test Părinte");
 		const start = w.clock.now + 3 * 24 * HOUR;
 		await book(child, start);
@@ -131,6 +131,20 @@ describe("therapists get no reminders", () => {
 			await wiring.drain();
 		}
 		expect(named("-reminder-day-before-client").length).toBe(1);
+		// No two-hour notice: none sent to Novu, and none even queued (the delivery log holds no trace of one).
+		expect(sent.filter((x) => /reminder/.test(x.name)).map((x) => x.name)).toEqual(
+			named("-reminder-day-before-client").map((x) => x.name),
+		);
+		expect(sent.some((x) => /two-hours/.test(x.name))).toBe(false);
+		const logged: string[] = [];
+		for (const at of [start - 24 * HOUR, start]) {
+			const day = new Date(at).toISOString().slice(0, 10);
+			const items = (await as("olga", "GET", `/notifications/deliveries?day=${day}`)).json
+				.items as { event: string }[];
+			logged.push(...items.map((i) => i.event).filter((e) => e.startsWith("reminder.")));
+		}
+		expect(logged).toContain("reminder.day_before");
+		expect(logged).not.toContain("reminder.two_hours");
 		const toTherapists = sent.filter(
 			(x) => x.name.endsWith("-practitioner") && /reminder|digest/.test(x.name),
 		);

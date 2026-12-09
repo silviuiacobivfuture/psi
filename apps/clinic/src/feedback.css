@@ -1,0 +1,182 @@
+/* The session feedback: a form of ticks a therapist fills on her phone between sessions, its summary, and the
+   coordinator's page. Only the theme's roles; a checked choice is still the native control (marked without :has too). */
+
+.sf-part {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	margin: 0;
+	padding: var(--space-3) 0 0;
+	border: 0;
+	border-top: 1px solid var(--line);
+	min-width: 0;
+}
+.sf-part > h2 {
+	margin: 0;
+}
+.sf-q {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+.sf-q > legend,
+.sf-q__label {
+	padding: 0;
+	font-weight: 600;
+	color: var(--ink);
+}
+.sf-q__hint {
+	color: var(--ink-muted);
+}
+.sf-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+.sf-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 44px;
+	padding: var(--space-1) var(--space-3);
+	border: 1px solid var(--line-control);
+	border-radius: var(--radius-pill);
+	background: var(--surface-1);
+	color: var(--ink);
+	cursor: pointer;
+}
+.sf-chip:has(input:checked) {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+}
+.sf-chip input {
+	margin: 0;
+	accent-color: var(--accent);
+}
+.sf-line[hidden],
+.sf-when[hidden] {
+	display: none;
+}
+.sf-problem {
+	color: var(--danger);
+}
+.sf-q--problem > legend,
+.sf-q--problem .sf-q__label {
+	color: var(--danger);
+}
+.sf-q--problem .adm-input {
+	border-color: var(--danger);
+}
+.sf-objective {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	margin: 0;
+	padding: var(--space-3);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-md);
+	min-width: 0;
+}
+.sf-score {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+.sf-score .adm-input {
+	max-width: 6rem;
+}
+
+/* The summary of one feedback: what was answered, by part, and its flags. */
+.sf-summary {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	margin: 0;
+	min-width: 0;
+}
+.sf-summary > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--space-2);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.sf-summary dt {
+	color: var(--ink-muted);
+}
+.sf-summary dd {
+	margin: 0;
+	color: var(--ink);
+}
+.sf-flags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.sf-flag {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	padding: var(--space-1) var(--space-2);
+	border: 1px solid var(--danger);
+	border-radius: var(--radius-pill);
+	color: var(--danger);
+}
+
+/* The coordinator's page. */
+.fr-filters {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: var(--space-3);
+	align-items: end;
+}
+.fr-quick {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+.fr-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	min-width: 0;
+}
+.fr-section > h2 {
+	margin: 0;
+}
+.fr-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	padding: var(--space-3);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-md);
+	background: var(--surface-1);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.fr-card--flag {
+	border-color: var(--danger);
+}
+.fr-card__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-3);
+	align-items: baseline;
+	justify-content: space-between;
+}
+.fr-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}

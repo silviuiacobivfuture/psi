@@ -12,6 +12,8 @@
 	"ap_duration": "Duration",
 	"ap_duration_custom": "Duration in minutes",
 	"ap_none": "—",
+	"ap_room": "Room",
+	"ap_room_none": "No room",
 	"ap_price_pay": "Price and payment",
 	"ap_price": "Price (lei)",
 	"ap_pay_now": "Collect now",

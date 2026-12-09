@@ -194,7 +194,9 @@ export {
 	type Recurrence,
 	weeklyOccurrences,
 } from "./series";
-export { SEED_FORM_TEMPLATES, SESSION_FEEDBACK_KEY } from "./templates";
+export * as sessionFeedback from "./session-feedback";
+export { recordAnswers, validateRecord } from "./session-feedback";
+export { SEED_FORM_TEMPLATES, SESSION_FEEDBACK, SESSION_FEEDBACK_KEY } from "./templates";
 export {
 	FINDING_CODES,
 	type Finding,

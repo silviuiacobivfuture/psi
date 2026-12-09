@@ -13,7 +13,6 @@ export const NOTIFY_EVENTS = [
 	"leave.decided",
 	"package.low",
 	"reminder.day_before",
-	"reminder.two_hours",
 	"reminder.failed",
 	"feedback.requested",
 	"feedback.negative",

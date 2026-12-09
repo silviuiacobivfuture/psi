@@ -83,3 +83,11 @@ body:has(.pz-compass.pz-compass--admin) {
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
 }
+
+/*
+ * A sheet is open (a new appointment, a client's details): it is modal, so the capsule steps out of it rather than
+ * float over its save button. A shut sheet carries `display: none` (Datastar's data-show); it comes back with it.
+ */
+body:has(.adm-sheet[role="dialog"]:not([style*="none"])) .pz-compass:not(.is-open) {
+	visibility: hidden;
+}

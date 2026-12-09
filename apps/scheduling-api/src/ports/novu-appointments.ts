@@ -132,17 +132,14 @@ export const appointmentChanged: Translate = async (n, app, env) => {
 		);
 };
 
-/** The 24-hour and the 2-hour reminders: the client, with the links to answer in one tap (24 h) or the calendar. */
+/** The day-before reminder (the only one): the client, with the links to answer in one tap. */
 export const reminderToClient: Translate = async (n, app, env) => {
 	const id = str(n.payload, "appointmentId");
-	if (id === undefined || (n.event !== "reminder.day_before" && n.event !== "reminder.two_hours"))
-		return;
+	if (id === undefined || n.event !== "reminder.day_before") return;
 	const facts = await env.appointment(app, id);
 	if (facts === undefined || facts.row.clientId === undefined || facts.row.status === "cancelled")
 		return;
 	const to = await env.client(n.app, facts.row.clientId);
-	if (n.event === "reminder.two_hours")
-		return env.send(app, n.event, facts.payload, [to], n.idempotencyKey);
 	// The day-before reminder IS its two links: without the means to sign them there is nothing to send.
 	if (facts.links === undefined) return;
 	return env.send(

@@ -11,7 +11,7 @@ import { initials } from "./appt-tile";
 
 export const DURATIONS = [20, 40, 60, 80, 120] as const;
 
-/** The room a service goes in by default: the first of its category (neurofeedback and QEEG need a neuro room). */
+/** The cabinet a service starts in: the first of its category (neurofeedback and QEEG: a neuro one). Only a default. */
 export function roomFor(service: Service | undefined, rooms: ReadonlyArray<Column>): string {
 	const category = service?.roomCategory;
 	return category === undefined ? "" : (rooms.find((r) => r.category === category)?.id ?? "");
@@ -63,7 +63,12 @@ export function editorOf(
 ): Editor {
 	const kind = (id: string) => columns.find((c) => c.id === id)?.kind;
 	return {
-		...blankEditor({ date: a.date, startMin: a.startMin, col: a.columnId, service: undefined }),
+		...blankEditor({
+			date: a.date,
+			startMin: a.startMin,
+			col: a.columnId,
+			service: undefined,
+		}),
 		id: a.id,
 		client: a.clientId ?? "",
 		clientName: client?.name ?? a.title ?? "",
@@ -81,7 +86,10 @@ export function editorOf(
 }
 
 const CHECK = "@post('/calendar/editor/check')";
-const bind = (k: string): Record<string, string> => ({ [`data-bind:ed.${k}`]: "" });
+/** The signal as the attribute's VALUE: HTML lowercases attribute names, so `data-bind:ed.nName` would bind `ed.nname`. */
+const bind = (k: string): Record<string, string> => ({
+	"data-bind": `ed.${k}`,
+});
 const on = (event: string, expr: string): Record<string, string> => ({
 	[`data-on:${event}`]: expr,
 });
@@ -110,6 +118,8 @@ function Select({
 export interface EditorFormProps {
 	editor: Editor;
 	columns: ReadonlyArray<Column>;
+	/** Every cabinet a booking may use, whether or not it is a column of the calendar in view. */
+	rooms: ReadonlyArray<Column>;
 	services: ReadonlyArray<Service>;
 	locale: Locale;
 	/** Server-rendered fragments for the live parts. */
@@ -125,7 +135,7 @@ export function EditorForm(p: EditorFormProps): JSX.Element {
 	const o = at(p.locale);
 	const e = p.editor;
 	const editing = e.id !== "";
-	const rooms = p.columns.filter((c) => c.kind === "room");
+	const rooms = p.rooms;
 	const devices = p.columns.filter((c) => c.kind === "device");
 	return (
 		<form
@@ -246,16 +256,18 @@ export function EditorForm(p: EditorFormProps): JSX.Element {
 								{d}
 							</button>
 						))}
-						<input
-							class="adm-input ed-chip__custom"
-							type="number"
-							min="5"
-							max="600"
-							inputmode="numeric"
-							aria-label={m.ap_duration_custom({}, o)}
-							{...bind("dur")}
-						/>
-						<span class="adm-muted">min</span>
+						<span class="ed-chip__own">
+							<input
+								class="adm-input ed-chip__custom"
+								type="number"
+								min="5"
+								max="600"
+								inputmode="numeric"
+								aria-label={m.ap_duration_custom({}, o)}
+								{...bind("dur")}
+							/>
+							<span class="adm-muted">min</span>
+						</span>
 					</div>
 				</fieldset>
 				<Select label={m.field_column({}, o)} field="col">
@@ -266,22 +278,14 @@ export function EditorForm(p: EditorFormProps): JSX.Element {
 					))}
 				</Select>
 				<div class="adm-row ed-grid2">
-					{rooms.length === 0 ? null : (
-						<Select label={m.column_room({}, o)} field="room">
-							<option value="">{m.ap_none({}, o)}</option>
-							{(["therapy", "neuro"] as const).map((cat) => (
-								<optgroup key={cat} label={m[`cat_room_${cat}` as const]({}, o)}>
-									{rooms
-										.filter((c) => (c.category ?? "therapy") === cat)
-										.map((c) => (
-											<option key={c.id} value={c.id}>
-												{c.name}
-											</option>
-										))}
-								</optgroup>
-							))}
-						</Select>
-					)}
+					<Select label={m.ap_room({}, o)} field="room">
+						<option value="">{m.ap_room_none({}, o)}</option>
+						{rooms.map((c) => (
+							<option key={c.id} value={c.id}>
+								{c.name}
+							</option>
+						))}
+					</Select>
 					{devices.length === 0 ? null : (
 						<Select label={m.column_device({}, o)} field="device">
 							<option value="">{m.ap_none({}, o)}</option>

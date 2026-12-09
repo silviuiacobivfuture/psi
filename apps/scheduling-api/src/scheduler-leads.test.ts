@@ -56,23 +56,23 @@ async function tickAt(s: ReturnType<typeof scheduler>, ...instants: number[]): P
 }
 
 describe("the reminders' leads are the instance's", () => {
-	it("by default a day and two hours before", () => {
-		expect(DEFAULT_LEADS).toEqual({ dayBeforeHours: 24, soonHours: 2 });
+	it("by default a day before, and nothing else", () => {
+		expect(DEFAULT_LEADS).toEqual({ dayBeforeHours: 24 });
 	});
 
-	it("48 hours and 4 hours: each reminder goes at its own lead, once, and not at the default one", async () => {
+	it("48 hours: the reminder goes at its lead, once, not at the default one, and nothing follows it", async () => {
 		// 10:00 in Bucharest, outside every quiet hour.
 		const start = at("2026-11-20T08:00:00Z");
 		const id = await book(start);
-		const s = scheduler({ dayBeforeHours: 48, soonHours: 4 });
+		const s = scheduler({ dayBeforeHours: 48 });
 		await tickAt(s, start - 49 * HOUR);
 		expect(sent("reminder.day_before", id)).toHaveLength(0);
 		await tickAt(s, start - 48 * HOUR + 1000, start - 47 * HOUR, start - 24 * HOUR);
 		expect(sent("reminder.day_before", id)).toHaveLength(1);
-		await tickAt(s, start - 5 * HOUR);
-		expect(sent("reminder.two_hours", id)).toHaveLength(0);
-		await tickAt(s, start - 4 * HOUR + 1000, start - 2 * HOUR, start - HOUR);
-		expect(sent("reminder.two_hours", id)).toHaveLength(1);
+		await tickAt(s, start - 4 * HOUR + 1000, start - 2 * HOUR + 1000, start - HOUR, start - 60_000);
+		expect(calls.filter((c) => c.payload.appointmentId === id).map((c) => c.event)).toEqual([
+			"reminder.day_before",
+		]);
 	});
 });
 
@@ -117,36 +117,65 @@ describe("the day-before reminder waits out the client's quiet hours", () => {
 		expect(sent("reminder.day_before", id)).toHaveLength(1);
 	});
 
-	it("when waiting would leave too little before the nudge, it goes now (the notifier holds the push, not the e-mail)", async () => {
+	it("quiet hours that end before the session, however close to it, are waited out", async () => {
 		// 09:00 in Bucharest with a 12-hour lead: due at 21:00, quiet until 08:00, an hour before the session.
 		const start = at("2026-11-20T07:00:00Z");
 		const id = await book(start);
-		const s = scheduler({ dayBeforeHours: 12, soonHours: 2 });
-		await tickAt(s, start - 12 * HOUR + 1000);
+		const s = scheduler({ dayBeforeHours: 12 });
+		await tickAt(s, start - 12 * HOUR + 1000, at("2026-11-20T05:45:00Z"));
+		expect(sent("reminder.day_before", id)).toHaveLength(0);
+		await tickAt(s, at("2026-11-20T06:00:00Z"), at("2026-11-20T06:15:00Z"));
+		expect(sent("reminder.day_before", id)).toHaveLength(1);
+	});
+
+	it("quiet hours that last past the session's start are not waited out: it goes now (the notifier holds the push, not the e-mail)", async () => {
+		// 08:00 in Bucharest with a 12-hour lead: due at 20:00 the evening before, in the client's own quiet hours
+		// (19:00 to 09:00), which end an hour after the session starts.
+		const hash = accountHashOf("visitor-late");
+		await w.store.keyed.put(
+			"psizone",
+			"link",
+			`c/${w.ids.c1}`,
+			0,
+			JSON.stringify({ accountHash: hash }),
+		);
+		await w.store.keyed.put(
+			"psizone",
+			"prefs",
+			`a/${hash}`,
+			0,
+			JSON.stringify({
+				channels: {},
+				quietHours: { start: "19:00", end: "09:00", timeZone: "Europe/Bucharest" },
+			}),
+		);
+		const start = at("2026-11-20T06:00:00Z");
+		const id = await book(start);
+		await tickAt(scheduler({ dayBeforeHours: 12 }), start - 12 * HOUR + 1000);
 		expect(sent("reminder.day_before", id)).toHaveLength(1);
 	});
 });
 
-describe("REMINDER_DAY_BEFORE_HOURS and REMINDER_SOON_HOURS", () => {
+describe("REMINDER_DAY_BEFORE_HOURS", () => {
 	const ENV = {
 		OIDC_ISSUERS: JSON.stringify([
 			{ issuer: "https://auth.test/application/o/clinic/", audiences: ["c"] },
 		]),
 		CLINIC_MASTER_KEY: "ab".repeat(32),
 	};
-	it("default to 24 and 2, and take whole hours in their bounds", () => {
+	it("defaults to 24, and takes whole hours in its bounds", () => {
 		expect(loadConfig(ENV).reminders).toEqual(DEFAULT_LEADS);
-		expect(
-			loadConfig({ ...ENV, REMINDER_DAY_BEFORE_HOURS: "48", REMINDER_SOON_HOURS: "3" }).reminders,
-		).toEqual({ dayBeforeHours: 48, soonHours: 3 });
+		expect(loadConfig({ ...ENV, REMINDER_DAY_BEFORE_HOURS: "48" }).reminders).toEqual({
+			dayBeforeHours: 48,
+		});
+	});
+	it("the retired REMINDER_SOON_HOURS is not read: a value left in an environment brings no second reminder back", () => {
+		expect(loadConfig({ ...ENV, REMINDER_SOON_HOURS: "3" }).reminders).toEqual(DEFAULT_LEADS);
 	});
 	it.each([
 		["REMINDER_DAY_BEFORE_HOURS", "11"],
 		["REMINDER_DAY_BEFORE_HOURS", "73"],
 		["REMINDER_DAY_BEFORE_HOURS", "24.5"],
-		["REMINDER_SOON_HOURS", "0"],
-		["REMINDER_SOON_HOURS", "12"],
-		["REMINDER_SOON_HOURS", "two"],
 	])("refuses %s=%s, by name", (name, value) => {
 		expect(() => loadConfig({ ...ENV, [name]: value })).toThrow(ConfigError);
 		expect(() => loadConfig({ ...ENV, [name]: value })).toThrow(new RegExp(name));

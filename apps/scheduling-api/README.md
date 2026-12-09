@@ -93,20 +93,21 @@ link is used up by the first POST, the calendar link can be fetched again). The 
 every app. Members and their roles keep Novu's subscribers and the `team` / `reception` / `owners` topics in step.
 
 The scheduled pass (`engagement/scheduler.ts`, a tick a minute, each notice claimed once across replicas, off while
-`NOTIFY_DELIVERY=hold`) sends the two reminders of every live session: `reminder.day_before` (with its confirm and
-cancel links) `REMINDER_DAY_BEFORE_HOURS` before (12 to 72, default 24) and the short nudge `reminder.two_hours`
-`REMINDER_SOON_HOURS` before (1 to 11, default 2; the event keeps its name, the words name no number). The day-before
+`NOTIFY_DELIVERY=hold`) sends the one reminder of every live session: `reminder.day_before` (with its confirm and
+cancel links) `REMINDER_DAY_BEFORE_HOURS` before (12 to 72, default 24). There is no shorter reminder on the day: the
+clinic decided the client (or the parent) is reminded only the day before (INBUNATATI-2, 2026-12-07), so nothing is
+claimed or queued in the hours before a session. The day-before
 reminder goes to every scheduled session that existed at its moment (a booking made a day and a minute ahead is reminded
 a minute later; one made inside the day has had its confirmation, which is its notice), once per start time (a session
 moved is reminded again for its new time; one cancelled, deleted, or whose reminder the desk switched off, `remind:
 false`, is not), and from its moment until the session, so a service that was down at the mark sends it when it is
-back. The nudge needs an hour more than its lead. In the client's quiet hours (their account's own, else the clinic's,
-21:00 to 08:00) the day-before reminder waits until they end, while that still leaves room before the nudge; the push
+back. In the client's quiet hours (their account's own, else the clinic's, 21:00 to 08:00) the day-before reminder
+waits until they end, as long as they end before the session (when they last past its start it goes at once); the push
 of anything else is held back by the notifier and its e-mail goes. A visitor's own move or cancel online tells the
 visitor (at their account, when signed in) and reception.
 
-**A client's reminder never names the therapist** (INBUNATATI-2): `reminder.day_before` and `reminder.two_hours` have no
-`practitionerName` in their payload schema (`@psi/notify` `catalogue/payloads.ts`), so it is dropped before anything is
+**A client's reminder never names the therapist** (INBUNATATI-2): `reminder.day_before` has no
+`practitionerName` in its payload schema (`@psi/notify` `catalogue/payloads.ts`), so it is dropped before anything is
 queued, on every channel; the notifier also drops it from every client's copy of any event (a confirmation, a move),
 whatever the caller passed. The therapists get no reminder of their own sessions: they see them in the console's
 calendar (their own column). The 19:00 list of their tomorrow (`digest.practitioner_evening`) is built and switched off

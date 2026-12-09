@@ -16,6 +16,7 @@
 @import "./profile.css";
 @import "./roles-matrix.css";
 @import "./availability.css";
+@import "./feedback.css";
 @import "./print.css";
 @source "../../../packages/ui/src/admin";
 @source "../../../packages/pwa/src";

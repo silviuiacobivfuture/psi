@@ -1,17 +1,24 @@
-import { type FormDefinition, type FormField, SESSION_FEEDBACK_KEY } from "@psi/scheduling/clinic";
+import {
+	type FormDefinition,
+	type FormField,
+	SESSION_FEEDBACK_KEY,
+	sessionFeedback,
+} from "@psi/scheduling/clinic";
 import { Banner, EmptyState, Icon, OverflowMenu } from "@psi/ui/admin";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { ActionBar, EmptyActions, menuItems } from "../actions/render";
 import { Page } from "../chrome";
 import type { Ctx } from "../lib/context";
-import { dayLong, hhmm } from "../lib/dates";
+import { dayLong, hhmm, nowMinutes, todayIso } from "../lib/dates";
 import { at, type Locale } from "../lib/i18n";
 import { cellName } from "../lib/record-form";
 import { m } from "../paraglide/messages.js";
-import type { Appointment, Client } from "../port/schema";
+import type { Appointment, Client, Column } from "../port/schema";
 import type { ClientRecord } from "../port/schema-clinical";
 import { stampText } from "./client-notes";
 import { cutTab, TabPager, type TabPaging } from "./client-tab-pager";
+import { FeedbackHistory } from "./feedback-history";
+import { SESSION_FEEDBACK_JS, SessionFeedbackFields } from "./session-feedback-form";
 
 const titleOf = (def: FormDefinition | undefined, key: string, locale: Locale): string =>
 	def?.title[locale] ?? key;
@@ -64,12 +71,17 @@ export function RecordsTab({
 	records,
 	templates,
 	paging,
+	appointments,
+	columns,
 }: {
 	ctx: Ctx;
 	clientId: string;
 	records: ReadonlyArray<ClientRecord>;
 	templates: ReadonlyArray<FormDefinition>;
 	paging: TabPaging;
+	/** The client's sessions: the feedback history is dated by them. */
+	appointments: ReadonlyArray<Appointment>;
+	columns: ReadonlyArray<Column>;
 }): JSX.Element {
 	const o = at(ctx.locale);
 	const entity = { clientId };
@@ -77,6 +89,13 @@ export function RecordsTab({
 	return (
 		<div class="cl-tab">
 			<ActionBar ctx={ctx} screen="client.records" entity={entity} />
+			<FeedbackHistory
+				ctx={ctx}
+				clientId={clientId}
+				records={records}
+				appointments={appointments}
+				columns={columns}
+			/>
 			{page.total === 0 ? (
 				<EmptyState
 					icon="file"
@@ -330,13 +349,13 @@ const TABLE_JS = `(() => {
         wrap.append(tpl.content.cloneNode(true));
         host.insertBefore(wrap, tpl);
         renumber(host);
-        wrap.querySelector('input,textarea')?.focus();
+        wrap.querySelector('input,textarea,select')?.focus();
       }
       const rm = t.closest('[data-remove-row]');
       if (rm) {
         const rows = host.querySelectorAll('[data-row]');
         const row = rm.closest('[data-row]');
-        if (rows.length > 1) row?.parentElement?.remove(); else row?.querySelectorAll('input,textarea').forEach((el) => { el.value = ''; });
+        if (rows.length > 1) row?.parentElement?.remove(); else row?.querySelectorAll('input,textarea,select').forEach((el) => { if (el.type === 'radio' || el.type === 'checkbox') el.checked = false; else el.value = ''; });
         renumber(host);
       }
     });
@@ -354,10 +373,21 @@ export async function sessionsFor(
 ): Promise<ReadonlyArray<Appointment>> {
 	if (!ctx.can.has("appointments_view")) return [];
 	const all = await ctx.port.clientAppointments(ctx.app, clientId);
-	if (formKey !== SESSION_FEEDBACK_KEY || ctx.can.scopes("report_custom_create").includes("all"))
-		return all;
+	if (formKey !== SESSION_FEEDBACK_KEY) return all;
 	const own = new Set(ctx.caps.reach.own);
-	return all.filter((a) => own.has(a.columnId) && a.status !== "cancelled");
+	const mine = ctx.can.scopes("report_custom_create").includes("all")
+		? all
+		: all.filter((a) => own.has(a.columnId) && a.status !== "cancelled");
+	// The sessions already begun first, the latest on top (the one a feedback is usually for), then those to come.
+	const today = todayIso();
+	const now = nowMinutes();
+	const begun = (a: Appointment): boolean =>
+		a.date < today || (a.date === today && a.startMin <= now);
+	const key = (a: Appointment): string => `${a.date} ${String(a.startMin).padStart(4, "0")}`;
+	return [
+		...mine.filter(begun).sort((a, b) => key(b).localeCompare(key(a))),
+		...mine.filter((a) => !begun(a)).sort((a, b) => key(a).localeCompare(key(b))),
+	];
 }
 
 /** The form filler: every field of the template by its type, the table type as stacked rows, draft or final. */
@@ -371,10 +401,25 @@ export async function renderRecordFiller(
 		appointments: ReadonlyArray<Appointment>;
 		appointmentId: string | null;
 		invalid: boolean;
+		/** What the last save found wrong, by field (the session feedback marks each one). */
+		problems?: ReadonlyMap<string, "required" | "invalid">;
 	},
 ): Promise<JSX.Element> {
 	const o = at(ctx.locale);
 	const { record } = options;
+	const feedback = def.key === SESSION_FEEDBACK_KEY;
+	// The session feedback opens with the part of its session's kind, which the session's service says.
+	const kinds: Record<string, sessionFeedback.SessionKind> = {};
+	if (feedback && options.appointments.length > 0 && ctx.can.has("services_view")) {
+		const services = await ctx.port.services(ctx.app).catch(() => []);
+		for (const a of options.appointments) {
+			const service = services.find((s) => s.id === a.serviceId);
+			const kind =
+				service === undefined ? null : sessionFeedback.sessionKindOfService(service.name);
+			if (kind !== null) kinds[a.id] = kind;
+		}
+	}
+	const chosen = options.appointmentId ?? options.appointments[0]?.id ?? null;
 	return Page({
 		ctx,
 		current: "clients",
@@ -389,7 +434,7 @@ export async function renderRecordFiller(
 				<h1 class="adm-h1">{def.title[ctx.locale]}</h1>
 				{options.invalid ? (
 					<Banner tone="error" icon="alert">
-						{m.cl_rec_invalid({}, o)}
+						{feedback ? m.sf_invalid({}, o) : m.cl_rec_invalid({}, o)}
 					</Banner>
 				) : null}
 				<form
@@ -404,11 +449,12 @@ export async function renderRecordFiller(
 					{record === null ? null : <input type="hidden" name="id" value={record.id} />}
 					{options.appointments.length === 0 ? null : (
 						<label class="adm-field">
-							<span>{m.cl_rec_appointment({}, o)}</span>
+							<span>{feedback ? m.sf_session({}, o) : m.cl_rec_appointment({}, o)}</span>
 							<select
 								class="adm-input"
 								name="appointmentId"
-								required={def.key === SESSION_FEEDBACK_KEY}
+								required={feedback}
+								data-kinds={feedback ? JSON.stringify(kinds) : undefined}
 							>
 								{def.key === SESSION_FEEDBACK_KEY ? null : (
 									<option value="">{m.cl_rec_none({}, o)}</option>
@@ -421,17 +467,27 @@ export async function renderRecordFiller(
 							</select>
 						</label>
 					)}
-					{def.fields.map((f) => (
-						<div key={f.key} class="adm-field cl-field" data-field={f.key} data-type={f.type}>
-							<span>
-								{f.label[ctx.locale]}
-								{f.required ? " *" : ""}
-							</span>
-							<FieldInput field={f} value={options.values[f.key]} locale={ctx.locale} />
-						</div>
-					))}
+					{feedback ? (
+						<SessionFeedbackFields
+							def={def}
+							values={options.values}
+							locale={ctx.locale}
+							kind={chosen === null ? null : (kinds[chosen] ?? null)}
+							problems={options.problems ?? new Map()}
+						/>
+					) : (
+						def.fields.map((f) => (
+							<div key={f.key} class="adm-field cl-field" data-field={f.key} data-type={f.type}>
+								<span>
+									{f.label[ctx.locale]}
+									{f.required ? " *" : ""}
+								</span>
+								<FieldInput field={f} value={options.values[f.key]} locale={ctx.locale} />
+							</div>
+						))
+					)}
 					<div class="cl-buttons cl-buttons--sticky">
-						<button class="adm-btn" type="submit" name="status" value="draft">
+						<button class="adm-btn" type="submit" name="status" value="draft" formnovalidate>
 							{m.cl_rec_save_draft({}, o)}
 						</button>
 						<button class="adm-btn adm-btn--primary" type="submit" name="status" value="final">
@@ -440,6 +496,7 @@ export async function renderRecordFiller(
 					</div>
 				</form>
 				<script dangerouslySetInnerHTML={{ __html: TABLE_JS }} />
+				{feedback ? <script dangerouslySetInnerHTML={{ __html: SESSION_FEEDBACK_JS }} /> : null}
 			</div>
 		),
 	});

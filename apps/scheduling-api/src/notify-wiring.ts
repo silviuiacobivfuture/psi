@@ -78,10 +78,7 @@ export function wireNotify(input: {
 			to: { kind: "team", permission: "app_settings_edit" },
 			idempotencyKey: key,
 		});
-		if (
-			(step.event === "reminder.day_before" || step.event === "reminder.two_hours") &&
-			step.ref !== undefined
-		)
+		if (step.event === "reminder.day_before" && step.ref !== undefined)
 			await port.notify({
 				app: step.app,
 				event: "reminder.failed",

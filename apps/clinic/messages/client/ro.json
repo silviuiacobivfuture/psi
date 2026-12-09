@@ -179,7 +179,6 @@
 	"cl_gate_reason": "De ce programezi totuși (obligatoriu)",
 	"cl_gate_need_reason": "Scrie de ce programezi clientul în ciuda semnalării. Nu s-a salvat nimic.",
 	"cl_gate_refused": "Clientul este blocat și nu poți trece peste. Nu s-a salvat nimic.",
-	"cl_err_room": "Serviciul cere un cabinet de felul lui (de exemplu un cabinet neuro pentru neurofeedback).",
 	"ac_client_clear_contact": "Golește telefonul sau e-mailul",
 	"cl_clear_phone": "Golește telefonul",
 	"cl_clear_email": "Golește e-mailul",

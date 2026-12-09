@@ -410,6 +410,7 @@ export async function renderCalendar(ctx: Ctx, query: CalendarQuery): Promise<JS
 		wide: true,
 		canvas: true,
 		fullscreen: true,
+		newOn: date,
 		title: m.calendar_title({}, o),
 		children: (
 			<div id="cal-live" style="display:contents" data-init={`@get('/live?${live.toString()}')`}>

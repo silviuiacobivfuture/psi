@@ -48,16 +48,6 @@ export const CLIENT_ENTRIES: ReadonlyArray<Entry> = [
 		path: accountPath,
 	},
 	{
-		// Two hours before: a nudge on the phone; the e-mail is there for those who want it, off until chosen.
-		event: "reminder.two_hours",
-		audience: "client",
-		channels: ["email", "push"],
-		defaults: ["push"],
-		kind: "reminders",
-		push: "reminders",
-		path: accountPath,
-	},
-	{
 		event: "package.running_low",
 		audience: "client",
 		channels: ["email"],

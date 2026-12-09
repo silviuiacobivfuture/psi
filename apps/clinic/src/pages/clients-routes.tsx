@@ -152,8 +152,9 @@ export function registerClients(app: Hono<Env>): void {
 				fileItems,
 				templates,
 				invite,
+				columns,
 			] = await Promise.all([
-				needs("appointments", "packages") && can.has("appointments_view")
+				needs("appointments", "packages", "records") && can.has("appointments_view")
 					? ctx.port.clientAppointments(ctx.app, id)
 					: [],
 				needs("overview", "packages") && can.has("packages_view")
@@ -193,6 +194,9 @@ export function registerClients(app: Hono<Env>): void {
 							throw err;
 						})
 					: undefined,
+				needs("records") && can.has("calendars_view")
+					? ctx.port.columns(ctx.app).catch(() => [])
+					: [],
 			]);
 			// The file to rename is found by id: it may be on a page of the files not shown yet.
 			const renaming =
@@ -207,6 +211,7 @@ export function registerClients(app: Hono<Env>): void {
 				invite,
 				inviteError: inviteErrorFrom(c.req.query("ierr")),
 				appointments,
+				columns,
 				packages,
 				services,
 				notes,

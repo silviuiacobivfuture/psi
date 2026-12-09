@@ -2,6 +2,7 @@ import { type AdminIcon, Icon } from "@psi/ui/admin";
 import { Page } from "../chrome";
 import { orgSettingsOpen, PLATFORM_KEY } from "../lib/areas";
 import type { Ctx } from "../lib/context";
+import { mayReviewFeedback } from "../lib/feedback-review";
 import { at } from "../lib/i18n";
 import { m } from "../paraglide/messages.js";
 import { wholeAppRecordViews } from "./records-without-client";
@@ -22,6 +23,12 @@ export async function MorePage(ctx: Ctx) {
 			label: m.nav_roster({}, o),
 			icon: "briefcase",
 			open: can.has("roster_view"),
+		},
+		{
+			href: "/feedback",
+			label: m.fr_title({}, o),
+			icon: "file",
+			open: mayReviewFeedback(can),
 		},
 		{
 			href: "/reminders",

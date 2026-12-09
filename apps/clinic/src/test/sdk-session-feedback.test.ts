@@ -54,7 +54,8 @@ describe("a session's sheet for a therapist", () => {
 		).text();
 		expect(page).toContain(`value="${k.api.world.ids.a1}" selected`);
 		expect(page).toMatch(/name="appointmentId"[^>]*required/);
-		expect(page).not.toContain('<option value="">');
+		const sessions = page.slice(page.indexOf('name="appointmentId"'));
+		expect(sessions.slice(0, sessions.indexOf("</select>"))).not.toContain('<option value="">');
 	});
 
 	it("saves her feedback, and the sheet shows it with who wrote it", async () => {
@@ -64,6 +65,8 @@ describe("a session's sheet for a therapist", () => {
 				formKey: SESSION_FEEDBACK_KEY,
 				appointmentId: k.api.world.ids.a1,
 				"f.feedback": "A lucrat atent; continuăm cu exercițiile.",
+				// The one answer every final feedback gives (its version 2).
+				"f.evolution": "progres",
 				status: "final",
 			}),
 			urlencoded,

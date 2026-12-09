@@ -413,9 +413,13 @@ export const catalogHandlers: HandlersOf<
 			rooms: ctx.body.roomIds,
 			devices: ctx.body.deviceIds,
 		});
+		// A null room category is "any room": the field goes. Absent leaves it as it was.
+		const { roomCategory, ...rest } = ctx.body;
+		const { roomCategory: _was, ...kept } = row;
 		const next: ServiceRow = {
-			...row,
-			...Object.fromEntries(Object.entries(ctx.body).filter(([, v]) => v !== undefined)),
+			...(roomCategory === null ? kept : row),
+			...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)),
+			...(roomCategory === null || roomCategory === undefined ? {} : { roomCategory }),
 			updatedAt: ctx.now,
 		};
 		await ctx.deps.store.c.services.replace(next);

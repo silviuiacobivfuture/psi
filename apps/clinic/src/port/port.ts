@@ -449,6 +449,15 @@ export interface ClinicPort extends ProfilePort, OrgPort, AvailabilityPort {
 	 * service refuses `forbidden` when there is none). No client's page ever lists them.
 	 */
 	recordsWithoutClient(app: AppSlug): Promise<ReadonlyArray<ClientRecord>>;
+	/**
+	 * The records written for these sessions (a day's feedback, the coordinator's page), oldest first, narrowed to one
+	 * form when named: only those the person may read. Any number of sessions (asked MAX_IDS at a time).
+	 */
+	recordsOfAppointments(
+		app: AppSlug,
+		appointmentIds: ReadonlyArray<string>,
+		formKey?: string,
+	): Promise<ReadonlyArray<ClientRecord>>;
 	record(app: AppSlug, id: string): Promise<ClientRecord | null>;
 	/** Refuses (`invalid`) a form that is unknown, or a finalised record whose values do not satisfy its form. */
 	createRecord(app: AppSlug, clientId: string, input: NewRecord, by: Actor): Promise<ClientRecord>;

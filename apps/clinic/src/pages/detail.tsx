@@ -1,3 +1,4 @@
+import { SESSION_FEEDBACK } from "@psi/scheduling/clinic";
 import { Icon, StatusPill } from "@psi/ui/admin";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { ledger } from "../domain/ledger";
@@ -14,6 +15,7 @@ import { initials } from "./appt-tile";
 import { BlacklistBadge } from "./client-flags";
 import { stampText } from "./client-notes";
 import { emailHref, whatsappHref } from "./reminders";
+import { FeedbackSummary, feedbackAuthor } from "./session-feedback-view";
 
 export interface DetailData {
 	appointment: Appointment;
@@ -43,22 +45,21 @@ export interface DetailRights {
 	money: boolean;
 	/** May write this session's feedback: the therapist who held it, or whoever writes it for every session. */
 	feedback: boolean;
+	/** The feedback this person wrote for the session and may change (they change it rather than write a second). */
+	ownFeedback: string | null;
 }
-
-const feedbackText = (r: ClientRecord): string => {
-	const v = r.data.feedback;
-	return typeof v === "string" ? v : "";
-};
 
 /** The feedback written for the session, who wrote it and when; and the way to write it, for who held the session. */
 function SessionFeedback({
 	d,
 	locale,
 	canWrite,
+	own,
 }: {
 	d: DetailData;
 	locale: Locale;
 	canWrite: boolean;
+	own: string | null;
 }): JSX.Element | null {
 	const o = at(locale);
 	const a = d.appointment;
@@ -81,15 +82,26 @@ function SessionFeedback({
 						<li key={r.id} class="cl-row" data-feedback={r.id}>
 							<div class="cl-row__main">
 								<span class="adm-muted">
-									{r.authorName} · {stampText(locale, r.updatedAt)}
+									{feedbackAuthor(r, d.columns.find((c) => c.id === a.columnId)?.name)} ·{" "}
+									{stampText(locale, r.updatedAt)}
+									{r.status === "draft" ? ` · ${m.fr_draft({}, o)}` : ""}
 								</span>
-								<p class="dt__note">{feedbackText(r)}</p>
+								<FeedbackSummary def={SESSION_FEEDBACK} data={r.data} locale={locale} />
 							</div>
 						</li>
 					))}
 				</ul>
 			)}
-			{canWrite && a.status !== "cancelled" ? (
+			{own !== null ? (
+				<a
+					class="adm-btn"
+					data-action="session.feedback.edit"
+					href={`/clients/${d.client.id}/records/${own}`}
+				>
+					<Icon name="edit" />
+					{m.sf_edit({}, o)}
+				</a>
+			) : canWrite && a.status !== "cancelled" ? (
 				<a
 					class="adm-btn"
 					data-action="session.feedback"
@@ -208,7 +220,7 @@ export function DetailBody({
 				)}
 			</dl>
 
-			<SessionFeedback d={d} locale={locale} canWrite={rights.feedback} />
+			<SessionFeedback d={d} locale={locale} canWrite={rights.feedback} own={rights.ownFeedback} />
 
 			<div class="dt__actions">
 				{rights.edit ? (

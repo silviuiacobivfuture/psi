@@ -37,14 +37,27 @@ const OpenQuery = z.object({
 
 interface Live {
 	columns: ReadonlyArray<Column>;
+	rooms: ReadonlyArray<Column>;
 	services: ReadonlyArray<Service>;
 	dayAppointments: ReadonlyArray<Appointment>;
 }
 
 async function loadLive(ctx: Ctx, date: string): Promise<Live> {
-	const day = await ctx.port.calendar(ctx.app, date, date);
-	return { columns: day.columns, services: day.services, dayAppointments: day.appointments };
+	const [day, all] = await Promise.all([
+		ctx.port.calendar(ctx.app, date, date),
+		ctx.port.columns(ctx.app),
+	]);
+	return {
+		columns: day.columns,
+		rooms: bookableRooms(all),
+		services: day.services,
+		dayAppointments: day.appointments,
+	};
 }
+
+/** The cabinets a booking may name: active and bookable, in the order the clinic set them up. */
+export const bookableRooms = (all: ReadonlyArray<Column>): ReadonlyArray<Column> =>
+	all.filter((c) => c.kind === "room" && c.active !== false && c.bookable !== false);
 
 const probeOf = (e: Editor, durationMin: number) => ({
 	date: e.date,
@@ -79,7 +92,11 @@ export async function liveFragments(
 	ctx: Ctx,
 	e: Editor,
 	live: Live,
-): Promise<{ conflicts: JSX.Element; packages: JSX.Element; blacklist: JSX.Element }> {
+): Promise<{
+	conflicts: JSX.Element;
+	packages: JSX.Element;
+	blacklist: JSX.Element;
+}> {
 	const listed = await listedEntry(ctx, e.client);
 	const dur = Number.isFinite(e.dur) && e.dur >= 5 ? Math.trunc(e.dur) : 0;
 	const probe = probeOf(e, dur);
@@ -125,6 +142,7 @@ export async function editorBody(ctx: Ctx, e: Editor): Promise<string> {
 		<EditorForm
 			editor={e}
 			columns={live.columns}
+			rooms={live.rooms}
 			services={live.services}
 			locale={ctx.locale}
 			clients={<ClientResults clients={[]} query="" locale={ctx.locale} />}
@@ -163,34 +181,19 @@ export async function openState(
 			col: columns.some((c) => c.id === q.col) ? q.col : (columns[0]?.id ?? ""),
 			service: first,
 		}),
-		room: roomFor(
-			first,
-			columns.filter((c) => c.kind === "room"),
-		),
+		room: roomFor(first, bookableRooms(columns)),
 		...(client === null ? {} : { client: client.id, clientName: client.name }),
 	};
 }
 
-type Problem = "client" | "service" | "duration" | "date" | "price" | "repeat" | "room";
+type Problem = "client" | "service" | "duration" | "date" | "price" | "repeat";
 
 /** Everything the editor says is checked here; the first thing wrong is named. */
-function problem(
-	e: Editor,
-	services: ReadonlyArray<Service>,
-	columns: ReadonlyArray<Column>,
-): Problem | null {
+function problem(e: Editor, services: ReadonlyArray<Service>): Problem | null {
 	if (e.client === "" && !(e.newc && e.nName.trim() !== "")) return "client";
 	const service = services.find((s) => s.id === e.svc);
 	if (service === undefined) return "service";
-	// A service that needs a room of a category (neurofeedback, QEEG) is not booked in another kind of room.
-	const room = columns.find((c) => c.id === e.room);
-	if (
-		service.roomCategory !== undefined &&
-		room !== undefined &&
-		room.category !== service.roomCategory
-	)
-		return "room";
-	if (service.roomCategory !== undefined && e.room === "") return "room";
+	// Any therapist works in any cabinet (the clinic's rule): the cabinet is the receptionist's choice, never refused here.
 	if (!Number.isInteger(e.dur) || e.dur < 5 || e.dur > 600) return "duration";
 	if (!IsoDay.safeParse(e.date).success) return "date";
 	if (e.pkg === "" && parseAmountOrZero(e.price) === null) return "price";
@@ -216,8 +219,6 @@ const problemText = (p: Problem, locale: "ro" | "en"): string => {
 			return m.pkg_invalid_value({}, o);
 		case "repeat":
 			return m.ap_err_repeat({}, o);
-		case "room":
-			return m.cl_err_room({}, o);
 		default: {
 			const never: never = p;
 			return never;
@@ -288,7 +289,7 @@ export function registerEditor(app: Hono<Env>): void {
 			if (e === null) return toast(m.toast_invalid({}, o));
 			const live = await loadLive(ctx, e.date).catch(() => null);
 			if (live === null) return toast(m.error_title({}, o));
-			const bad = problem(e, live.services, live.columns);
+			const bad = problem(e, live.services);
 			if (bad !== null) return toast(problemText(bad, ctx.locale));
 			const gate = await gateOf(ctx, e);
 			if (gate.outcome === "warning" || gate.outcome === "blocked") {

@@ -179,29 +179,29 @@ describe("tiles and details carry the flags", () => {
 	});
 });
 
-describe("services that need a room of their kind", () => {
+describe("the cabinet: any service in any cabinet, the receptionist chooses", () => {
 	const neuro = "s3";
-	it("the editor offers the neuro room by default for neurofeedback and groups the rooms by category", async () => {
+	it("the editor names its list Cabinet, offers every bookable cabinet, and starts neurofeedback in a neuro one", async () => {
 		const sheet = await (await owner.get(`/calendar/editor?date=${DAY}`)).text();
 		expect(sheet).toMatch(
-			/value="s3"[^>]*data-room="mapping-cerebral"|data-room="[a-z-]+"[^>]*value="s3"|value="s3" data-room/,
+			/value="s3"[^>]*data-room="(cabinet-1|neurofeedback-1|mapping-cerebral)"|data-room="(cabinet-1|neurofeedback-1|mapping-cerebral)"[^>]*value="s3"/,
 		);
-		expect(sheet).toContain("<optgroup");
-		expect(sheet).toContain("Neuroevaluare și neurofeedback");
+		expect(sheet).toContain("<span>Cabinet</span>");
+		expect(sheet).toContain("Fără cabinet");
+		expect(sheet).not.toContain("<optgroup");
 	});
-	it("neurofeedback in a therapy room, or in no room, is refused and writes nothing; in a neuro room it books", async () => {
+	it("neurofeedback books in a therapy cabinet, in no cabinet, and in a neuro one", async () => {
 		const before = await count(owner);
-		await save(owner, { client: "c9", svc: neuro, room: "cabinet-1", time: "09:00" });
-		await save(owner, { client: "c9", svc: neuro, room: "", time: "09:00" });
-		expect(await count(owner)).toBe(before);
+		await save(owner, { client: "c9", svc: neuro, room: "cabinet-2", time: "09:00", col: "p3" });
+		await save(owner, { client: "c9", svc: neuro, room: "", time: "10:00", col: "p3" });
 		await save(owner, {
 			client: "c9",
 			svc: neuro,
 			room: "neurofeedback-1",
-			time: "09:00",
+			time: "13:00",
 			col: "p3",
 		});
-		expect(await count(owner)).toBe(before + 1);
+		expect(await count(owner)).toBe(before + 3);
 	});
 	it("a service without a category goes in any room", async () => {
 		const before = await count(owner);

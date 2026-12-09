@@ -12,7 +12,7 @@ import { CLIENT_TAB_KEYS } from "../lib/gates";
 import { at, type Locale } from "../lib/i18n";
 import { m } from "../paraglide/messages.js";
 import type { PortError } from "../port/port";
-import type { Appointment, Client, Invite, Package, Service } from "../port/schema";
+import type { Appointment, Client, Column, Invite, Package, Service } from "../port/schema";
 import {
 	type BlacklistEntry,
 	blacklistActive,
@@ -92,6 +92,8 @@ export interface ClientView {
 	/** A refusal of the last resend or withdrawal, to show above the page. */
 	inviteError?: PortError | null | undefined;
 	appointments: ReadonlyArray<Appointment>;
+	/** The calendars, on the records tab: a feedback's author is named by her session's calendar when the team is not readable. */
+	columns: ReadonlyArray<Column>;
 	packages: ReadonlyArray<Package>;
 	services: ReadonlyArray<Service>;
 	notes: ReadonlyArray<ClientNote>;

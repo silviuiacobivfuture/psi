@@ -125,4 +125,92 @@ describe("the session feedback", () => {
 			"report",
 		);
 	});
+
+	describe("the records of a day's sessions (the coordinator's page)", () => {
+		const of = (who: string, appointments: string, form?: string) =>
+			w.call(
+				who,
+				"GET",
+				`${A}/records-of-appointments?appointments=${appointments}${form === undefined ? "" : `&form=${form}`}`,
+			);
+		const reads = async (): Promise<number> =>
+			(await w.store.c.audit.list("psizone")).filter((e) => e.action === "clinical.read").length;
+		const items = (reply: { json: Record<string, unknown> }): Array<Record<string, unknown>> => {
+			const list = reply.json.items;
+			if (!Array.isArray(list)) throw new Error("no items");
+			return list.filter((x): x is Record<string, unknown> => typeof x === "object" && x !== null);
+		};
+
+		it("answers the owner every feedback of the sessions named, opened, each read audited", async () => {
+			const before = await reads();
+			const reply = await of("olga", `${w.ids.a1},${aE},${w.ids.a2}`, SESSION_FEEDBACK_KEY);
+			expect(reply.status).toBe(200);
+			const got = items(reply);
+			expect(got.length).toBeGreaterThan(0);
+			for (const r of got) {
+				expect(r.formId).toBe(SESSION_FEEDBACK_KEY);
+				expect([w.ids.a1, aE]).toContain(r.appointmentId);
+				expect(r.data).toBeDefined();
+			}
+			expect(got.map((r) => r.appointmentId)).toContain(aE);
+			expect(await reads()).toBe(before + got.length);
+		});
+
+		it("narrows to one session, and answers none for a session nobody wrote for", async () => {
+			const one = items(await of("olga", w.ids.a1, SESSION_FEEDBACK_KEY));
+			expect(one.every((r) => r.appointmentId === w.ids.a1)).toBe(true);
+			expect(items(await of("olga", w.ids.a2, SESSION_FEEDBACK_KEY))).toEqual([]);
+			expect(items(await of("olga", "zz-none", SESSION_FEEDBACK_KEY))).toEqual([]);
+		});
+
+		it("answers a coordinator the feedback of the therapists she coordinates", async () => {
+			const got = items(await of("cora", `${w.ids.a1},${aE}`, SESSION_FEEDBACK_KEY));
+			expect(got.map((r) => r.appointmentId)).toEqual(expect.arrayContaining([w.ids.a1, aE]));
+		});
+
+		it("answers a therapist only what she may read: the sessions of the clients she treats", async () => {
+			const dora = items(await of("dora", `${w.ids.a1},${aE}`, SESSION_FEEDBACK_KEY));
+			expect(dora.length).toBeGreaterThan(0);
+			for (const r of dora) expect(r.clientId).toBe(w.ids.c1);
+		});
+
+		it("leaves out the other forms when one is named, and keeps them when none is", async () => {
+			const fresh = String(
+				ok(
+					await w.call("olga", "POST", `${A}/clients/${w.ids.c1}/records`, {
+						formId: w.ids.form,
+						appointmentId: w.ids.a1,
+						data: { summary: "synthetic-report" },
+					}),
+					"report at a1",
+				).id,
+			);
+			expect(
+				items(await of("olga", w.ids.a1, SESSION_FEEDBACK_KEY)).map((r) => r.id),
+			).not.toContain(fresh);
+			expect(items(await of("olga", w.ids.a1)).map((r) => r.id)).toContain(fresh);
+		});
+
+		it.each([
+			["the reception (no report may be read)", "rita"],
+			["the accountant", "ana"],
+			["a volunteer", "vera"],
+		])("is refused to %s, and nothing is read or written", async (_who, who) => {
+			const before = await w.fingerprint();
+			const reply = await of(who, `${w.ids.a1},${aE}`, SESSION_FEEDBACK_KEY);
+			expect(reply.status).toBe(403);
+			expect(JSON.stringify(reply.json)).not.toContain("synthetic");
+			expect(await w.fingerprint()).toBe(before);
+		});
+
+		it.each([
+			["no session named", ""],
+			["more than a hundred sessions", Array.from({ length: 101 }, (_v, i) => `a${i}x`).join(",")],
+			["a malformed id", "not an id!"],
+		])("is refused for %s, and nothing is read or written", async (_why, list) => {
+			const before = await w.fingerprint();
+			expect((await of("olga", list, SESSION_FEEDBACK_KEY)).status).toBe(400);
+			expect(await w.fingerprint()).toBe(before);
+		});
+	});
 });

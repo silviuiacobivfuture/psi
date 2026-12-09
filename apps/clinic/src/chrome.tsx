@@ -20,6 +20,7 @@ import { Layout } from "./layout";
 import { orgSettingsOpen, PLATFORM_KEY } from "./lib/areas";
 import type { Ctx } from "./lib/context";
 import { worstFailure } from "./lib/failures";
+import { mayReviewFeedback } from "./lib/feedback-review";
 import { at, type Locale } from "./lib/i18n";
 import { joinRoles } from "./lib/roles-joined";
 import { FailureState } from "./pages/failure";
@@ -40,6 +41,7 @@ export type NavKey =
 	| "reminders"
 	| "settings"
 	| "stats"
+	| "feedback"
 	| "profile"
 	| "me"
 	| "platform";
@@ -180,6 +182,8 @@ export interface PageProps {
 	palette?: ReadonlyArray<PaletteItem>;
 	/** No floating "new appointment" button: a screen with its own sticky save bar (the form filler). */
 	noFab?: boolean;
+	/** The day the floating "new appointment" opens on (the calendar's day in view); today when absent. */
+	newOn?: string;
 	/** The calendar: the navigation starts as a rail so the columns fill the screen. */
 	wide?: boolean;
 	/** The page offers "full screen" (the calendar): the saved choice is read from the `adm-full` cookie. */
@@ -205,6 +209,7 @@ export async function Page({
 	overlays,
 	palette,
 	noFab,
+	newOn,
 	wide,
 	canvas,
 	fullscreen,
@@ -250,6 +255,7 @@ export async function Page({
 		can.has("web_requests_view") ? item("requests", m.nav_requests({}, o), "inbox", open) : null,
 		can.has("roster_view") ? item("roster", m.nav_roster({}, o), "briefcase") : null,
 		can.has("reminders_view") ? item("reminders", m.nav_reminders({}, o), "chat") : null,
+		mayReviewFeedback(can) ? item("feedback", m.fr_title({}, o), "file") : null,
 		can.has("reports_view_core") ? item("stats", m.nav_stats({}, o), "chart") : null,
 		settingsAllowed ? item("settings", m.nav_settings({}, o), "settings") : null,
 		can.has(PLATFORM_KEY)
@@ -261,6 +267,7 @@ export async function Page({
 		"floor",
 		"roster",
 		"reminders",
+		"feedback",
 		"stats",
 		"settings",
 		"me",
@@ -307,7 +314,9 @@ export async function Page({
 				user={{ name: ctx.person.name, email: ctx.person.email }}
 				labels={labels(locale)}
 				newAppointmentHref={
-					can.write("appointments_create") && noFab !== true ? "/calendar?new=1" : undefined
+					can.write("appointments_create") && noFab !== true
+						? `/calendar?new=1${newOn === undefined ? "" : `&date=${newOn}`}`
+						: undefined
 				}
 				rail={railPreferenceFrom(getCookie(ctx.c, "adm-rail")) ?? wide === true}
 				canvas={canvas === true}

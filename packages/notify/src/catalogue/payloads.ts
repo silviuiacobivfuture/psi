@@ -75,7 +75,6 @@ export const PAYLOADS = {
 	"appointment.moved": Appointment.merge(Calendar).merge(Who).extend({ previousStartsAt: Instant }),
 	"appointment.cancelled": Appointment.merge(Calendar).merge(Who),
 	"reminder.day_before": ClientReminder.merge(Calendar).extend({ confirmUrl: Url, cancelUrl: Url }),
-	"reminder.two_hours": ClientReminder.merge(Calendar),
 	"reminder.confirmed": Appointment,
 	"reminder.declined": Appointment,
 	"reminder.failed": Appointment.extend({ reason: z.enum(["no_contact", "gave_up"]) }),

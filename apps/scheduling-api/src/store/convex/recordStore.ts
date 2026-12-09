@@ -2,7 +2,7 @@ import { z } from "zod";
 import { currentActor } from "../actor";
 import { type Collection, type RecordRow, StoreRefused } from "../types";
 import { Encrypted, toEncrypted, toSealed } from "./envelope";
-import { toApiId } from "./ids";
+import { toApiId, toConvexId } from "./ids";
 import { isNotFound, matches } from "./recordSupport";
 import { answer, type Rpc, unwrap } from "./rpc";
 
@@ -29,6 +29,8 @@ const Many = answer({ records: z.array(Stored) });
 const Saved = answer({ id: z.string() });
 const Updated = answer({ version: z.number() });
 const Done = answer({});
+/** The most visits one read names: the wrapper's own bound (apiRecordsExtra VISITS_MAX). */
+const VISITS_MAX = 100;
 
 const rowOf = (app: string, r: z.infer<typeof Stored>): RecordRow => ({
 	id: toApiId(r.id),
@@ -62,6 +64,32 @@ export function recordCollection(rpc: Rpc): Collection<RecordRow> {
 		async list(app, query) {
 			const eq = query?.eq;
 			// The records of no client are read through their own index entry, never by reading every record.
+			const visits =
+				query?.oneOf?.field === "appointmentId"
+					? query.oneOf.values.flatMap((v) => {
+							const visit = toConvexId(v);
+							return visit === undefined ? [] : [visit];
+						})
+					: undefined;
+			// The records of some visits are read through the visit index, at most VISITS_MAX ids a call.
+			if (visits !== undefined && eq?.clientId === undefined && query?.absent === undefined) {
+				const found: RecordRow[] = [];
+				for (let at = 0; at < visits.length; at += VISITS_MAX) {
+					const out = unwrap(
+						await rpc.query(
+							"apiRecordsExtra:recordsOfVisits",
+							{
+								tenant: app,
+								visits: visits.slice(at, at + VISITS_MAX),
+								...(eq?.formId === undefined ? {} : { definitionKey: eq.formId }),
+							},
+							Many,
+						),
+					);
+					found.push(...out.records.map((r) => rowOf(app, r)));
+				}
+				return found.filter((r) => matches(r, query));
+			}
 			const out =
 				query?.absent === "clientId"
 					? unwrap(await rpc.query("apiRecordsExtra:recordsWithoutClient", { tenant: app }, Many))
