@@ -5,7 +5,15 @@
  * Routing decisions come from ../sw-rules.ts, the file the tests hold to account.
  */
 import type { PushPayload } from "../push/types";
-import { cacheName, localeOf, MAX_PAGES, staleCaches, storable, strategyFor } from "../sw-rules";
+import {
+	cacheName,
+	localeOf,
+	MAX_PAGES,
+	offlinePages,
+	staleCaches,
+	storable,
+	strategyFor,
+} from "../sw-rules";
 import type { WorkerConfig } from "../worker-config";
 
 declare const self: ServiceWorkerGlobalScope & { __PSI_PWA__: WorkerConfig };
@@ -20,7 +28,7 @@ self.addEventListener("install", (event) => {
 		(async () => {
 			const cache = await caches.open(SHELL);
 			// The offline pages must be there; the rest is best effort.
-			await cache.addAll(Object.values(C.offline));
+			await cache.addAll(offlinePages(C.offline));
 			await Promise.all(C.shell.map((url) => cache.add(url).catch(() => undefined)));
 			await self.skipWaiting();
 		})(),

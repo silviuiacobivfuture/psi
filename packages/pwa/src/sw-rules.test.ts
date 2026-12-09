@@ -3,6 +3,7 @@ import {
 	cacheName,
 	localeOf,
 	neverCached,
+	offlinePages,
 	type RequestFacts,
 	staleCaches,
 	storable,
@@ -174,5 +175,17 @@ describe("locales", () => {
 		expect(unlocalised("/energie")).toBe("/energie");
 		expect(localeOf("/en/x")).toBe("en");
 		expect(localeOf("/energie")).toBe("ro");
+	});
+});
+
+describe("offline pages cached on install", () => {
+	it("names each page once: a one-language site's two locales share /offline (addAll refuses duplicates)", () => {
+		expect(offlinePages({ ro: "/offline", en: "/offline" })).toEqual(["/offline"]);
+	});
+	it("keeps both pages of a two-language site", () => {
+		expect(offlinePages({ ro: "/offline", en: "/en/offline" })).toEqual([
+			"/offline",
+			"/en/offline",
+		]);
 	});
 });

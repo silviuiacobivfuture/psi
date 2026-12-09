@@ -119,5 +119,13 @@ export function staleCaches(
 	return names.filter((n) => n.startsWith(mine) && !n.endsWith(`-${version}`));
 }
 
+/**
+ * The offline pages a worker must cache on install, each once. A site with one language (the clinic) serves the same
+ * `/offline` for both, and `Cache.addAll` refuses a list that names a URL twice, so the worker would never install.
+ */
+export function offlinePages(offline: Readonly<Record<string, string>>): string[] {
+	return [...new Set(Object.values(offline))];
+}
+
 /** How many visited pages are kept for offline reading; the oldest go first. */
 export const MAX_PAGES = 40;
