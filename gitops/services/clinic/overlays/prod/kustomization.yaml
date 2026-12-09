@@ -16,7 +16,7 @@ resources:
   - ../../base
 images:
   - name: registry.psizone.ro/psi/clinic
-    newTag: "8ade13a"
+    newTag: "02a7474"
 patches:
   # The dev overlay's database lives in the dev console's namespace; production's is account-db-prod's.
   - patch: |-
