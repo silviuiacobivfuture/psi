@@ -235,3 +235,9 @@
 	padding-top: var(--space-3);
 	border-top: 1px solid var(--line);
 }
+
+/* A field the save named as wrong: outlined until the next attempt. */
+.ed .adm-input[aria-invalid="true"] {
+	border-color: var(--danger);
+	outline: 1px solid var(--danger);
+}

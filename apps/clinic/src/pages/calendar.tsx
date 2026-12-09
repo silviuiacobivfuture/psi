@@ -421,6 +421,7 @@ export async function renderCalendar(ctx: Ctx, query: CalendarQuery): Promise<JS
 			<div
 				data-signals={JSON.stringify({
 					editor: editorState !== null,
+					edbad: "",
 					detail: detail !== null,
 					...(blank === null ? {} : { ed: blank }),
 				})}

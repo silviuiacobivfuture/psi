@@ -46,8 +46,8 @@ describe("the assistant steps out of an open sheet", () => {
 		const box = await save.boundingBox();
 		if (box === null) throw new Error("no save button");
 		const hit = await page.evaluate(
-			([x, y]) => document.elementFromPoint(x, y)?.closest(".pz-compass") !== null,
-			[box.x + box.width / 2, box.y + box.height / 2],
+			({ x, y }) => document.elementFromPoint(x, y)?.closest(".pz-compass") != null,
+			{ x: box.x + box.width / 2, y: box.y + box.height / 2 },
 		);
 		expect(hit).toBe(false);
 

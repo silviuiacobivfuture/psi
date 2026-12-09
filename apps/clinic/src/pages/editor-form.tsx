@@ -89,6 +89,8 @@ const CHECK = "@post('/calendar/editor/check')";
 /** The signal as the attribute's VALUE: HTML lowercases attribute names, so `data-bind:ed.nName` would bind `ed.nname`. */
 const bind = (k: string): Record<string, string> => ({
 	"data-bind": `ed.${k}`,
+	// The save names what is wrong in `$edbad` (space-separated fields): the field says so, and the CSS shows it.
+	"data-attr:aria-invalid": `$edbad.split(' ').includes('${k}') ? 'true' : 'false'`,
 });
 const on = (event: string, expr: string): Record<string, string> => ({
 	[`data-on:${event}`]: expr,
@@ -118,6 +120,8 @@ function Select({
 export interface EditorFormProps {
 	editor: Editor;
 	columns: ReadonlyArray<Column>;
+	/** The calendars an appointment can be made in: the practitioners (reception has a column, not appointments). */
+	people: ReadonlyArray<Column>;
 	/** Every cabinet a booking may use, whether or not it is a column of the calendar in view. */
 	rooms: ReadonlyArray<Column>;
 	services: ReadonlyArray<Service>;
@@ -271,7 +275,7 @@ export function EditorForm(p: EditorFormProps): JSX.Element {
 					</div>
 				</fieldset>
 				<Select label={m.field_column({}, o)} field="col">
-					{p.columns.map((c) => (
+					{p.people.map((c) => (
 						<option key={c.id} value={c.id}>
 							{c.name}
 						</option>

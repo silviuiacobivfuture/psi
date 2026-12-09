@@ -45,7 +45,7 @@ export const ColumnSchema = z.object({
 	roles: z.array(z.string()).optional(),
 	roomIds: z.array(z.string()).optional(),
 	serviceIds: z.array(z.string()).optional(),
-	/** Rooms and devices: may a booking use it. Absent: yes. */
+	/** Rooms and devices: may a booking use it. People: are they booked (a practitioner). Absent: yes. */
 	bookable: z.boolean().optional(),
 	/** Devices: what kind (NFB, QEEG, other) and the room it stands in. */
 	deviceType: z.string().optional(),

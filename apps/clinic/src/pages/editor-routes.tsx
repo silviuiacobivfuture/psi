@@ -1,5 +1,6 @@
 import type { GateOutcome } from "@psi/scheduling/clinic";
 import { escapeHtml, toastElement } from "@psi/ui/admin";
+import { ServerSentEventGenerator } from "@starfederation/datastar-sdk/web";
 import type { Context, Hono } from "hono";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { z } from "zod";
@@ -37,6 +38,7 @@ const OpenQuery = z.object({
 
 interface Live {
 	columns: ReadonlyArray<Column>;
+	people: ReadonlyArray<Column>;
 	rooms: ReadonlyArray<Column>;
 	services: ReadonlyArray<Service>;
 	dayAppointments: ReadonlyArray<Appointment>;
@@ -49,11 +51,16 @@ async function loadLive(ctx: Ctx, date: string): Promise<Live> {
 	]);
 	return {
 		columns: day.columns,
+		people: bookablePeople(all),
 		rooms: bookableRooms(all),
 		services: day.services,
 		dayAppointments: day.appointments,
 	};
 }
+
+/** The calendars a booking may be made in: active practitioners. Reception, volunteers and staff are never booked. */
+export const bookablePeople = (all: ReadonlyArray<Column>): ReadonlyArray<Column> =>
+	all.filter((c) => c.kind === "person" && c.active !== false && c.bookable !== false);
 
 /** The cabinets a booking may name: active and bookable, in the order the clinic set them up. */
 export const bookableRooms = (all: ReadonlyArray<Column>): ReadonlyArray<Column> =>
@@ -142,6 +149,7 @@ export async function editorBody(ctx: Ctx, e: Editor): Promise<string> {
 		<EditorForm
 			editor={e}
 			columns={live.columns}
+			people={live.people}
 			rooms={live.rooms}
 			services={live.services}
 			locale={ctx.locale}
@@ -172,13 +180,14 @@ export async function openState(
 		ctx.port.services(ctx.app),
 	]);
 	const first = services[0];
+	const people = bookablePeople(columns);
 	const client =
 		q.client === undefined || q.client === "" ? null : await ctx.port.client(ctx.app, q.client);
 	return {
 		...blankEditor({
 			date: q.date === "" ? todayIso() : q.date,
 			startMin: minutesOf(q.time),
-			col: columns.some((c) => c.id === q.col) ? q.col : (columns[0]?.id ?? ""),
+			col: people.some((c) => c.id === q.col) ? q.col : (people[0]?.id ?? ""),
 			service: first,
 		}),
 		room: roomFor(first, bookableRooms(columns)),
@@ -186,13 +195,44 @@ export async function openState(
 	};
 }
 
-type Problem = "client" | "service" | "duration" | "date" | "price" | "repeat";
+type Problem = "client" | "service" | "column" | "duration" | "date" | "price" | "repeat";
+
+/** The editor fields each problem marks (the `$edbad` the form reads). */
+const FIELDS_OF: Record<Problem, string> = {
+	client: "q nName",
+	service: "svc",
+	column: "col",
+	duration: "dur",
+	date: "date",
+	price: "price",
+	repeat: "rec recN recUntil",
+};
+
+/** The fields a person can see, by their label: what an unreadable save names (an internal one names nothing). */
+const LABELS: Record<string, (o: ReturnType<typeof at>) => string> = {
+	date: (o) => m.field_date({}, o),
+	time: (o) => m.field_time({}, o),
+	col: (o) => m.field_column({}, o),
+	svc: (o) => m.field_service({}, o),
+	dur: (o) => m.ap_duration({}, o),
+	price: (o) => m.ap_price({}, o),
+	note: (o) => m.note_label({}, o),
+	nName: (o) => m.ap_c_name({}, o),
+	nPhone: (o) => m.phone_label({}, o),
+	nGuardian: (o) => m.guardian_label({}, o),
+	room: (o) => m.ap_room({}, o),
+};
 
 /** Everything the editor says is checked here; the first thing wrong is named. */
-function problem(e: Editor, services: ReadonlyArray<Service>): Problem | null {
+function problem(
+	e: Editor,
+	services: ReadonlyArray<Service>,
+	people: ReadonlyArray<Column>,
+): Problem | null {
 	if (e.client === "" && !(e.newc && e.nName.trim() !== "")) return "client";
 	const service = services.find((s) => s.id === e.svc);
 	if (service === undefined) return "service";
+	if (!people.some((c) => c.id === e.col)) return "column";
 	// Any therapist works in any cabinet (the clinic's rule): the cabinet is the receptionist's choice, never refused here.
 	if (!Number.isInteger(e.dur) || e.dur < 5 || e.dur > 600) return "duration";
 	if (!IsoDay.safeParse(e.date).success) return "date";
@@ -211,6 +251,8 @@ const problemText = (p: Problem, locale: "ro" | "en"): string => {
 			return m.ap_err_client({}, o);
 		case "service":
 			return m.ap_err_service({}, o);
+		case "column":
+			return m.ap_err_column({}, o);
 		case "duration":
 			return m.ap_err_duration({}, o);
 		case "date":
@@ -225,6 +267,20 @@ const problemText = (p: Problem, locale: "ro" | "en"): string => {
 		}
 	}
 };
+
+/** The save's read: the editor, or the fields that could not be read (by name, so the person is told which). */
+async function saveSignals(
+	c: Context<Env>,
+): Promise<{ ok: true; e: Editor } | { ok: false; fields: string[] }> {
+	const read = await ServerSentEventGenerator.readSignals(c.req.raw);
+	if (!read.success) return { ok: false, fields: [] };
+	const parsed = EditorSignalsSchema.safeParse(read.signals);
+	if (parsed.success) return { ok: true, e: parsed.data.ed };
+	const fields = parsed.error.issues.flatMap((i) =>
+		i.path[0] === "ed" && typeof i.path[1] === "string" ? [i.path[1]] : [],
+	);
+	return { ok: false, fields: [...new Set(fields)] };
+}
 
 async function signals(c: Context<Env>): Promise<Editor | null> {
 	const s = await signalsOf(c, EditorSignalsSchema);
@@ -245,7 +301,7 @@ export function registerEditor(app: Hono<Env>): void {
 				return;
 			}
 			stream.patchElements(await editorBody(ctx, state));
-			stream.patchSignals(JSON.stringify({ ed: state, editor: true, detail: false }));
+			stream.patchSignals(JSON.stringify({ ed: state, edbad: "", editor: true, detail: false }));
 			// Keyboard users land inside the panel, where Escape closes it.
 			stream.executeScript(
 				"setTimeout(() => document.querySelector('#editor-body input[type=search], #editor-body select')?.focus(), 60)",
@@ -281,16 +337,37 @@ export function registerEditor(app: Hono<Env>): void {
 	app.post("/calendar/editor/save", async (c) => {
 		const ctx = c.var.ctx;
 		const o = at(ctx.locale);
-		const e = await signals(c);
+		const read = await saveSignals(c);
 		return sse(async (stream) => {
 			const toast = (text: string): void => {
 				stream.patchElements(toastElement(text, m.dismiss({}, o)));
 			};
-			if (e === null) return toast(m.toast_invalid({}, o));
+			// The field that is wrong is outlined, and the words name it; a new attempt starts clean.
+			const mark = (fields: string): void => {
+				stream.patchSignals(JSON.stringify({ edbad: fields }));
+			};
+			if (!read.ok) {
+				console.warn(`[editor] save unreadable: ${read.fields.join(",") || "no signals"}`);
+				const named = read.fields.flatMap((f) => {
+					const label = LABELS[f];
+					return label === undefined ? [] : [label(o)];
+				});
+				mark(read.fields.join(" "));
+				return toast(
+					named.length === 0
+						? m.toast_invalid({}, o)
+						: m.ap_err_fields({ fields: named.join(", ") }, o),
+				);
+			}
+			const e = read.e;
 			const live = await loadLive(ctx, e.date).catch(() => null);
 			if (live === null) return toast(m.error_title({}, o));
-			const bad = problem(e, live.services);
-			if (bad !== null) return toast(problemText(bad, ctx.locale));
+			const bad = problem(e, live.services, live.people);
+			if (bad !== null) {
+				mark(FIELDS_OF[bad]);
+				return toast(problemText(bad, ctx.locale));
+			}
+			mark("");
 			const gate = await gateOf(ctx, e);
 			if (gate.outcome === "warning" || gate.outcome === "blocked") {
 				stream.patchElements(
@@ -320,7 +397,7 @@ export function registerEditor(app: Hono<Env>): void {
 				);
 				stream.executeScript(`location.assign('/calendar?view=day&date=${escapeHtml(e.date)}')`);
 			} catch (err) {
-				await refused(ctx, e, live, err, stream, toast);
+				await refused(ctx, e, live, err, stream, toast, mark);
 			}
 		});
 	});
@@ -402,8 +479,18 @@ async function refused(
 	err: unknown,
 	stream: Stream,
 	toast: (text: string) => void,
+	mark: (fields: string) => void,
 ): Promise<void> {
 	const o = at(ctx.locale);
+	console.warn(
+		`[editor] save refused: ${err instanceof PortError ? `${err.code} ${err.reason ?? ""}` : "error"}`,
+	);
+	// The service books practitioners only: a calendar that is not one is named as the field to change.
+	if (err instanceof PortError && err.reason === "unknown_practitioner") {
+		mark("col");
+		toast(m.ap_err_column({}, o));
+		return;
+	}
 	if (err instanceof PortError && err.code === "conflict" && err.reason !== "booking_paused") {
 		const dur = Math.trunc(e.dur);
 		const suggestions = suggest(live.dayAppointments, live.columns, probeOf(e, dur));
