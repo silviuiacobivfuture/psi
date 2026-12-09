@@ -35,6 +35,8 @@
 	"ap_conflict_blocked": "Ora aleasă e ocupată. Alege una dintre variantele libere.",
 	"ap_err_client": "Alege un client sau adaugă unul nou, cu nume.",
 	"ap_err_service": "Alege serviciul.",
+	"ap_err_column": "La „Calendar” alege un terapeut: în calendarul ales nu se fac programări.",
+	"ap_err_fields": "Verifică: {fields}.",
 	"ap_err_duration": "Durata trebuie să fie între 5 și 600 de minute.",
 	"ap_err_date": "Alege data și ora.",
 	"ap_err_repeat": "Pentru repetare: între 2 și 52 de ori, sau o dată de final după prima zi.",

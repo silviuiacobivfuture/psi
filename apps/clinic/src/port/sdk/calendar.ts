@@ -47,7 +47,13 @@ export function calendarGroup(sdk: SdkContext) {
 			tolerate(() => page((i) => api.groups.list(i))),
 		]);
 		return [
-			...people.filter((p) => p.active).map((p, i) => column("person", p.id, p.displayName, i)),
+			...people
+				.filter((p) => p.active)
+				// Only a practitioner is booked: reception, volunteers and staff have a column, not appointments.
+				.map((p, i) => ({
+					...column("person", p.id, p.displayName, i),
+					bookable: p.kind === "practitioner",
+				})),
 			...rooms
 				.filter((r) => r.active)
 				.map((r, i) => column("room", r.id, r.name, i + 4, r.capacity)),

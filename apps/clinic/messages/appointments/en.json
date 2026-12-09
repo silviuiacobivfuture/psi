@@ -35,6 +35,8 @@
 	"ap_conflict_blocked": "That time is taken. Choose one of the free options.",
 	"ap_err_client": "Choose a client, or add a new one with a name.",
 	"ap_err_service": "Choose the service.",
+	"ap_err_column": "Under “Calendar”, pick a therapist: the calendar chosen takes no appointments.",
+	"ap_err_fields": "Check: {fields}.",
 	"ap_err_duration": "The duration must be between 5 and 600 minutes.",
 	"ap_err_date": "Choose the date and time.",
 	"ap_err_repeat": "To repeat: 2 to 52 times, or a last day after the first one.",
