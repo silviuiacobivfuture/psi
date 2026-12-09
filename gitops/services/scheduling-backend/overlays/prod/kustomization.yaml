@@ -13,7 +13,7 @@ resources:
   - db.yaml
 images:
   - name: registry.psizone.ro/psi/scheduling-backend
-    newTag: "086489c"
+    newTag: "71777d9"
 patches:
   - target: { kind: ExternalSecret, name: scheduling-backend-env }
     path: externalsecret.yaml
