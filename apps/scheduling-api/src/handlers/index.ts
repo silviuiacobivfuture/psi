@@ -11,6 +11,7 @@ import { availabilityHandlers } from "./availability";
 import { blacklistHandlers } from "./blacklist";
 import { bookingPauseHandlers } from "./booking-pause";
 import { calendarHandlers } from "./calendar-get";
+import { calendarOrderHandlers } from "./calendar-order";
 import { calendarSummaryHandlers } from "./calendar-summary";
 import { catalogHandlers } from "./catalog";
 import { clientHandlers } from "./clients";
@@ -60,6 +61,7 @@ const complete: Handlers = {
 	...fileHandlers,
 	...floorPlanHandlers,
 	...orgProfileHandlers,
+	...calendarOrderHandlers,
 	...blacklistHandlers,
 	...feedbackHandlers,
 	...inviteHandlers,

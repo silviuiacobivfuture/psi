@@ -10,6 +10,7 @@ const kindValidator = v.union(
 	v.literal("floor_plan"),
 	v.literal("assistant_config"),
 	v.literal("org_profile"),
+	v.literal("calendar_order"),
 );
 
 export const get = query({

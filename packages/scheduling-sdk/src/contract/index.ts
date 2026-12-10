@@ -16,6 +16,7 @@ export * from "./entities";
 export * from "./entities-assistant";
 export * from "./entities-availability";
 export * from "./entities-calendar";
+export * from "./entities-calendar-order";
 export * from "./entities-feedback";
 export * from "./entities-invite";
 export * from "./entities-notify";

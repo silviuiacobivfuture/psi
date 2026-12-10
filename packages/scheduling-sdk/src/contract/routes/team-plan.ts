@@ -1,9 +1,10 @@
 import { route } from "../define";
+import { CalendarOrderDoc, CalendarOrderPut } from "../entities-calendar-order";
 import { OrgProfileDoc, OrgProfilePut, PublicContact } from "../entities-org";
 import { FloorPlan, FloorPlanPut } from "../entities-plan";
 import { AppParam } from "../primitives";
 
-/** Documents an app keeps beside its data: the floor plan and the organisation's contact profile. */
+/** Documents an app keeps beside its data: the floor plan, the organisation's contact profile, the calendar's order. */
 export const PLAN_ROUTES = [
 	route({
 		id: "floorPlan.get",
@@ -51,6 +52,30 @@ export const PLAN_ROUTES = [
 		response: OrgProfileDoc,
 		permission: { key: "app_settings_edit", target: { kind: "app" } },
 		audit: "org.profile",
+	}),
+	route({
+		id: "calendarOrder.get",
+		method: "GET",
+		path: "/v1/apps/:app/calendar-order",
+		side: "team",
+		summary:
+			"The order the clinic arranged the calendar's columns in (the team's and the rooms'), with its revision (0 and no order: none arranged yet)",
+		params: AppParam,
+		response: CalendarOrderDoc,
+		permission: { key: "calendars_view", target: { kind: "list", type: "sched_calendar" } },
+	}),
+	route({
+		id: "calendarOrder.put",
+		method: "PUT",
+		path: "/v1/apps/:app/calendar-order",
+		side: "team",
+		summary:
+			"Save the whole column order arranged from `revision`, the same for everybody; the stored revision becomes revision + 1, or 409 stale when it moved on",
+		params: AppParam,
+		body: CalendarOrderPut,
+		response: CalendarOrderDoc,
+		permission: { key: "calendars_edit", target: { kind: "app" } },
+		audit: "calendar.order",
 	}),
 	route({
 		id: "visitor.contact",

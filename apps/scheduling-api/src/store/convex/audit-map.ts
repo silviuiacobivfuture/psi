@@ -139,6 +139,8 @@ export const BY_API: Readonly<Record<string, Mapping>> = {
 	"assistant.platform.put": rec("builder.change", "app"),
 	// The contact profile is the app's own document: its event names the fields that changed, never their values.
 	"org.profile": own("builder.change", "app"),
+	// The calendar's column order is the app's own document too: its event says how many columns each list names.
+	"calendar.order": own("builder.change", "app"),
 	"report.export": own("report.export", "report"),
 	"note.create": rec("note.create", "note"),
 	"note.update": rec("note.update", "note"),

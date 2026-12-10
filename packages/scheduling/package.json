@@ -1,6 +1,6 @@
 {
 	"name": "@psi/scheduling",
-	"version": "0.37.0",
+	"version": "0.38.0",
 	"private": true,
 	"type": "module",
 	"description": "psi's scheduling engine: providers, services, availability rules and exceptions, slots, holds with expiry, requests and appointments, DST-safe in Europe/Bucharest; Convex as the database",
@@ -13,6 +13,7 @@
 		"./testing": "./src/testing.ts",
 		"./seed/psizone-rooms.json": "./seed/psizone-rooms.json",
 		"./seed/psizone-org.json": "./seed/psizone-org.json",
+		"./seed/psizone-calendar-order.json": "./seed/psizone-calendar-order.json",
 		"./seed/roles-before-inclusion.json": "./seed/roles-before-inclusion.json",
 		"./functions-hash": "./src/functions-hash.generated.ts"
 	},
