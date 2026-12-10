@@ -23,7 +23,7 @@ const KEYS = {
 		cancel: "appointments_cancel",
 		assign: "appointments_assign",
 	},
-	calendars: { view: "calendars_view" },
+	calendars: { view: "calendars_view", edit: "calendars_edit" },
 	groups: {
 		view: "group_activities_view",
 		create: "group_activities_create",

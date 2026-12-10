@@ -181,16 +181,20 @@ export async function openState(
 	]);
 	const first = services[0];
 	const people = bookablePeople(columns);
+	const rooms = bookableRooms(columns);
+	// A slot of a room's column: that room, with the practitioner whose room it is (when they may be booked).
+	const room = rooms.find((r) => r.id === q.col);
+	const asked = room?.homeOf ?? q.col;
 	const client =
 		q.client === undefined || q.client === "" ? null : await ctx.port.client(ctx.app, q.client);
 	return {
 		...blankEditor({
 			date: q.date === "" ? todayIso() : q.date,
 			startMin: minutesOf(q.time),
-			col: people.some((c) => c.id === q.col) ? q.col : (people[0]?.id ?? ""),
+			col: people.some((c) => c.id === asked) ? asked : (people[0]?.id ?? ""),
 			service: first,
 		}),
-		room: roomFor(first, bookableRooms(columns)),
+		room: room?.id ?? roomFor(first, rooms),
 		...(client === null ? {} : { client: client.id, clientName: client.name }),
 	};
 }
@@ -493,11 +497,17 @@ async function refused(
 	}
 	if (err instanceof PortError && err.code === "conflict" && err.reason !== "booking_paused") {
 		const dur = Math.trunc(e.dur);
-		const suggestions = suggest(live.dayAppointments, live.columns, probeOf(e, dur));
+		const probe = probeOf(e, dur);
+		const suggestions = suggest(live.dayAppointments, live.columns, probe);
+		// The service says THAT the time is taken; what it is taken by is looked up, so the refusal names it.
+		const conflicts =
+			err.conflicts.length > 0
+				? err.conflicts
+				: await ctx.port.findConflicts(ctx.app, probe).catch(() => []);
 		stream.patchElements(
 			await html(
 				<ConflictPanel
-					conflicts={err.conflicts.length > 0 ? err.conflicts : []}
+					conflicts={conflicts}
 					suggestions={suggestions}
 					columns={live.columns}
 					locale={ctx.locale}

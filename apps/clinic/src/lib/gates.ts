@@ -45,6 +45,9 @@ const AREA_GATES: ReadonlyArray<Gate> = ORG_AREAS.map((a) => g("GET", a.href, [.
 const GATES: ReadonlyArray<Gate> = [
 	g("GET", "/calendar", ["calendars_view"]),
 	g("GET", "/calendar/print", ["calendars_view"]),
+	g("GET", "/calendar/arrange", ["calendars_edit"]),
+	g("POST", "/calendar/arrange/move", ["calendars_edit"]),
+	g("POST", "/calendar/arrange/save", ["calendars_edit"], true),
 	g("GET", "/calendar/appointment/[^/]+", ["calendars_view", "appointments_view"]),
 	g("GET", "/calendar/editor", ["appointments_create", "appointments_edit"], true),
 	g("POST", "/calendar/editor/check", ["appointments_create", "appointments_edit"]),

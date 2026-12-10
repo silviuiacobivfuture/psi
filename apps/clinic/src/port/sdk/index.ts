@@ -6,6 +6,7 @@ import { appointmentsGroup } from "./appointments";
 import { assistantGroup } from "./assistant";
 import { availabilityGroup } from "./availability";
 import { calendarGroup } from "./calendar";
+import { calendarOrderGroup } from "./calendar-order";
 import { catalogGroup } from "./catalog";
 import { clientsGroup } from "./clients";
 import { clinicalGroup } from "./clinical";
@@ -103,6 +104,7 @@ export function createSdkPort(options: SdkPortOptions): ClinicPort {
 		...profileGroup(sdk),
 		...assistantGroup(sdk),
 		...orgGroup(sdk),
+		...calendarOrderGroup(sdk),
 		...roleSummaryGroup(sdk),
 		...availabilityGroup(sdk),
 		live: (app, signal) => liveSignals(api, app, signal, options.backoff ?? DEFAULT_BACKOFF),

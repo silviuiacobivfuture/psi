@@ -59,9 +59,7 @@ const pageOverflow = (page: Page): Promise<{ x: number; y: number }> =>
 const DAY = "/calendar?view=day&date=2026-11-16";
 const VIEWS: ReadonlyArray<readonly [string, string]> = [
 	["day", DAY],
-	["day, therapy rooms", `${DAY}&cat=therapy`],
-	["day, neuro rooms", `${DAY}&cat=neuro`],
-	["day, everything", `${DAY}&cat=all`],
+	["day, rooms", `${DAY}&cat=rooms`],
 	["week", "/calendar?view=week&date=2026-11-16"],
 	["month", "/calendar?view=month&date=2026-11-16"],
 ];
@@ -93,7 +91,7 @@ describe("the calendar is one full-viewport scroll", () => {
 	});
 
 	it("keeps the column headers and the time gutter in view while the grid scrolls both ways", async () => {
-		const { page, done } = await open(`${DAY}&cat=all`, 390);
+		const { page, done } = await open(`${DAY}&cat=rooms`, 390);
 		const before = await page.locator(".cal__colhead").first().boundingBox();
 		const gutterBefore = await page.locator(".cal__hours").boundingBox();
 		await page.locator(".cal__scroll").evaluate((e) => {

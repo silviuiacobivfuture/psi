@@ -378,7 +378,14 @@
 	"floor_draw": "Draw the plan",
 	"cal_cols_label": "Columns",
 	"cal_cat_team": "Team",
-	"cal_cat_therapy": "Therapy rooms",
-	"cal_cat_neuro": "Neuro rooms",
-	"cal_cat_all": "All"
+	"cal_cat_rooms": "Rooms",
+	"cal_arrange": "Arrange",
+	"cal_arrange_title": "Column order",
+	"cal_arrange_hint": "Move the columns with the arrows, then save. The order is the same for the whole team; someone new comes last until you move them.",
+	"cal_arrange_up": "Move up: {name}",
+	"cal_arrange_down": "Move down: {name}",
+	"cal_arrange_save": "Save the order",
+	"cal_arrange_saved": "The column order is saved.",
+	"cal_arrange_stale": "Someone else changed the order meanwhile. The new order is below; arrange again and save.",
+	"cal_arrange_empty": "No columns to arrange."
 }

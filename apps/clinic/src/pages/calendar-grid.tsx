@@ -99,9 +99,16 @@ export interface GridProps {
 	nowMin: number;
 }
 
+/** The column a visit is drawn in: where the console placed it, else its own calendar. */
+const columnOf =
+	(data: CalendarData) =>
+	(a: Appointment): string =>
+		data.placed?.[a.id] ?? a.columnId;
+
 /** One day: a column per practitioner, device, room or group. */
 export function DayGrid({ data, date, locale, today, nowMin }: GridProps): JSX.Element {
 	const appts = data.appointments.filter((a) => a.date === date);
+	const colOf = columnOf(data);
 	const { dayStart, hours } = hoursFor(appts);
 	const services = new Map(data.services.map((s) => [s.id, s.name]));
 	const svc = (id: string): string => services.get(id) ?? "";
@@ -137,10 +144,10 @@ export function DayGrid({ data, date, locale, today, nowMin }: GridProps): JSX.E
 								dayStart={dayStart}
 								hours={hours}
 								locale={locale}
-								busy={appts.filter((a) => a.columnId === c.id)}
+								busy={appts.filter((a) => colOf(a) === c.id)}
 							/>
 							{appts
-								.filter((a) => a.columnId === c.id)
+								.filter((a) => colOf(a) === c.id)
 								.map((a) => (
 									<AppointmentCard
 										key={a.id}
@@ -148,6 +155,7 @@ export function DayGrid({ data, date, locale, today, nowMin }: GridProps): JSX.E
 										client={a.clientId === null ? undefined : clients.get(a.clientId)}
 										flag={a.clientId === null ? undefined : data.flags?.[a.clientId]}
 										serviceName={svc(a.serviceId)}
+										who={data.who?.[a.id]}
 										colour={c.colour}
 										locale={locale}
 										dayStart={dayStart}
@@ -174,7 +182,8 @@ export function WeekGrid({
 	column,
 }: GridProps & { column: Column }): JSX.Element {
 	const days = range(weekStart(date), 7);
-	const appts = data.appointments.filter((a) => a.columnId === column.id);
+	const colOf = columnOf(data);
+	const appts = data.appointments.filter((a) => colOf(a) === column.id);
 	const { dayStart, hours } = hoursFor(appts);
 	// Each name and each day's visits looked up once, not once per tile.
 	const names = new Map(data.clients.map((c) => [c.id, c.name]));

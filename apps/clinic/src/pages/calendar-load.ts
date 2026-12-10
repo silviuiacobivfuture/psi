@@ -1,9 +1,11 @@
 import type { Ctx } from "../lib/context";
 import { todayIso } from "../lib/dates";
+import { type CalendarOrder, EMPTY_CALENDAR_ORDER } from "../port/calendar-order-port";
 import type { CalendarData } from "../port/port";
 import type { Appointment } from "../port/schema";
 import type { ClientFlag } from "../port/schema-clinical";
-import { type CalendarQuery, columnsFor, rangeFor } from "./calendar-query";
+import { arranged } from "./calendar-order";
+import { type CalendarQuery, columnSetOf, columnsFor, placeOf, rangeFor } from "./calendar-query";
 
 export interface CalendarView {
 	data: CalendarData | null;
@@ -42,6 +44,37 @@ async function flagsFor(
 	}
 }
 
+/**
+ * Whose each visit is, by the name of its calendar: what a room's column does not say. A catalogue the person may not
+ * read leaves the tiles without it, never the calendar broken.
+ */
+async function whoseVisits(
+	ctx: Ctx,
+	appointments: ReadonlyArray<Appointment>,
+): Promise<Readonly<Record<string, string>>> {
+	if (appointments.length === 0) return {};
+	try {
+		const names = new Map((await ctx.port.columns(ctx.app)).map((c) => [c.id, c.name]));
+		return Object.fromEntries(
+			appointments.flatMap((a) => {
+				const name = names.get(a.columnId);
+				return name === undefined ? [] : [[a.id, name]];
+			}),
+		);
+	} catch {
+		return {};
+	}
+}
+
+/** The clinic's column order; one that cannot be read leaves the columns in name order, never the calendar broken. */
+export async function orderOf(ctx: Ctx): Promise<CalendarOrder> {
+	try {
+		return (await ctx.port.calendarOrder(ctx.app)).order;
+	} catch {
+		return EMPTY_CALENDAR_ORDER;
+	}
+}
+
 /** The month: the counts per day and the calendars' names (for the print sheet), no visit read one by one. */
 async function loadMonth(ctx: Ctx, from: string, to: string): Promise<CalendarView> {
 	const [days, columns] = await Promise.all([
@@ -61,23 +94,42 @@ export async function loadCalendar(ctx: Ctx, query: CalendarQuery): Promise<Cale
 	const { from, to } = rangeFor(query.view, date);
 	try {
 		if (query.view === "month") return await loadMonth(ctx, from, to);
-		// The week draws one calendar (the chosen one, else the first): only its visits are read, the others named.
+		// The week draws one calendar (the chosen one, else the clinic's first): only its visits are read, the others named.
+		const set = columnSetOf(query.cat);
+		const order = await orderOf(ctx);
+		const list = set === "rooms" ? order.rooms : order.team;
 		const all = await ctx.port.calendar(
 			ctx.app,
 			from,
 			to,
 			query.view === "week"
-				? { column: query.col ?? null, show: (c) => columnsFor(query.cat, c) }
+				? { column: query.col ?? list[0] ?? null, show: (c) => columnsFor(query.cat, c) }
 				: undefined,
+			set,
 		);
-		const columns = all.columns.filter((c) => columnsFor(query.cat, c));
-		const shown = new Set(columns.map((c) => c.id));
-		const appointments = all.appointments.filter((a) => shown.has(a.columnId));
+		const fitting = arranged(
+			all.columns.filter((c) => columnsFor(query.cat, c)),
+			list,
+		);
+		const place = placeOf(query.cat, new Set(fitting.map((c) => c.id)));
+		const placed: Record<string, string> = {};
+		for (const a of all.appointments) {
+			const at = place(a);
+			if (at !== undefined) placed[a.id] = at;
+		}
+		const appointments = all.appointments.filter((a) => placed[a.id] !== undefined);
+		const holding = new Set(Object.values(placed));
+		// A room no booking may use is a column only on the days something is held in it: nothing drawn is ever hidden.
+		const columns = fitting.filter(
+			(c) => c.kind !== "room" || c.bookable !== false || holding.has(c.id),
+		);
 		return {
 			data: {
 				...all,
 				columns,
 				appointments,
+				placed,
+				...(set === "rooms" ? { who: await whoseVisits(ctx, appointments) } : {}),
 				flags: await flagsFor(ctx, appointments),
 			},
 			days: null,

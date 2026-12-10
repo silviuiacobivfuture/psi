@@ -17,6 +17,7 @@ import type { CalendarData } from "../port/port";
 import { DayGrid, WeekGrid } from "./calendar-grid";
 import { type CalendarView, loadCalendar } from "./calendar-load";
 import { MonthGrid } from "./calendar-month";
+import { canArrange } from "./calendar-order";
 import {
 	CATEGORY_FILTERS,
 	type CalendarQuery,
@@ -48,6 +49,7 @@ function Toolbar({
 	cat,
 	columns,
 	canCreate,
+	arrange,
 }: {
 	view: View;
 	date: string;
@@ -56,6 +58,8 @@ function Toolbar({
 	cat: CategoryFilter;
 	columns: ReadonlyArray<{ id: string; name: string }>;
 	canCreate: boolean;
+	/** May arrange the columns (owner, administrator, reception): the button beside the tables' names. */
+	arrange: boolean;
 }): JSX.Element {
 	const o = at(locale);
 	const href = (v: View, d: string, c?: string): string =>
@@ -128,6 +132,17 @@ function Toolbar({
 						}))}
 					/>
 				)}
+				{arrange && view !== "month" ? (
+					<button
+						type="button"
+						class="adm-btn"
+						data-arrange-open
+						data-on:click={`@get('/calendar/arrange?${new URLSearchParams({ cat, view, date, ...(col === undefined ? {} : { col }) }).toString()}')`}
+					>
+						<Icon name="list" />
+						{m.cal_arrange({}, o)}
+					</button>
+				) : null}
 				<a class="adm-btn" href={href(view, today, col)}>
 					{m.today({}, o)}
 				</a>
@@ -271,6 +286,7 @@ export function CalendarBody({
 				cat={query.cat}
 				columns={data?.columns ?? []}
 				canCreate={ctx.can.write("appointments_create")}
+				arrange={canArrange(ctx)}
 			/>
 			<div class="cal-page__body">
 				{view.failed || data === null ? (
@@ -311,6 +327,7 @@ export function CalendarBody({
 						today={today}
 						nowMin={mins}
 						col={query.col}
+						cat={query.cat}
 					/>
 				) : (
 					<MonthGrid days={view.days ?? new Map()} date={date} locale={locale} today={today} />
@@ -327,6 +344,7 @@ function WeekBody({
 	today,
 	nowMin,
 	col,
+	cat,
 }: {
 	data: CalendarData;
 	date: string;
@@ -334,8 +352,13 @@ function WeekBody({
 	today: string;
 	nowMin: number;
 	col: string | undefined;
+	cat: CategoryFilter;
 }): JSX.Element {
-	const column = data.columns.find((c) => c.id === col) ?? data.columns[0];
+	// The column asked for; else the one the read drew (the clinic's first that is the person's); else the first.
+	const column =
+		data.columns.find((c) => c.id === col) ??
+		data.columns.find((c) => c.id === data.drawn) ??
+		data.columns[0];
 	if (column === undefined) return <div />;
 	return (
 		<>
@@ -344,7 +367,7 @@ function WeekBody({
 					<a
 						key={c.id}
 						class="cal-chip"
-						href={hrefBase("week", date, c.id)}
+						href={`${hrefBase("week", date, c.id)}${cat === "team" ? "" : `&cat=${cat}`}`}
 						aria-current={c.id === column.id ? "true" : undefined}
 					>
 						<span class="adm-dot" style={`background:var(--cal-${c.colour})`} />
@@ -420,6 +443,7 @@ export async function renderCalendar(ctx: Ctx, query: CalendarQuery): Promise<JS
 		overlays: (
 			<div
 				data-signals={JSON.stringify({
+					arrange: false,
 					editor: editorState !== null,
 					edbad: "",
 					detail: detail !== null,
@@ -437,6 +461,11 @@ export async function renderCalendar(ctx: Ctx, query: CalendarQuery): Promise<JS
 						/>
 					)}
 				</Sheet>
+				{canArrange(ctx) ? (
+					<Sheet signal="arrange" title={m.cal_arrange_title({}, o)} closeLabel={m.close({}, o)}>
+						<div id="arrange-body" />
+					</Sheet>
+				) : null}
 				<Sheet signal="detail" title={m.ap_sheet_title({}, o)} closeLabel={m.close({}, o)}>
 					{detail === null ? (
 						<div id="detail-body" />

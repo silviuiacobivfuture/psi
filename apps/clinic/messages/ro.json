@@ -378,7 +378,14 @@
 	"floor_draw": "Desenează planul",
 	"cal_cols_label": "Coloane",
 	"cal_cat_team": "Echipă",
-	"cal_cat_therapy": "Cabinete terapie",
-	"cal_cat_neuro": "Cabinete neuro",
-	"cal_cat_all": "Toate"
+	"cal_cat_rooms": "Cabinete",
+	"cal_arrange": "Aranjează",
+	"cal_arrange_title": "Ordinea coloanelor",
+	"cal_arrange_hint": "Mută coloanele cu săgețile, apoi salvează. Ordinea e aceeași pentru toată echipa; cine apare nou vine la final până îl muți.",
+	"cal_arrange_up": "Mută mai sus: {name}",
+	"cal_arrange_down": "Mută mai jos: {name}",
+	"cal_arrange_save": "Salvează ordinea",
+	"cal_arrange_saved": "Ordinea coloanelor a fost salvată.",
+	"cal_arrange_stale": "Între timp altcineva a schimbat ordinea. Ai mai jos ordinea nouă; aranjează din nou și salvează.",
+	"cal_arrange_empty": "Nicio coloană de aranjat."
 }

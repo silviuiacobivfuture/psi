@@ -20,6 +20,19 @@ export function initials(name: string): string {
 		.toLocaleUpperCase();
 }
 
+/** A visit shorter than this (under 56px of the grid) is drawn compact: no monogram, two tight lines (name; time). */
+const SHORT_MIN = 75;
+/** Shorter than this (under 29px), there is room for one line only: the name, then the time. */
+const TINY_MIN = 40;
+
+/** The size class of a tile by its length: what its height has room for. */
+const sizeClass = (durationMin: number): string =>
+	durationMin < TINY_MIN
+		? " cal__appt--short cal__appt--tiny"
+		: durationMin < SHORT_MIN
+			? " cal__appt--short"
+			: "";
+
 export interface TileProps {
 	appt: Appointment;
 	client: Client | undefined;
@@ -34,6 +47,8 @@ export interface TileProps {
 	people?: number;
 	/** The client's blacklist entry and newest pinned note, for who may see them. */
 	flag?: ClientFlag | undefined;
+	/** Whose visit it is, where the column does not say (a room's column). */
+	who?: string | undefined;
 }
 
 /** What a tile's flag says in words: the tooltip on a pointer, the detail sheet on a tap, the text for a screen reader. */
@@ -70,7 +85,7 @@ export function WeekTile({
 	const flagged = flag !== undefined && (flag.blacklist !== null || flag.pinned !== null);
 	return (
 		<a
-			class={`cal__appt cal__appt--wash cal__appt--lite${appt.durationMin < 60 ? " cal__appt--short" : ""}`}
+			class={`cal__appt cal__appt--wash cal__appt--lite${sizeClass(appt.durationMin)}`}
 			data-status={appt.status}
 			href={`/calendar?view=day&date=${appt.date}&appt=${appt.id}`}
 			data-on:click__prevent={`@get('/calendar/appointment/${appt.id}')`}
@@ -114,16 +129,17 @@ export function AppointmentTile({
 	placed = true,
 	people = 3,
 	flag,
+	who,
 }: TileProps): JSX.Element {
 	const flagged = flag !== undefined && (flag.blacklist !== null || flag.pinned !== null);
 	const blocks = flag?.blacklist != null && flag.blacklist.severity !== "warn";
-	const short = appt.durationMin < 60;
+	const short = appt.durationMin < SHORT_MIN;
 	const name = appt.title ?? client?.name ?? m.unnamed_group({}, at(locale));
 	const group = appt.title !== null;
 	const style = `--c:var(--cal-${colour});${placed ? `--start:${appt.startMin};--dur:${appt.durationMin};--day-start:${dayStart}` : ""}`;
 	return (
 		<a
-			class={`cal__appt cal__appt--${variant}${placed ? "" : " cal__appt--flow"}${short ? " cal__appt--short" : ""}`}
+			class={`cal__appt cal__appt--${variant}${placed ? "" : " cal__appt--flow"}${short ? sizeClass(appt.durationMin) : ""}`}
 			data-status={appt.status}
 			href={`/calendar?view=day&date=${appt.date}&appt=${appt.id}`}
 			{...(placed ? { "data-on:click__prevent": `@get('/calendar/appointment/${appt.id}')` } : {})}
@@ -158,9 +174,11 @@ export function AppointmentTile({
 					<time>
 						{hhmm(appt.startMin)}–{hhmm(appt.startMin + appt.durationMin)}
 					</time>
+					{who === undefined ? null : <span class="cal__who">{who}</span>}
 					<StatusPill status={appt.status} label={statusLabel(appt.status, locale)} compact />
 				</span>
-				{short ? null : <span class="cal__svc">{serviceName}</span>}
+				{/* The service is a third line: only a tile of an hour and a half or more has room for it. */}
+				{appt.durationMin < 90 ? null : <span class="cal__svc">{serviceName}</span>}
 			</span>
 		</a>
 	);

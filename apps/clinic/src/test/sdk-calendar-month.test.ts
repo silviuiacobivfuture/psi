@@ -101,11 +101,11 @@ describe("the month counts what each day shows", () => {
 		const html = await (
 			await (await k.as("olga")).get("/calendar?view=month&date=2026-11-18")
 		).text();
-		expect(html).not.toContain("cat=therapy");
+		expect(html).not.toContain("cat=rooms");
 		const week = await (
 			await (await k.as("olga")).get("/calendar?view=week&date=2026-11-18")
 		).text();
-		expect(week).toContain("cat=therapy");
+		expect(week).toContain("cat=rooms");
 	});
 });
 

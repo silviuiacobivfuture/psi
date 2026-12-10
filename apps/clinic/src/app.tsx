@@ -29,6 +29,7 @@ import { registerAssistantPeople } from "./pages/assistant-people";
 import { registerAssistantPlatform } from "./pages/assistant-platform";
 import { registerAssistantSettings } from "./pages/assistant-settings";
 import { CalendarQuerySchema, renderCalendar } from "./pages/calendar";
+import { registerArrange } from "./pages/calendar-arrange";
 import { registerClients } from "./pages/clients-routes";
 import { registerDesign } from "./pages/design";
 import { registerDetail } from "./pages/detail-routes";
@@ -240,6 +241,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
 		});
 	});
 	registerEditor(app);
+	registerArrange(app);
 	registerPrint(app);
 	registerDetail(app);
 	if (deps.assistant !== undefined) mountAssistant(app, deps.assistant);

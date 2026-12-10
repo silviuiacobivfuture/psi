@@ -11,8 +11,11 @@ type Answer = Awaited<ReturnType<SchedulingClient["calendar"]["get"]>>;
 type Visit = Answer["columns"][number]["appointments"][number];
 type Narrow = { ids?: string; first?: number };
 
+/** The service's column kinds the console reads: the people's calendars, or the rooms visits are held in. */
+export type ReadKind = "person" | "room";
+
 export interface CalendarRead {
-	/** Every calendar the caller may see, in name order (their colours are their places). */
+	/** Every column of the kind the caller may see, in name order (their colours are their places). */
 	columns: ReadonlyArray<{ id: string; name: string }>;
 	/** The visits read, by column: every column's, or with a focus only the focused one's. */
 	visits: ReadonlyMap<string, ReadonlyArray<Visit>>;
@@ -21,9 +24,10 @@ export interface CalendarRead {
 }
 
 /**
- * The calendar of the days `from`..`to` as the service answers it, window by window (at most MAX_WINDOW_DAYS a call).
- * With a focus, only one calendar's visits are asked: the one named when it is among the caller's (and `among`), else
- * the first that is, so a week reads one calendar's week, not the clinic's.
+ * The calendar of the days `from`..`to` as the service answers it, window by window (at most MAX_WINDOW_DAYS a call),
+ * by the columns of `kind`: a room's column holds the visits held in it, whoever's calendar they are on. With a focus,
+ * only one column's visits are asked: the one named when it is among the caller's (and `among`), else the first that
+ * is, so a week reads one calendar's week, not the clinic's.
  */
 export async function readCalendar(
 	api: SchedulingClient,
@@ -32,6 +36,7 @@ export async function readCalendar(
 	from: string,
 	to: string,
 	focus: CalendarFocus | undefined,
+	kind: ReadKind = "person",
 ): Promise<CalendarRead> {
 	const windows: { from: string; to: string }[] = [];
 	for (let day = from; day <= to; day = addDays(day, WINDOW_DAYS)) {
@@ -45,7 +50,7 @@ export async function readCalendar(
 					app,
 					from: instantOf(w.from, 0, timeZone),
 					to: instantOf(addDays(w.to, 1), 0, timeZone),
-					columns: "person",
+					columns: kind,
 					...narrow,
 				}),
 			),
