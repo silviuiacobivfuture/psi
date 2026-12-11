@@ -1,0 +1,15 @@
+# HOTFIX (owner's go, 2026-12-11) — Plane's sign-in from SEB plane-sso at 0b05eee83 (0.1.280-273):
+# a person is found by username, not by the recovery address six staff accounts share (they could not
+# open Plane since 2026-12-07). rendered.yaml is the locked bundle's pieces/plane/rendered.yaml
+# (SEB 0.1.280, sha256:82fec266…) byte for byte; the only change is the backend image below, built
+# and tested (145 passed) and signed with SEB's key. The next take regenerates
+# gitops/apps/overlays/dev/seb-bundle/seb-plane.yaml from the bundle, which carries the same change:
+# then delete this directory.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - rendered.yaml
+images:
+  - name: registry.psizone.ro/psi/plane-backend-sso/f3b7e20bfec6
+    newName: registry.psizone.ro/psi/plane-backend-sso/7b5012a6d09e
+    digest: sha256:6659e30f09a4432aa5cf293895ba842ba612b78c4501d7ece6a75babca9f0b73

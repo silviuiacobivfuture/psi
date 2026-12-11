@@ -20,10 +20,13 @@ spec:
       kind: Deployment
       jqPathExpressions:
         - .spec.template.metadata.annotations
+  # HOTFIX (2026-12-11): the locked bundle's pieces/plane with only Plane's backend image changed
+  # (gitops/hotfix/plane/kustomization.yaml says why). The next take regenerates this file from the
+  # bundle; then delete gitops/hotfix/plane.
   source:
-    repoURL: oci://registry.psizone.ro/seb/bundle
-    targetRevision: sha256:82fec2663f88830f5fc65417aa9d83d3627c956ae26e855d2d18b398b88012f4
-    path: pieces/plane
+    repoURL: git@github.com:silviuiacobivfuture/psi.git
+    targetRevision: dev
+    path: gitops/hotfix/plane
   destination:
     server: https://kubernetes.default.svc
     namespace: plane
