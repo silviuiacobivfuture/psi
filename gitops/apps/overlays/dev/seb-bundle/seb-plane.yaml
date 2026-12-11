@@ -24,6 +24,14 @@ spec:
     repoURL: oci://registry.psizone.ro/seb/bundle
     targetRevision: sha256:82fec2663f88830f5fc65417aa9d83d3627c956ae26e855d2d18b398b88012f4
     path: pieces/plane
+    # HOTFIX (owner's go, 2026-12-11): Plane's sign-in finds a person by username, not by the
+    # recovery address six staff accounts share (they could not open Plane since 2026-12-07).
+    # SEB plane-sso at 0b05eee83 (0.1.280-273), built, tested (145 passed) and signed with SEB's key,
+    # outside the image pipeline because no SEB release carries it yet. The next take regenerates
+    # this file and drops the override; that release carries the same change.
+    kustomize:
+      images:
+        - registry.psizone.ro/psi/plane-backend-sso/f3b7e20bfec6=registry.psizone.ro/psi/plane-backend-sso/7b5012a6d09e:v1.4.2@sha256:6659e30f09a4432aa5cf293895ba842ba612b78c4501d7ece6a75babca9f0b73
   destination:
     server: https://kubernetes.default.svc
     namespace: plane
