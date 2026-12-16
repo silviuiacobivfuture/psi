@@ -37,14 +37,13 @@ jobs:
           OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
           OPENBAO_ROLE_DEPLOY: ${{ vars.OPENBAO_ROLE_DEPLOY }}
           REGISTRY_PUSH_SECRET: ${{ vars.REGISTRY_PUSH_SECRET }}
-          GIT_PUSH_SECRET: ${{ vars.GIT_PUSH_SECRET }}
         run: |
           miss=0
-          for k in OPENBAO_ADDR OPENBAO_JWT_MOUNT OPENBAO_AUDIENCE OPENBAO_ROLE_DEPLOY REGISTRY_PUSH_SECRET GIT_PUSH_SECRET; do
+          for k in OPENBAO_ADDR OPENBAO_JWT_MOUNT OPENBAO_AUDIENCE OPENBAO_ROLE_DEPLOY REGISTRY_PUSH_SECRET; do
             [ -n "${!k}" ] || { echo "::error::MISSING HOST SETTING: $k"; miss=1; }
           done
           [ "$miss" = 0 ]
-      - name: OIDC → OpenBao (Harbor robot + git push token)
+      - name: OIDC → OpenBao (Harbor robot + git push key)
         uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
         with:
           url: ${{ vars.OPENBAO_ADDR }}
@@ -55,12 +54,14 @@ jobs:
           secrets: |
             ${{ vars.REGISTRY_PUSH_SECRET }} username | HARBOR_USERNAME ;
             ${{ vars.REGISTRY_PUSH_SECRET }} password | HARBOR_PASSWORD ;
-            ${{ vars.GIT_PUSH_SECRET }} token | GIT_PUSH_TOKEN
+            secret/data/apps/seb-follow/push-key sshPrivateKey | GIT_PUSH_KEY
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: dev
           fetch-depth: 0
-          token: ${{ env.GIT_PUSH_TOKEN }}
+          # The estate's write deploy key (secret/apps/seb-follow/push-key): it never expires, unlike the
+          # personal token at secret/platform/github/token that died on 11 Dec 2026 and stopped every build.
+          ssh-key: ${{ env.GIT_PUSH_KEY }}
       - name: The commit to promote is on dev
         env:
           INPUT_SHA: ${{ inputs.sha }}
