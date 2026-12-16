@@ -16,7 +16,7 @@ resources:
   - ../../base
 images:
   - name: registry.psizone.ro/psi/scheduling-api
-    newTag: "a913b3f"
+    newTag: "69bc056"
 patches:
   - target: { kind: Deployment, name: scheduling-api }
     patch: |-
