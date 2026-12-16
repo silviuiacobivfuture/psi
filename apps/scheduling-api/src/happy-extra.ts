@@ -173,6 +173,9 @@ export const EXTRA_HAPPY = {
 	"orgProfile.get": (w) => olga(w, "GET", "/org-profile"),
 	"orgProfile.put": (w) =>
 		olga(w, "PUT", "/org-profile", { revision: 0, profile: { phones: [], hours: [] } }),
+	"calendarOrder.get": (w) => olga(w, "GET", "/calendar-order"),
+	"calendarOrder.put": (w) =>
+		olga(w, "PUT", "/calendar-order", { revision: 0, order: { team: [], rooms: [] } }),
 	"visitor.contact": (w) => w.callKey("psizone-web", "GET", `${A}/book/contact`),
 	"blacklist.list": (w) => olga(w, "GET", "/blacklist"),
 	"blacklist.create": (w) =>

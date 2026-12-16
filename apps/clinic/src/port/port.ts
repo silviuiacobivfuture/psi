@@ -13,6 +13,7 @@ import type { FloorPlanDoc, SaveResult } from "@psi/ui/admin/floor-plan";
 import type { z } from "zod/v4";
 import type { Conflict, Probe } from "../domain/conflicts";
 import type { AvailabilityPort } from "./availability-port";
+import type { CalendarOrderPort } from "./calendar-order-port";
 import type { ClientFilter, ClientListAsk, ClientPage } from "./client-list";
 import type { Numbered, PageAt } from "./numbered";
 import type { OrgPort } from "./org-port";
@@ -94,6 +95,9 @@ export type {
 } from "./client-list";
 export { DEFAULT_PAGE_SIZE } from "./client-list";
 
+/** The calendar's two sets of columns: the team's calendars, or the rooms the visits are held in. */
+export type ColumnSet = "team" | "rooms";
+
 export interface CalendarData {
 	columns: ReadonlyArray<Column>;
 	appointments: ReadonlyArray<Appointment>;
@@ -101,6 +105,12 @@ export interface CalendarData {
 	services: ReadonlyArray<Service>;
 	/** What to flag on a client's tiles, by client id (the console fills it in for the days it shows). */
 	flags?: Readonly<Record<string, ClientFlag>>;
+	/** The column each visit is drawn in, by visit id (the console fills it in: a visit absent here is on no column). */
+	placed?: Readonly<Record<string, string>>;
+	/** Whose visit it is, by visit id, where the column does not say it (the rooms table). */
+	who?: Readonly<Record<string, string>>;
+	/** A focused read: the one column whose visits it answers ("" none fits). */
+	drawn?: string;
 }
 
 /**
@@ -207,7 +217,7 @@ export class PortError extends Error {
  * Everything the console reads and writes. The scheduling service's SDK implements it; until then
  * the in-memory fake does. Every call is scoped to one app: nothing crosses apps.
  */
-export interface ClinicPort extends ProfilePort, OrgPort, AvailabilityPort {
+export interface ClinicPort extends ProfilePort, OrgPort, CalendarOrderPort, AvailabilityPort {
 	memberships(subject: string): Promise<ReadonlyArray<Membership>>;
 	/** The person is the estate administrator: the platform zone is theirs, and every app, member of it or not. */
 	platformAdmin(subject: string): Promise<boolean>;
@@ -215,7 +225,14 @@ export interface ClinicPort extends ProfilePort, OrgPort, AvailabilityPort {
 	 * The calendar of the days `from`..`to`: every column, and their visits — or, with `focus`, only the visits of the
 	 * one column it picks (the week draws one calendar: the others' visits are never read, only their names).
 	 */
-	calendar(app: AppSlug, from: string, to: string, focus?: CalendarFocus): Promise<CalendarData>;
+	/** The visits of the days `from`..`to` with the columns of `set` (the team when not given); see CalendarFocus. */
+	calendar(
+		app: AppSlug,
+		from: string,
+		to: string,
+		focus?: CalendarFocus,
+		set?: ColumnSet,
+	): Promise<CalendarData>;
 	/** How many visits each day of `from`..`to` holds on the calendars this person may see (the month grid); empty days absent. */
 	calendarSummary(app: AppSlug, from: string, to: string): Promise<ReadonlyArray<DayCount>>;
 	appointment(app: AppSlug, id: string): Promise<Appointment | null>;

@@ -8,6 +8,7 @@ export default defineConfig({
 			"reseed-roles/**/*.test.ts",
 			"apply-org/**/*.test.ts",
 			"derive-offers/**/*.test.ts",
+			"calendar-order/**/*.test.ts",
 		],
 		minWorkers: 1,
 		maxWorkers: 2,

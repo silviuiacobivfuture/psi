@@ -53,14 +53,13 @@ jobs:
           OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
           OPENBAO_ROLE_DEPLOY: ${{ vars.OPENBAO_ROLE_DEPLOY }}
           REGISTRY_PUSH_SECRET: ${{ vars.REGISTRY_PUSH_SECRET }}
-          GIT_PUSH_SECRET: ${{ vars.GIT_PUSH_SECRET }}
         run: |
           miss=0
-          for k in OPENBAO_ADDR OPENBAO_JWT_MOUNT OPENBAO_AUDIENCE OPENBAO_ROLE_DEPLOY REGISTRY_PUSH_SECRET GIT_PUSH_SECRET; do
+          for k in OPENBAO_ADDR OPENBAO_JWT_MOUNT OPENBAO_AUDIENCE OPENBAO_ROLE_DEPLOY REGISTRY_PUSH_SECRET; do
             [ -n "${!k}" ] || { echo "::error::MISSING HOST SETTING: $k"; miss=1; }
           done
           [ "$miss" = 0 ]
-      - name: OIDC → OpenBao (Harbor push robot + git push token)
+      - name: OIDC → OpenBao (Harbor push robot + git push key)
         uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
         with:
           url: ${{ vars.OPENBAO_ADDR }}
@@ -71,14 +70,16 @@ jobs:
           secrets: |
             ${{ vars.REGISTRY_PUSH_SECRET }} username | HARBOR_USERNAME ;
             ${{ vars.REGISTRY_PUSH_SECRET }} password | HARBOR_PASSWORD ;
-            ${{ vars.GIT_PUSH_SECRET }} token | GIT_PUSH_TOKEN
+            secret/data/apps/seb-follow/push-key sshPrivateKey | GIT_PUSH_KEY
       # The branch TIP, not the pushed commit: a queued run starts after the one before it bumped tags, and
       # planning from the pushed commit's overlays rebuilt what that run had just deployed. The image is
       # tagged with the commit checked out here, so the tag always names what it was built from.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ github.ref_name }}
-          token: ${{ env.GIT_PUSH_TOKEN }}
+          # The estate's write deploy key (secret/apps/seb-follow/push-key): it never expires, unlike the
+          # personal token at secret/platform/github/token that died on 11 Dec 2026 and stopped every build.
+          ssh-key: ${{ env.GIT_PUSH_KEY }}
           fetch-depth: 0
       # Node for scripts/affected-apps.mjs (the runner image has none); the version the repo pins.
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0

@@ -1,12 +1,12 @@
 import { MAX_IDS } from "@psi/scheduling-sdk/contract";
 import { addDays } from "../../lib/dates";
-import type { CalendarData, CalendarFocus, DayCount, ReminderItem } from "../port";
+import type { CalendarData, CalendarFocus, ColumnSet, DayCount, ReminderItem } from "../port";
 import type { Appointment, AppSlug, Client, Column, RosterEntry, SearchHit } from "../schema";
 import { appointmentDefaults } from "../schema";
 import { readCalendar } from "./calendar-read";
 import type { SdkContext } from "./context";
 import { toPortError } from "./errors";
-import { appointmentOf, clientOf, column, drain, rosterOf, serviceOf } from "./map";
+import { appointmentOf, clientOf, column, drain, roomColumn, rosterOf, serviceOf } from "./map";
 import { instantOf, wallOf } from "./time";
 
 /** How many clients a search shows. */
@@ -54,9 +54,8 @@ export function calendarGroup(sdk: SdkContext) {
 					...column("person", p.id, p.displayName, i),
 					bookable: p.kind === "practitioner",
 				})),
-			...rooms
-				.filter((r) => r.active)
-				.map((r, i) => column("room", r.id, r.name, i + 4, r.capacity)),
+			// A room with what the clinic says of it: its category, floor, whose it is, and whether a booking may use it.
+			...rooms.filter((r) => r.active).map((r, i) => roomColumn(r, i + 4)),
 			...devices.filter((d) => d.active).map((d, i) => column("device", d.id, d.name, i + 3)),
 			...groups.filter((g) => g.active).map((g, i) => column("group", g.id, g.name, i + 5)),
 		];
@@ -119,10 +118,19 @@ export function calendarGroup(sdk: SdkContext) {
 			from: string,
 			to: string,
 			focus?: CalendarFocus,
+			set: ColumnSet = "team",
 		): Promise<CalendarData> =>
 			run(async () => {
 				const tz = await sdk.zone(app);
-				const read = await readCalendar(api, app, tz, from, to, focus);
+				const read = await readCalendar(
+					api,
+					app,
+					tz,
+					from,
+					to,
+					focus,
+					set === "rooms" ? "room" : "person",
+				);
 				// The sheet that creates an appointment needs clients and services; the grid does not. A person who may
 				// not list them still sees the calendar.
 				const soft = async <T>(list: Promise<T[]>): Promise<T[]> =>
@@ -130,9 +138,17 @@ export function calendarGroup(sdk: SdkContext) {
 						if (toPortError(error).code === "forbidden") return [];
 						throw error;
 					});
-				const columns = read.columns.map((c, i) => column("person", c.id, c.name, i));
-				// The service's calendars are people: a filter that does not show the one drawn shows none of them.
-				const drawn = columns.find((c) => c.id === read.only);
+				// The rooms as the catalogue describes them (a person who may not list it sees them by name only).
+				const catalogue =
+					set === "rooms"
+						? new Map((await soft(columns(app))).map((c) => [c.id, c]))
+						: new Map<string, Column>();
+				const columnsRead = read.columns.map(
+					(c, i) =>
+						catalogue.get(c.id) ?? column(set === "rooms" ? "room" : "person", c.id, c.name, i),
+				);
+				// A filter that does not show the column drawn shows none of its visits.
+				const drawn = columnsRead.find((c) => c.id === read.only);
 				const hidden = drawn !== undefined && focus?.show !== undefined && !focus.show(drawn);
 				const appointments = hidden
 					? []
@@ -146,7 +162,8 @@ export function calendarGroup(sdk: SdkContext) {
 					soft(clientsByIds(app, named)),
 				]);
 				return {
-					columns,
+					columns: columnsRead,
+					...(read.only === null ? {} : { drawn: read.only }),
 					appointments,
 					clients,
 					services: svc,

@@ -11,6 +11,7 @@
 		"apply-rooms": "tsx apply-org/main.ts --only rooms",
 		"apply-org": "tsx apply-org/main.ts",
 		"apply-profile": "tsx apply-org/main.ts --only profile",
+		"apply-calendar-order": "tsx calendar-order/main.ts",
 		"type-check": "tsc --noEmit",
 		"test": "vitest run --maxWorkers=2",
 		"derive-offers": "tsx derive-offers/main.ts"

@@ -45,14 +45,17 @@ describe("rooms are a category of their own", () => {
 			if (col?.category === "neuro") expect(neuro.has(a.serviceId)).toBe(true);
 		}
 	});
-	it("the calendar shows the team by default and filters the rooms by category", async () => {
+	it("the calendar shows the team by default and every room, therapy and neuro, in one table", async () => {
 		const day = "/calendar?date=2026-11-16";
 		const count = async (q: string): Promise<number> =>
 			heads(await (await c.get(`${day}${q}`)).text()).length;
 		expect(await count("")).toBe(7);
-		expect(await count("&cat=neuro")).toBe(3);
-		expect(await count("&cat=therapy")).toBe(8);
-		expect(await count("&cat=all")).toBe(18);
+		expect(await count("&cat=rooms")).toBe(11);
+		// The old tabs' addresses: the rooms' two open the one rooms table, "all" the team.
+		expect(await count("&cat=therapy")).toBe(11);
+		expect(await count("&cat=neuro")).toBe(11);
+		expect(await count("&cat=all")).toBe(7);
+		expect(await count("&cat=nonsense")).toBe(7);
 	});
 	it("the plan has the owner's three floors in order and a legend naming both categories", async () => {
 		const html = await (await c.get("/floor")).text();

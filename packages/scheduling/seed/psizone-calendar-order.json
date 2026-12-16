@@ -1,0 +1,20 @@
+{
+	"app": "psizone",
+	"calendars": [{ "name": "Grup", "kind": "practitioner" }],
+	"team": [
+		"Neuro 1",
+		"Neuro 2",
+		"Turcu Daniela",
+		"Turcu Adrian",
+		"Pavel Irina",
+		"Năfureanu Nicoleta",
+		"Hâncu Nicoleta",
+		"Grup",
+		"Gheorghița Georgiana",
+		"Mușat Iuliana",
+		"Drăgan Cătălina",
+		"Recepție",
+		"Altă persoană"
+	],
+	"rooms": ["Cabinet 1", "Cabinet 2", "Cabinet 3", "Cabinet 5", "Cabinet 6", "Cabinet grup"]
+}

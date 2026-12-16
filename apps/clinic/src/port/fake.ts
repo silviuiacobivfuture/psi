@@ -5,6 +5,7 @@ import { countedDays } from "./day-counts";
 import { createFakeAssistant } from "./fake-assistant";
 import { appointmentChanges } from "./fake-audit";
 import { createFakeAvailability } from "./fake-availability";
+import { createFakeCalendarOrder } from "./fake-calendar-order";
 import { createFakeAccess } from "./fake-caps";
 import { activeServices, calendarColumns, createFakeCatalog } from "./fake-catalog";
 import { createFakeClinical } from "./fake-clinical";
@@ -170,6 +171,7 @@ export function createFakePort(opts: FakeOptions): ClinicPort {
 	return {
 		...profile,
 		...createFakeOrg({ data, guard, log }),
+		...createFakeCalendarOrder({ data, guard, log }),
 		...access,
 		...members,
 		...staff,
@@ -219,13 +221,18 @@ export function createFakePort(opts: FakeOptions): ClinicPort {
 				focus === undefined
 					? null
 					: ((fits.find((c) => c.id === focus.column) ?? fits[0])?.id ?? "");
+			// A focused read answers the column's own visits and, for a room or a device, the visits held in it.
 			const appointments = d.appointments.filter(
-				(a) => a.date >= from && a.date <= to && (only === null || a.columnId === only),
+				(a) =>
+					a.date >= from &&
+					a.date <= to &&
+					(only === null || a.columnId === only || a.resourceIds.includes(only)),
 			);
 			// As the service's port answers: the clients of the visits shown, not every client.
 			const named = new Set(appointments.map((a) => a.clientId));
 			return {
 				columns,
+				...(only === null ? {} : { drawn: only }),
 				services: activeServices(d.services),
 				clients: d.clients.filter((c) => named.has(c.id)),
 				appointments,

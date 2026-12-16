@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# ./seb — this estate's console for SEB: what the estate runs of SEB, what SEB released since, what
+# stops the next take, and the way to take it (with a prompt for a Claude agent).
+#
+#   ./seb                 status: the report in the terminal (./seb status --html: in the browser)
+#   ./seb changes         every change SEB made since the estate's release
+#   ./seb update          start the automatic take, or compile the prompt for what blocks it
+#   ./seb prompt | agent  the agent's prompt; agent offers to start Claude with it
+#   ./seb help            every option
+#
+# SEB's tools/estate/scaffold/seb, the same in every estate. It reads SEB's release repository from
+# estate/seb-follow.conf (else estate/seb-upgrade.conf), `release-repo`, keeps a blobless clone of it
+# in ${XDG_CACHE_HOME:-~/.cache}/seb-console/, and runs the console (tools/estate/console/seb.mjs)
+# of SEB's NEWEST release that has one, so an estate many releases behind still reads what came
+# after it (before any release carries one: SEB dev's, said so on stderr). Offline (--offline, or SEB unreachable): the clone as fetched last.
+# SEB_CONSOLE=<SEB tree> runs that tree's console instead (work on the console itself).
+set -euo pipefail
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+refuse() { echo "seb: REFUSED: $*" >&2; exit 1; }
+command -v node >/dev/null 2>&1 || refuse "node is not installed"
+command -v git >/dev/null 2>&1 || refuse "git is not installed"
+
+repo=""
+for f in estate/seb-follow.conf estate/seb-upgrade.conf; do
+  [ -f "$root/$f" ] || continue
+  repo="$(sed -nE 's/^release-repo[[:space:]]*=[[:space:]]*([^[:space:]#]+).*$/\1/p' "$root/$f" | head -n1)"
+  [ -n "$repo" ] && break
+done
+[ -n "$repo" ] || refuse "no release-repo in estate/seb-follow.conf or estate/seb-upgrade.conf"
+
+offline=0
+for a in "$@"; do [ "$a" = "--offline" ] && offline=1; done
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/seb-console"
+key="$(printf '%s' "$repo" | git hash-object --stdin | cut -c1-12)"
+hist="$cache/history-$key.git"
+mkdir -p "$cache"
+if [ ! -d "$hist" ]; then
+  [ "$offline" = 1 ] && refuse "no SEB history cached yet: run once without --offline"
+  echo "seb: first run: cloning SEB's history from $repo (once) …" >&2
+  git clone --quiet --bare --filter=blob:none "$repo" "$hist.tmp.$$" || refuse "cannot clone $repo"
+  mv "$hist.tmp.$$" "$hist"
+elif [ "$offline" = 0 ]; then
+  git --git-dir "$hist" fetch --quiet --prune --tags origin '+refs/heads/*:refs/heads/*' 2>/dev/null ||
+    echo "seb: $repo unreachable: using SEB's history as fetched last" >&2
+fi
+
+if [ -n "${SEB_CONSOLE:-}" ]; then
+  console="$SEB_CONSOLE"
+else
+  pick=""
+  while read -r tag; do
+    if [ -n "$(git --git-dir "$hist" ls-tree "$tag" tools/estate/console/seb.mjs)" ]; then pick="$tag"; break; fi
+  done < <(git --git-dir "$hist" tag -l 'v[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)
+  # No release carries it yet: SEB's dev tip does, by its commit (a newer tip is a new directory).
+  if [ -z "$pick" ] && [ -n "$(git --git-dir "$hist" ls-tree refs/heads/dev tools/estate/console/seb.mjs 2>/dev/null)" ]; then
+    pick="$(git --git-dir "$hist" rev-parse --short=12 refs/heads/dev)"
+    echo "seb: no SEB release carries the console yet: running SEB dev's ($pick)" >&2
+  fi
+  if [ -n "$pick" ]; then
+    console="$cache/console-$key/$pick"
+    if [ ! -f "$console/tools/estate/console/seb.mjs" ]; then
+      dirs=(tools/release tools/estate)
+      # The few files it runs, fetched in ONE request (a blobless clone fetches per file otherwise).
+      git --git-dir "$hist" ls-tree -r --object-only "$pick" "${dirs[@]}" |
+        git --git-dir "$hist" -c fetch.negotiationAlgorithm=noop fetch --quiet origin --no-tags --no-write-fetch-head --stdin ||
+        refuse "cannot fetch the console of $pick from $repo"
+      tmp="$console.tmp.$$"
+      rm -rf "$tmp" && mkdir -p "$tmp"
+      for d in "${dirs[@]}"; do
+        git --git-dir "$hist" archive --prefix="$d/" "$pick:$d" | tar -x -C "$tmp"
+      done
+      rm -rf "$console" && mv "$tmp" "$console"
+    fi
+  elif [ -f "$root/.seb-bundle/tools/estate/console/seb.mjs" ]; then
+    console="$root/.seb-bundle"
+  else
+    refuse "no SEB release carries the console yet (tools/estate/console)"
+  fi
+fi
+
+exec node "$console/tools/estate/console/seb.mjs" --repo "$root" --history "$hist" "$@"

@@ -26,12 +26,13 @@ describe("calendar states", () => {
 	it("many: a card per appointment of the day, a column per calendar, status in words", async () => {
 		c = await startConsole(MEMBER, { today: "2026-11-16" });
 		await c.signIn();
-		const html = await (await c.get("/calendar?date=2026-11-16&cat=all")).text();
+		const html = await (await c.get("/calendar?date=2026-11-16")).text();
 		const data = await c.port.calendar("psizone", "2026-11-16", "2026-11-16");
+		const team = new Set(data.columns.filter((x) => x.kind !== "room").map((x) => x.id));
 		expect(html.match(/class="cal__appt cal__appt--wash[^"]*"/g)?.length).toBe(
-			data.appointments.length,
+			data.appointments.filter((a) => team.has(a.columnId)).length,
 		);
-		expect(html.match(/class="cal__colhead"/g)?.length).toBe(data.columns.length);
+		expect(html.match(/class="cal__colhead"/g)?.length).toBe(team.size);
 		expect(html).toMatch(/Confirmat|Solicitat/);
 	});
 	it("one: exactly one card on a day that had none", async () => {

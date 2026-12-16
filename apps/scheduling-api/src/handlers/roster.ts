@@ -3,6 +3,7 @@ import { tellScheduleChanged } from "../engagement/schedule-alert";
 import type { HandlersOf } from "../http/context";
 import { fail } from "../http/errors";
 import type { LeaveRow, RosterRow } from "../store/types";
+import { programDays } from "./roster-program";
 import { addDaysKey, must, newId, paginate, stamps } from "./shared";
 
 const MAX_LEAVE_DAYS = 62;
@@ -33,9 +34,21 @@ export const rosterHandlers: HandlersOf<
 > = {
 	async "roster.get"(ctx) {
 		const { from, to } = ctx.query;
+		const set = (await ctx.deps.store.c.roster.list(ctx.app)).filter(
+			(r) => r.date >= from && r.date <= to && reaches(ctx.reach, r.personId),
+		);
+		// A day nobody set in the roster shows the hours Program gives it.
+		const derived = await programDays(
+			ctx.deps.store.availability,
+			ctx.app,
+			await ctx.deps.store.c.people.list(ctx.app),
+			ctx.reach,
+			{ from, to },
+			new Set(set.map((r) => `${r.personId}_${r.date}`)),
+			ctx.now,
+		);
 		return {
-			items: (await ctx.deps.store.c.roster.list(ctx.app))
-				.filter((r) => r.date >= from && r.date <= to && reaches(ctx.reach, r.personId))
+			items: [...set, ...derived]
 				.sort((a, b) => a.date.localeCompare(b.date) || a.personId.localeCompare(b.personId))
 				.map(rosterOut),
 		};
@@ -85,7 +98,9 @@ export const rosterHandlers: HandlersOf<
 		await must(ctx.deps.store.c.people, ctx.app, personId, "person");
 		if (to < from) throw fail("invalid", "leave ends after it starts", { field: "to" });
 		if (addDaysKey(from, MAX_LEAVE_DAYS) < to)
-			throw fail("invalid", `at most ${MAX_LEAVE_DAYS} days at once`, { field: "to" });
+			throw fail("invalid", `at most ${MAX_LEAVE_DAYS} days at once`, {
+				field: "to",
+			});
 		const draft: LeaveRow = {
 			id: newId("l"),
 			app: ctx.app,

@@ -32,6 +32,8 @@ const POSTS: Readonly<Record<string, ReadonlyArray<string> | string>> = {
 	"/calendar/editor/save": ["appointments.create", "appointments.update", "series.create"],
 	"/calendar/editor/check": ["calendar.get", "appointments.list"],
 	"/calendar/editor/clients": ["clients.list"],
+	"/calendar/arrange/move": "a draft of the column order on the screen: nothing is read or written until it is saved",
+	"/calendar/arrange/save": ["calendarOrder.get", "calendarOrder.put"],
 	"/clients/:id/packages/:pid/field/:field": ["packages.update"],
 	"/clients/:id/packages/:pid/payments": ["payments.create"],
 	"/clients/:id/invite/preview": ["invites.preview"],
