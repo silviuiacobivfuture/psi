@@ -29,13 +29,7 @@ export async function programDays(
 		for (let date = range.from; date <= range.to; date = addDaysKey(date, 1)) {
 			const id = `${person.id}_${date}`;
 			if (held.has(id)) continue;
-			const windows = windowsOn(
-				date,
-				plan.rules,
-				plan.exceptions,
-				MODES,
-				plan.abAnchor,
-			);
+			const windows = windowsOn(date, plan.rules, plan.exceptions, MODES, plan.abAnchor);
 			if (windows.length === 0) continue;
 			out.push({
 				id,

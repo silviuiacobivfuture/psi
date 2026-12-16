@@ -25,12 +25,8 @@ type Day = {
 	start?: number;
 	end?: number;
 };
-const as = (
-	who: string,
-	method: string,
-	path: string,
-	body?: unknown,
-): Promise<Reply> => w.call(who, method, `${A}${path}`, body);
+const as = (who: string, method: string, path: string, body?: unknown): Promise<Reply> =>
+	w.call(who, method, `${A}${path}`, body);
 const rule = (
 	weekday: number,
 	start: number,
@@ -49,19 +45,13 @@ const setRules = async (person: string, rules: unknown[]) => {
 	});
 	expect(r.status, JSON.stringify(r.json)).toBe(200);
 };
-const roster = async (
-	who: string,
-	from: string,
-	to: string,
-): Promise<Day[]> => {
+const roster = async (who: string, from: string, to: string): Promise<Day[]> => {
 	const r = await as(who, "GET", `/roster?from=${from}&to=${to}`);
 	expect(r.status, JSON.stringify(r.json)).toBe(200);
 	return r.json.items as Day[];
 };
 const of = (days: Day[], person: string) =>
-	days
-		.filter((d) => d.personId === person)
-		.map((d) => [d.date, d.kind, d.start, d.end] as const);
+	days.filter((d) => d.personId === person).map((d) => [d.date, d.kind, d.start, d.end] as const);
 
 // 2027-02-01 is a Monday.
 const MON = "2027-02-01";
@@ -76,9 +66,7 @@ const WEEK = [
 	rule(5, 510, 960),
 ];
 
-describe.each(
-	factories,
-)("Pontaj from Program, on the $name store", (factory) => {
+describe.each(factories)("Pontaj from Program, on the $name store", (factory) => {
 	beforeAll(async () => {
 		w = await factory.create();
 		await setRules(w.ids.dora, WEEK);
@@ -108,9 +96,7 @@ describe.each(
 			start: 600,
 			end: 700,
 		});
-		expect(
-			of(await roster("olga", "2027-02-08", "2027-02-11"), w.ids.dora),
-		).toEqual([
+		expect(of(await roster("olga", "2027-02-08", "2027-02-11"), w.ids.dora)).toEqual([
 			["2027-02-08", "leave_co", undefined, undefined],
 			["2027-02-09", "free", undefined, undefined],
 			["2027-02-10", "work", 600, 700],
@@ -127,16 +113,9 @@ describe.each(
 				validUntil: "2027-02-21",
 			}),
 		]);
-		const days = of(
-			await roster("olga", "2027-02-15", "2027-02-23"),
-			w.ids.dora,
-		);
-		expect(days.filter(([d]) => d <= "2027-02-21")).toEqual([
-			["2027-02-15", "work", 480, 600],
-		]);
-		expect(days.filter(([d]) => d === "2027-02-22")).toEqual([
-			["2027-02-22", "work", 660, 1140],
-		]);
+		const days = of(await roster("olga", "2027-02-15", "2027-02-23"), w.ids.dora);
+		expect(days.filter(([d]) => d <= "2027-02-21")).toEqual([["2027-02-15", "work", 480, 600]]);
+		expect(days.filter(([d]) => d === "2027-02-22")).toEqual([["2027-02-22", "work", 660, 1140]]);
 		await setRules(w.ids.dora, WEEK);
 	});
 
@@ -146,24 +125,13 @@ describe.each(
 				personIds: [w.ids.dora],
 				entry,
 			});
-		expect((await add({ from: "2027-03-01", kind: "closed" })).status).toBe(
+		expect((await add({ from: "2027-03-01", kind: "closed" })).status).toBe(200);
+		expect((await add({ from: "2027-03-06", kind: "open", start: 600, end: 720 })).status).toBe(
 			200,
 		);
-		expect(
-			(await add({ from: "2027-03-06", kind: "open", start: 600, end: 720 }))
-				.status,
-		).toBe(200);
-		const days = of(
-			await roster("olga", "2027-03-01", "2027-03-07"),
-			w.ids.dora,
-		);
+		const days = of(await roster("olga", "2027-03-01", "2027-03-07"), w.ids.dora);
 		expect(days.map(([d]) => d)).not.toContain("2027-03-01");
-		expect(days.find(([d]) => d === "2027-03-06")).toEqual([
-			"2027-03-06",
-			"work",
-			600,
-			720,
-		]);
+		expect(days.find(([d]) => d === "2027-03-06")).toEqual(["2027-03-06", "work", 600, 720]);
 	});
 
 	it("RP5 derives nothing for a person who is not a practitioner", async () => {
