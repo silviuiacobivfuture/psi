@@ -5,4 +5,4 @@ resources:
   - ../../base
 images:
   - name: registry.psizone.ro/psi/hemisync-web
-    newTag: "a913b3f"
+    newTag: "69bc056"
