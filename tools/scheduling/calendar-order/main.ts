@@ -9,7 +9,8 @@ import { parseOrderSeed } from "./plan";
 const USAGE = `usage: apply-calendar-order [--app <slug>] [--dry-run]
 
   Puts the clinic's calendar order (@psi/scheduling/seed/<app>-calendar-order.json) into the store, as
-  system:calendar-order: the calendars the seed asks for that do not exist yet (the "Grup" column) are made, then the
+  system:calendar-order: the calendars the seed asks for that do not exist yet are made (none for psizone: its group
+  column is the existing GRUP / HEMY), then the
   team's and the rooms' column order is saved by the store's ids, by name (accents and case aside), journaled as
   calendar.order. An order the clinic already arranged from the calendar is never overwritten. A name the store does
   not hold is reported and left out. Safe to run again: a second run writes nothing. Writes the store only: a made

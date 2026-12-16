@@ -12,6 +12,13 @@ const SEED = parseOrderSeed(
 	),
 );
 
+/** The mechanism's case: an order that asks for a calendar the store lacks (the 10 December order's "Grup"). */
+const MAKES = parseOrderSeed({
+	...SEED,
+	team: SEED.team.map((t) => (t === "GRUP / HEMY" ? "Grup" : t)),
+	calendars: [{ name: "Grup", kind: "practitioner" }],
+});
+
 const person = (id: string, displayName: string, active = true) => ({ id, displayName, active });
 const room = (id: string, name: string) => ({ id, name });
 
@@ -24,6 +31,7 @@ const LIVE_PEOPLE = [
 	person("pi", "Pavel Irina"),
 	person("nn", "Nafureanu Nicoleta"),
 	person("hn", "Hancu Nicoleta"),
+	person("gh", "GRUP / HEMY"),
 	person("gg", "Gheorghița Georgiana"),
 	person("mi", "Mușat Iuliana"),
 	person("dc", "Drăgan Cătălina"),
@@ -42,7 +50,7 @@ const LIVE_ROOMS = [
 ];
 
 describe("the Psizone order seed", () => {
-	it("is the clinic's latest order (10 December), with the Grup calendar it asks for", () => {
+	it("is the clinic's latest order (14 December, CALENDAR-2): the group column is live's GRUP / HEMY, nothing to make", () => {
 		expect(SEED.team).toEqual([
 			"Neuro 1",
 			"Neuro 2",
@@ -51,7 +59,7 @@ describe("the Psizone order seed", () => {
 			"Pavel Irina",
 			"Năfureanu Nicoleta",
 			"Hâncu Nicoleta",
-			"Grup",
+			"GRUP / HEMY",
 			"Gheorghița Georgiana",
 			"Mușat Iuliana",
 			"Drăgan Cătălina",
@@ -66,7 +74,7 @@ describe("the Psizone order seed", () => {
 			"Cabinet 6",
 			"Cabinet grup",
 		]);
-		expect(SEED.calendars).toEqual([{ name: "Grup", kind: "practitioner" }]);
+		expect(SEED.calendars).toEqual([]);
 	});
 
 	it.each([
@@ -83,9 +91,9 @@ describe("the Psizone order seed", () => {
 });
 
 describe("planOrder: the seed against what the store holds", () => {
-	it("live's shape: every name found (accents and case aside), Grup to make, the order whole", () => {
+	it("live's shape: every name found (accents and case aside), nothing to make, the order whole", () => {
 		const plan = planOrder(SEED, LIVE_PEOPLE, LIVE_ROOMS, undefined);
-		expect(plan.make).toEqual(["Grup"]);
+		expect(plan.make).toEqual([]);
 		expect(plan.missing).toEqual([]);
 		expect(plan.order.kind).toBe("save");
 		if (plan.order.kind !== "save") return;
@@ -97,7 +105,7 @@ describe("planOrder: the seed against what the store holds", () => {
 			"pi",
 			"nn",
 			"hn",
-			{ make: "Grup" },
+			"gh",
 			"gg",
 			"mi",
 			"dc",
@@ -108,7 +116,7 @@ describe("planOrder: the seed against what the store holds", () => {
 	});
 
 	it("Grup already there: nothing to make, its id in its place", () => {
-		const plan = planOrder(SEED, [...LIVE_PEOPLE, person("gr", "Grup")], LIVE_ROOMS, undefined);
+		const plan = planOrder(MAKES, [...LIVE_PEOPLE, person("gr", "Grup")], LIVE_ROOMS, undefined);
 		expect(plan.make).toEqual([]);
 		if (plan.order.kind !== "save") throw new Error("expected a save");
 		expect(plan.order.team[7]).toBe("gr");
@@ -139,16 +147,16 @@ describe("planOrder: the seed against what the store holds", () => {
 	});
 
 	it("an empty store: everything missing but Grup, which is made", () => {
-		const plan = planOrder(SEED, [], [], undefined);
+		const plan = planOrder(MAKES, [], [], undefined);
 		expect(plan.make).toEqual(["Grup"]);
-		expect(plan.missing).toHaveLength(SEED.team.length - 1 + SEED.rooms.length);
+		expect(plan.missing).toHaveLength(MAKES.team.length - 1 + MAKES.rooms.length);
 		if (plan.order.kind !== "save") throw new Error("expected a save");
 		expect(plan.order.team).toEqual([{ make: "Grup" }]);
 		expect(plan.order.rooms).toEqual([]);
 	});
 
 	it("an order the clinic already arranged is kept: the seed never overwrites it", () => {
-		const plan = planOrder(SEED, LIVE_PEOPLE, LIVE_ROOMS, { revision: 4 });
+		const plan = planOrder(MAKES, LIVE_PEOPLE, LIVE_ROOMS, { revision: 4 });
 		expect(plan.order).toEqual({ kind: "keep", revision: 4 });
 		// Grup is still made: the column was asked for whatever the order.
 		expect(plan.make).toEqual(["Grup"]);
