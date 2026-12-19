@@ -16,6 +16,20 @@ kind: Component
 # The clinic's team (ACCES-1, 2026-12-07), <first name>.<last name> because two are called Nicoleta; each
 # Authentik account of the same name, recovery psizone.srl@icloud.com until each gives her own:
 #   nicoleta.nafureanu, nicoleta.hancu, irina.pavel, georgiana.gheorghita, catalina.dragan
+#
+# SHARED ADDRESSES (CONTACT-1, 2026-12-19; owner: Daniela and Iuliana send as contact@): an address
+# several people read in one shared mailbox and send from, which a group address (a mailing list,
+# below) cannot be. shared-addresses.json declares each; the CronJob in shared-addresses.yaml
+# reconciles the server to it every fifteen minutes (shared-addresses.sh says how and why).
+# No SEB slot covers it: estate/seb-exceptions.yaml, psi-stalwart-shared-addresses.
+#   contact   Group account contact@psizone.ro, members daniela and iuliana
+resources:
+  - shared-addresses.yaml
+configMapGenerator:
+  - name: stalwart-shared-addresses
+    files:
+      - shared-addresses.sh
+      - shared-addresses.json
 patches:
   - target: { kind: ConfigMap, name: stalwart-mailboxes }
     patch: |-
