@@ -38,8 +38,8 @@ export const TEAM: ReadonlyArray<Member> = [
 		role: (o) => m.role_daniela({}, o),
 		portrait: { file: "team-daniela-turcu-square", width: 320, height: 320 },
 		bio: {
-			ro: "Psiholog specialist, acreditat de Colegiul Psihologilor din România, cu drept de liberă practică și peste 20 de ani de experiență în evaluare psihologică și intervenție pentru copii și adulți. Este neuroterapeut certificat în Metoda ILF Othmer (acreditată de BeeMedic Germany) și folosește neurofeedbackul, susținut de evaluări QEEG, în tulburări de neurodezvoltare și de reglare neuropsihică. Face cercetare doctorală despre recuperarea copiilor cu tulburări de neurodezvoltare, coordonează proiectele „Race Me Up” și „Senior Activ – Fizic și Mental” și este administratorul centrului.",
-			en: "A specialist psychologist accredited by the Romanian College of Psychologists, licensed to practise independently, with over 20 years of experience in psychological assessment and intervention for children and adults. She is a neurotherapist certified in the ILF Othmer Method (accredited by BeeMedic Germany) and uses neurofeedback, backed by QEEG evaluations, for neurodevelopmental and neuropsychic regulation difficulties. She does doctoral research on the recovery of children with neurodevelopmental disorders, coordinates the “Race Me Up” and “Senior Activ – Fizic și Mental” projects, and is the centre's administrator.",
+			ro: "Psiholog specialist, acreditat de Colegiul Psihologilor din România, cu drept de liberă practică și peste 20 de ani de experiență în evaluare psihologică și intervenție pentru copii și adulți. Face cercetare doctorală despre recuperarea copiilor cu tulburări de neurodezvoltare, coordonează proiectele „Race Me Up” și „Senior Activ – Fizic și Mental” și este administratorul centrului.",
+			en: "A specialist psychologist accredited by the Romanian College of Psychologists, licensed to practise independently, with over 20 years of experience in psychological assessment and intervention for children and adults. She does doctoral research on the recovery of children with neurodevelopmental disorders, coordinates the “Race Me Up” and “Senior Activ – Fizic și Mental” projects, and is the centre's administrator.",
 		},
 		trainings: [
 			{ ro: "Terapii cognitiv-comportamentale (TCC)", en: "Cognitive-behavioural therapies (CBT)" },
@@ -48,14 +48,6 @@ export const TEAM: ReadonlyArray<Member> = [
 			{
 				ro: "Terapie ABA, intervenții specializate pentru TSA",
 				en: "ABA therapy, specialised interventions for ASD",
-			},
-			{
-				ro: "Neurofeedback, Metoda Othmer (ILF, Alpha-Theta, Synchrony), BeeMedic Germany",
-				en: "Neurofeedback, the Othmer Method (ILF, Alpha-Theta, Synchrony), BeeMedic Germany",
-			},
-			{
-				ro: "QEEG, evaluare neurofuncțională cantitativă",
-				en: "QEEG, quantitative neurofunctional assessment",
 			},
 			{ ro: "Psihologie sportivă", en: "Sport psychology" },
 			{ ro: "Psiho-oncologie", en: "Psycho-oncology" },
@@ -81,10 +73,6 @@ export const TEAM: ReadonlyArray<Member> = [
 			{
 				ro: "Terapii cognitiv-comportamentale, metoda ABA (monitor și trainer)",
 				en: "Cognitive-behavioural therapies, the ABA method (monitor and trainer)",
-			},
-			{
-				ro: "Neurofeedback / EEG-biofeedback, Metoda Othmer (ILF, Alpha-Theta, Synchrony), acreditat BeeMedic Germany prin Neurofeedback Romania",
-				en: "Neurofeedback / EEG-biofeedback, the Othmer Method (ILF, Alpha-Theta, Synchrony), accredited by BeeMedic Germany through Neurofeedback Romania",
 			},
 			{ ro: "Psiho-oncologie, formare continuă", en: "Psycho-oncology, continuing training" },
 		],

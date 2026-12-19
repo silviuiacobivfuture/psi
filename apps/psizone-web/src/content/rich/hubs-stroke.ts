@@ -6,7 +6,7 @@ import type { RichPage } from "./types";
 const STROKE_RO: HubSide = {
 	seoTitle: "Sprijin psihologic după AVC, Galați",
 	seoDescription:
-		"Sprijin psihologic și recuperare cognitivă după un AVC la Psizone, Galați: evaluare, psihoterapie, neurofeedback și sprijin pentru familie.",
+		"Sprijin psihologic și recuperare cognitivă după un AVC la Psizone, Galați: evaluare, psihoterapie și sprijin pentru familie.",
 	lead: "După un AVC se schimbă corpul, dar adesea și felul în care gândești, simți și te raportezi la cei din jur. Lucrăm psihologic și cognitiv, ca un complement al recuperării medicale, și avem grijă și de familie.",
 	parts: [
 		{
@@ -22,16 +22,16 @@ const STROKE_RO: HubSide = {
 				"Programul are patru părți. Nu se fac toate la fel pentru toată lumea: ce intră în plan depinde de evaluare.",
 			],
 			list: [
-				"Evaluarea inițială: testare neuropsihologică a funcțiilor afectate, evaluarea stării emoționale și harta cerebrală QEEG.",
+				"Evaluarea inițială: testare neuropsihologică a funcțiilor afectate și evaluarea stării emoționale.",
 				"Intervenția psihologică personalizată: terapie de sprijin, tehnici de adaptare la schimbare, psihoterapie cognitivă și existențială și consiliere pentru familie.",
-				"Reabilitarea neurocognitivă: exerciții de orientare, de memorie de lucru, de atenție, de planificare și coordonare mentală, de recuperare a limbajului în afazii parțiale, neurofeedback personalizat și programul de sunet EQ-SYNC.",
+				"Reabilitarea neurocognitivă: exerciții de orientare, de memorie de lucru, de atenție, de planificare și coordonare mentală, de recuperare a limbajului în afazii parțiale și programul de sunet EQ-SYNC.",
 				"Sprijinul pentru familie: ședințe de informare, ghidare în felul în care vorbiți cu persoana care a avut AVC și prevenirea epuizării celui care îngrijește.",
 			],
 		},
 		{
 			h2: "Cum vedem ce s-a schimbat?",
 			paras: [
-				"Evaluarea de la început este reperul. Ea ne arată de unde pornim, ce funcții sunt afectate și cum este starea emoțională. La reevaluare măsurăm din nou față de acest reper, ca să vă arătăm ce s-a schimbat și ce nu, în loc să ne bazăm pe impresii. Acolo unde am făcut o hartă QEEG, o putem compara cu una nouă.",
+				"Evaluarea de la început este reperul. Ea ne arată de unde pornim, ce funcții sunt afectate și cum este starea emoțională. La reevaluare măsurăm din nou față de acest reper, ca să vă arătăm ce s-a schimbat și ce nu, în loc să ne bazăm pe impresii.",
 				"Alături de teste urmărim lucruri mai simple, pe care le vedeți voi: cât de bine ține persoana un fir într-o conversație, cum își organizează ziua, cum reacționează când se enervează, cât de obosită este familia. Obiectivele le stabilim cu voi, în cuvinte concrete, iar planul se ajustează când ceva nu merge.",
 			],
 		},
@@ -52,9 +52,8 @@ const STROKE_RO: HubSide = {
 				"Alegem din metodele centrului ce se potrivește situației, nu aplicăm același pachet tuturor:",
 			],
 			list: [
-				"Evaluarea și harta cerebrală QEEG sunt punctul de pornire al planului.",
+				"Evaluarea este punctul de pornire al planului.",
 				"Psihoterapia: terapie de sprijin, psihoterapie cognitivă și existențială, consiliere pentru familie.",
-				"Neurofeedback personalizat, în exercițiile de reabilitare neurocognitivă.",
 				"TMS (stimularea magnetică transcraniană) poate face parte din protocoale mixte pentru recuperare cognitivă; se discută după evaluare.",
 				"EQ-SYNC, un program de sunet ghidat, ca sprijin pentru relaxare și reglare. Nu este un tratament medical.",
 			],
@@ -97,10 +96,6 @@ const STROKE_RO: HubSide = {
 			"Da. Sprijinul pentru familie este o parte a programului: informare, ghidare în comunicare și prevenirea epuizării celui care îngrijește.",
 		],
 		[
-			"Este nevoie de hartă cerebrală QEEG?",
-			"Evaluarea inițială include testare neuropsihologică, evaluarea stării emoționale și QEEG. Dacă QEEG este potrivit în cazul tău, se hotărăște la evaluare.",
-		],
-		[
 			"Se poate începe oricând după AVC?",
 			"Momentul potrivit îl stabilești cu medicul tău. Când vrei să începi partea psihologică și cognitivă, ne poți contacta și te ghidăm.",
 		],
@@ -112,7 +107,7 @@ const STROKE_RO: HubSide = {
 const STROKE_EN: HubSide = {
 	seoTitle: "Support after a stroke, Galați",
 	seoDescription:
-		"Psychological support and cognitive recovery after a stroke at Psizone, Galați: evaluation, psychotherapy, neurofeedback and support for the family.",
+		"Psychological support and cognitive recovery after a stroke at Psizone, Galați: evaluation, psychotherapy and support for the family.",
 	lead: "After a stroke the body changes, and often so do the way you think, feel and relate to the people around you. We work psychologically and cognitively, alongside medical recovery, and we look after the family too.",
 	parts: [
 		{
@@ -128,16 +123,16 @@ const STROKE_EN: HubSide = {
 				"The programme has four parts. They are not all done the same way for everyone: what goes into the plan depends on the evaluation.",
 			],
 			list: [
-				"The initial evaluation: neuropsychological testing of the affected functions, an assessment of the emotional state, and a QEEG brain map.",
+				"The initial evaluation: neuropsychological testing of the affected functions and an assessment of the emotional state.",
 				"Personalised psychological work: supportive therapy, techniques for adapting to change, cognitive and existential psychotherapy, and counselling for the family.",
-				"Neurocognitive rehabilitation: exercises for orientation, working memory, attention, planning and mental coordination, language recovery in partial aphasia, personalised neurofeedback and the EQ-SYNC sound programme.",
+				"Neurocognitive rehabilitation: exercises for orientation, working memory, attention, planning and mental coordination, language recovery in partial aphasia, and the EQ-SYNC sound programme.",
 				"Support for the family: information sessions, guidance on how to talk with the person who had the stroke, and preventing exhaustion in the person who cares for them.",
 			],
 		},
 		{
 			h2: "How do we see what has changed?",
 			paras: [
-				"The first evaluation is the reference. It shows us where we start, which functions are affected and how the emotional state is. At re-evaluation we measure again against that reference, so we can show you what has changed and what has not, rather than rely on impressions. Where we made a QEEG map, we can compare it with a new one.",
+				"The first evaluation is the reference. It shows us where we start, which functions are affected and how the emotional state is. At re-evaluation we measure again against that reference, so we can show you what has changed and what has not, rather than rely on impressions.",
 				"Alongside tests we follow simpler things that you can see: how well the person holds a thread in a conversation, how they organise their day, how they react when they get angry, how tired the family is. We set the goals with you, in concrete words, and the plan is adjusted when something is not working.",
 			],
 		},
@@ -158,9 +153,8 @@ const STROKE_EN: HubSide = {
 				"We choose from the centre’s methods what fits the situation; we do not apply the same package to everyone:",
 			],
 			list: [
-				"Evaluation and the QEEG brain map are the starting point of the plan.",
+				"The evaluation is the starting point of the plan.",
 				"Psychotherapy: supportive therapy, cognitive and existential psychotherapy, counselling for the family.",
-				"Personalised neurofeedback, within the neurocognitive rehabilitation exercises.",
 				"TMS (transcranial magnetic stimulation) can be part of mixed protocols for cognitive recovery; this is discussed after the evaluation.",
 				"EQ-SYNC, a sound-guided programme, as support for relaxation and regulation. It is not a medical treatment.",
 			],
@@ -203,10 +197,6 @@ const STROKE_EN: HubSide = {
 			"Yes. Support for the family is part of the programme: information, guidance on communication and preventing exhaustion in the carer.",
 		],
 		[
-			"Is a QEEG brain map needed?",
-			"The initial evaluation includes neuropsychological testing, an assessment of the emotional state and QEEG. Whether QEEG is right in your case is decided at the evaluation.",
-		],
-		[
 			"Can we start at any point after a stroke?",
 			"You settle the right moment with your doctor. When you want to start the psychological and cognitive side, contact us and we will guide you.",
 		],
@@ -216,8 +206,7 @@ const STROKE_EN: HubSide = {
 };
 
 export const STROKE: RichPage = buildHub(STROKE_RO, STROKE_EN, [
-	["/metode/evaluare-qeeg", "Evaluare și QEEG", "Evaluation and QEEG"],
-	["/metode/neurofeedback", "Neurofeedback", "Neurofeedback"],
+	["/metode/evaluare", "Evaluare", "Evaluation"],
 	["/metode/tms", "TMS", "TMS"],
 	["/metode/psihoterapie", "Psihoterapia la Psizone", "Psychotherapy at Psizone"],
 	["/metode/eq-sync", "EQ-SYNC, programul de sunet", "EQ-SYNC, the sound programme"],

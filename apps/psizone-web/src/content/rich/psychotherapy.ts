@@ -186,8 +186,8 @@ export const PSIHOTERAPIE: RichPage = {
 			},
 			paras: [
 				{
-					ro: "În centrul nostru din Galați, care are două cabinete de psihoterapie și o sală pentru terapia de grup și workshop-uri. Psihoterapia poate fi combinată cu neurofeedback, TMS sau EQ-SYNC, dacă evaluarea arată că ajută.",
-					en: "In our centre in Galați, which has two psychotherapy rooms and a room for group therapy and workshops. Psychotherapy can be combined with neurofeedback, TMS or EQ-SYNC if the evaluation shows it helps.",
+					ro: "În centrul nostru din Galați, care are două cabinete de psihoterapie și o sală pentru terapia de grup și workshop-uri. Psihoterapia poate fi combinată cu TMS sau EQ-SYNC, dacă evaluarea arată că ajută.",
+					en: "In our centre in Galați, which has two psychotherapy rooms and a room for group therapy and workshops. Psychotherapy can be combined with TMS or EQ-SYNC if the evaluation shows it helps.",
 				},
 			],
 		},
@@ -257,7 +257,6 @@ export const PSIHOTERAPIE: RichPage = {
 		{ label: { ro: "Adolescenți", en: "Teenagers" }, href: "/adolescenti" },
 		{ label: { ro: "Psiho-oncologie", en: "Psycho-oncology" }, href: "/adulti/psiho-oncologie" },
 		{ label: { ro: "Psihologie sportivă", en: "Sport psychology" }, href: "/programe/sport" },
-		{ label: { ro: "Neurofeedback", en: "Neurofeedback" }, href: "/metode/neurofeedback" },
 	],
 	nextStep: {
 		ro: "Nu trebuie să știi ce formă ți se potrivește. Programează o evaluare și o alegem împreună, după ce te ascultăm.",

@@ -17,6 +17,12 @@ import { CREDITS_PATH } from "./sections/credits-path";
 import { PRICES_PATH } from "./sections/prices";
 import { type Theme, themeFrom } from "./theme";
 
+/** Method addresses that no longer exist, each moved permanently to where its reader belongs now. */
+const MOVED_METHODS: ReadonlyArray<readonly [from: string, to: string]> = [
+	["/metode/evaluare-qeeg", "/metode/evaluare"],
+	["/metode/neurofeedback", "/metode"],
+];
+
 interface PageContext {
 	locale: Locale;
 	theme: Theme;
@@ -52,6 +58,9 @@ export function registerContentPages(app: Hono, locale: Locale, prefix: string):
 		`${prefix}/metode`,
 		page((p) => <MethodsIndexPage {...p} />),
 	);
+	for (const [from, to] of MOVED_METHODS) {
+		app.get(`${prefix}${from}`, (c) => c.redirect(`${prefix}${to}`, 301));
+	}
 	for (const method of METHODS) {
 		app.get(
 			`${prefix}${method.path}`,

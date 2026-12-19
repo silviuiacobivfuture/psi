@@ -5,9 +5,8 @@ import type { RichPage } from "./types";
  * /terapie-individuala-interventie-in-anxietate-si-depresie/ and /anxietate-si-atac-de-panica/
  * (read 2026-11-12) and the repo's brand docs; clinical review pending. Kept: what individual
  * therapy is, when it is needed, how we work (initial evaluation, goals, monitoring), the methods
- * (CBT, ACT, mindfulness, supportive and exploratory), the complementary neurofeedback and TMS, the
- * autonomic-nervous-system explanation of panic. Left out on purpose: "neurofeedback rezolvă",
- * "corectăm nivelul de excitare", "obiective terapeutice" phrased as outcomes, EQ-SYNC. TMS is
+ * (CBT, ACT, mindfulness, supportive and exploratory), the complementary TMS, the
+ * autonomic-nervous-system explanation of panic. Left out on purpose: "corectăm nivelul de excitare", "obiective terapeutice" phrased as outcomes, EQ-SYNC. TMS is
  * stated as a medical method decided with a doctor. No dosage, no medication advice.
  */
 export const ADULTS: RichPage = {
@@ -130,13 +129,13 @@ export const ADULTS: RichPage = {
 			kind: "more",
 			id: "complementare",
 			h2: {
-				ro: "Când se adaugă neurofeedback sau TMS?",
-				en: "When are neurofeedback or TMS added?",
+				ro: "Când se adaugă TMS?",
+				en: "When is TMS added?",
 			},
 			paras: [
 				{
-					ro: "Unde evaluarea o justifică, putem recomanda o hartă cerebrală QEEG și neurofeedback, un antrenament prin care înveți să-ți reglezi activitatea creierului, ca metodă complementară pentru anxietate, stres și somn. TMS (stimulare magnetică transcraniană) este o metodă medicală, discutată cu medicul, pentru depresia care nu s-a ameliorat cu alte tratamente. Nu înlocuiesc terapia psihologică sau recomandările medicale.",
-					en: "Where the evaluation justifies it, we can recommend a QEEG brain map and neurofeedback, a training in which you learn to regulate your brain activity, as a complementary method for anxiety, stress and sleep. TMS (transcranial magnetic stimulation) is a medical method, discussed with your doctor, for depression that has not improved with other treatments. Neither replaces psychological therapy or medical advice.",
+					ro: "TMS (stimulare magnetică transcraniană) este o metodă medicală, discutată cu medicul, pentru depresia care nu s-a ameliorat cu alte tratamente. Nu înlocuiește terapia psihologică sau recomandările medicale.",
+					en: "TMS (transcranial magnetic stimulation) is a medical method, discussed with your doctor, for depression that has not improved with other treatments. It does not replace psychological therapy or medical advice.",
 				},
 			],
 		},
@@ -227,12 +226,12 @@ export const ADULTS: RichPage = {
 		},
 		{
 			q: {
-				ro: "Neurofeedbackul sau TMS înlocuiesc terapia?",
-				en: "Do neurofeedback or TMS replace therapy?",
+				ro: "TMS înlocuiește terapia?",
+				en: "Does TMS replace therapy?",
 			},
 			a: {
-				ro: "Nu. Sunt metode complementare, recomandate doar când evaluarea le justifică. TMS este o metodă medicală pe care o discuți cu medicul.",
-				en: "No. They are complementary methods, recommended only when the evaluation justifies them. TMS is a medical method you discuss with your doctor.",
+				ro: "Nu. Este o metodă complementară, recomandată doar când evaluarea o justifică. TMS este o metodă medicală pe care o discuți cu medicul.",
+				en: "No. It is a complementary method, recommended only when the evaluation justifies it. TMS is a medical method you discuss with your doctor.",
 			},
 		},
 		{

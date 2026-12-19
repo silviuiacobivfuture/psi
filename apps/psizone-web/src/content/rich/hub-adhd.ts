@@ -4,10 +4,9 @@ import type { RichPage } from "./types";
  * DRAFT — written by an AI from the old psizone.ro pages /add-adhd/ and
  * /evaluare-si-interventie-in-adhd/ (read 2026-11-12) and the repo's brand docs; clinical review
  * pending. Kept from the old site: the evaluation tools (standardised questionnaires such as
- * Conners and the QIK test, cognitive and attention tests, behavioural observation, QEEG), the
- * list of interventions (CBT, neurofeedback, organisation and self-regulation programmes, parent
- * counselling, adapted educational support). Left out on purpose: the claimed effects of
- * neurofeedback ("reducerea hiperactivității", "scăderea impulsivității"), "rezultate" language.
+ * Conners and the QIK test, cognitive and attention tests, behavioural observation), the list of
+ * interventions (CBT, organisation and self-regulation programmes, parent counselling, adapted
+ * educational support). Left out on purpose: "rezultate" language.
  * Signs and the home/school description are general knowledge, kept non-diagnostic.
  */
 export const ADHD: RichPage = {
@@ -16,8 +15,8 @@ export const ADHD: RichPage = {
 		en: "ADHD in children and teens: evaluation in Galați",
 	},
 	seoDescription: {
-		ro: "ADHD la copii și adolescenți în Galați: cum arată o evaluare completă (chestionare, teste de atenție, observație, QEEG) și ce intervenții pot urma.",
-		en: "ADHD in children and teenagers in Galați: what a full evaluation involves (questionnaires, attention tests, observation, QEEG) and which interventions can follow.",
+		ro: "ADHD la copii și adolescenți în Galați: cum arată o evaluare completă (chestionare, teste de atenție, observație) și ce intervenții pot urma.",
+		en: "ADHD in children and teenagers in Galați: what a full evaluation involves (questionnaires, attention tests, observation) and which interventions can follow.",
 	},
 	lead: {
 		ro: "Un copil care nu stă locului nu are neapărat ADHD, dar unul care se chinuie zilnic să se adune merită o evaluare, nu o etichetă. Aici vezi cum facem diferența și ce urmează.",
@@ -102,23 +101,10 @@ export const ADHD: RichPage = {
 					en: "cognitive and attention tests;",
 				},
 				{
-					ro: "observații comportamentale;",
-					en: "behavioural observation;",
-				},
-				{
-					ro: "o hartă cerebrală QEEG, care arată cum se distribuie activitatea electrică a creierului și poate completa imaginea.",
-					en: "a QEEG brain map, which shows how the brain's electrical activity is distributed and can complete the picture.",
+					ro: "observații comportamentale.",
+					en: "behavioural observation.",
 				},
 			],
-			photo: {
-				src: "/images/old-site/neurofeedback-room.webp",
-				width: 1178,
-				height: 872,
-				alt: {
-					ro: "Un copil cu căști stă în fața unui monitor într-un cabinet de la Psizone, în timp ce un specialist urmărește înregistrarea pe laptop.",
-					en: "A child wearing headphones sits in front of a monitor in a Psizone practice room while a specialist follows the recording on a laptop.",
-				},
-			},
 		},
 		{
 			kind: "more",
@@ -140,10 +126,6 @@ export const ADHD: RichPage = {
 					en: "organisation and self-regulation programmes: planning, routines, small steps;",
 				},
 				{
-					ro: "neurofeedback personalizat, unde evaluarea îl recomandă, ca antrenament de autoreglare a atenției;",
-					en: "personalised neurofeedback, where the evaluation recommends it, as training in self-regulating attention;",
-				},
-				{
 					ro: "consiliere pentru părinți: reguli clare, limite calme, ce să spui în loc de „de câte ori să-ți repet?”;",
 					en: "counselling for parents: clear rules, calm limits, what to say instead of “how many times do I have to tell you?”;",
 				},
@@ -162,8 +144,8 @@ export const ADHD: RichPage = {
 			},
 			paras: [
 				{
-					ro: "Ședința depinde de ce lucrăm: o discuție și exerciții de terapie, un antrenament de neurofeedback cu senzori, un program de organizare construit împreună cu copilul. Ce rămâne la fel este obiectivul clar, spus și copilului pe înțelesul lui.",
-					en: "A session depends on what we are working on: a talk and therapy exercises, a neurofeedback training with sensors, an organisation programme built together with the child. What stays the same is a clear goal, explained to the child in words they understand.",
+					ro: "Ședința depinde de ce lucrăm: o discuție și exerciții de terapie sau un program de organizare construit împreună cu copilul. Ce rămâne la fel este obiectivul clar, spus și copilului pe înțelesul lui.",
+					en: "A session depends on what we are working on: a talk and therapy exercises or an organisation programme built together with the child. What stays the same is a clear goal, explained to the child in words they understand.",
 				},
 				{
 					ro: "Măsurăm din nou la intervale stabilite împreună și îți arătăm ce s-a schimbat, nu doar cum au mers ședințele. Dacă ceva nu funcționează, schimbăm abordarea.",
@@ -209,8 +191,8 @@ export const ADHD: RichPage = {
 			},
 			paras: [
 				{
-					ro: "Nu punem diagnosticul de ADHD pe baza unui chestionar completat în grabă. Un diagnostic medical îl stabilește medicul specialist, iar dacă e nevoie de medicație, decizia e a medicului psihiatru și a familiei: noi nu recomandăm și nu oprim tratamente. Neurofeedbackul este o metodă complementară și nu înlocuiește intervențiile psihologice, educaționale sau recomandările medicale.",
-					en: "We do not diagnose ADHD from a questionnaire filled in in a hurry. A medical diagnosis is made by a specialist doctor, and if medication is needed, that decision belongs to the psychiatrist and the family: we neither recommend nor stop treatments. Neurofeedback is a complementary method and does not replace psychological or educational interventions or medical advice.",
+					ro: "Nu punem diagnosticul de ADHD pe baza unui chestionar completat în grabă. Un diagnostic medical îl stabilește medicul specialist, iar dacă e nevoie de medicație, decizia e a medicului psihiatru și a familiei: noi nu recomandăm și nu oprim tratamente.",
+					en: "We do not diagnose ADHD from a questionnaire filled in in a hurry. A medical diagnosis is made by a specialist doctor, and if medication is needed, that decision belongs to the psychiatrist and the family: we neither recommend nor stop treatments.",
 				},
 				{
 					ro: "Nu promitem nici termene, nici rezultate. Promitem un plan clar și o măsurare cinstită.",
@@ -233,18 +215,8 @@ export const ADHD: RichPage = {
 		{
 			q: { ro: "Ce conține evaluarea?", en: "What does the evaluation include?" },
 			a: {
-				ro: "Chestionare standardizate (de exemplu Conners și testul QIK), teste cognitive și de atenție, observații comportamentale și, unde ajută, o hartă cerebrală QEEG.",
-				en: "Standardised questionnaires (for example Conners and the QIK test), cognitive and attention tests, behavioural observation and, where it helps, a QEEG brain map.",
-			},
-		},
-		{
-			q: {
-				ro: "Neurofeedbackul înlocuiește medicația sau terapia?",
-				en: "Does neurofeedback replace medication or therapy?",
-			},
-			a: {
-				ro: "Nu. E o metodă complementară, recomandată doar când evaluarea o justifică. Despre medicație discuți cu medicul psihiatru; noi nu o recomandăm și nu o oprim.",
-				en: "No. It is a complementary method, recommended only when the evaluation justifies it. Medication is something to discuss with the psychiatrist; we neither recommend nor stop it.",
+				ro: "Chestionare standardizate (de exemplu Conners și testul QIK), teste cognitive și de atenție și observații comportamentale.",
+				en: "Standardised questionnaires (for example Conners and the QIK test), cognitive and attention tests, and behavioural observation.",
 			},
 		},
 		{

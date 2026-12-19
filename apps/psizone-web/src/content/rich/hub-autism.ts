@@ -4,8 +4,7 @@ import type { RichPage } from "./types";
  * DRAFT — written by an AI from the old psizone.ro pages /autism/, /integrare-neurosenzoriala/,
  * /plan-personalizat-de-interventie/ and the parenting-workshop post (read 2026-11-12) and the
  * repo's brand docs; clinical review pending. Kept from the old site: who the services are for,
- * the four steps of the first evaluation, the list of interventions, the QEEG/neurofeedback
- * caveat, the periodic review, the parents' role, "duration and fees are set after the
+ * the four steps of the first evaluation, the list of interventions, the periodic review, the parents' role, "duration and fees are set after the
  * evaluation", the parenting workshop's objectives. Left out on purpose: the hemisphere theory
  * and "autizare" from the polysensory post, outcome lists, unattributed quotes.
  */
@@ -101,23 +100,14 @@ export const AUTISM: RichPage = {
 					en: "Existing documents: we take into account the assessments and recommendations you already have.",
 				},
 				{
-					ro: "Evaluarea copilului: observație și instrumente alese după vârstă și nevoi. Unde ajută, adăugăm o hartă cerebrală QEEG.",
-					en: "Assessing the child: observation and instruments chosen for their age and needs. Where it helps, we add a QEEG brain map.",
+					ro: "Evaluarea copilului: observație și instrumente alese după vârstă și nevoi.",
+					en: "Assessing the child: observation and instruments chosen for their age and needs.",
 				},
 				{
 					ro: "Recomandări și obiective: îți explicăm direcțiile de intervenție și pașii următori, pe înțeles.",
 					en: "Recommendations and goals: we explain the directions for intervention and the next steps in plain words.",
 				},
 			],
-			photo: {
-				src: "/images/old-site/qeeg-room-cap.webp",
-				width: 557,
-				height: 388,
-				alt: {
-					ro: "Cabinetul de mapping cerebral de la Psizone: un copil poartă casca QEEG în fața unui specialist, un alt copil stă cu căști lângă un ursuleț de pluș, iar în colț se văd hărți cerebrale.",
-					en: "The brain-mapping room at Psizone: one child wears a QEEG cap in front of a specialist, another sits with headphones beside a teddy bear, and brain maps are shown in the corner.",
-				},
-			},
 		},
 		{
 			kind: "more",
@@ -156,20 +146,6 @@ export const AUTISM: RichPage = {
 				{
 					ro: "consiliere și ghidare pentru părinți.",
 					en: "counselling and guidance for parents.",
-				},
-			],
-		},
-		{
-			kind: "more",
-			id: "qeeg-neurofeedback",
-			h2: {
-				ro: "Unde se potrivesc QEEG și neurofeedbackul?",
-				en: "Where do QEEG and neurofeedback fit?",
-			},
-			paras: [
-				{
-					ro: "QEEG și neurofeedbackul pot fi recomandate ca metode complementare, în anumite situații, după evaluarea individuală. Nu înlocuiesc intervențiile psihologice, educaționale sau logopedice și nu înlocuiesc recomandările medicale. Dacă nu ajută în cazul copilului tău, nu le propunem.",
-					en: "QEEG and neurofeedback can be recommended as complementary methods, in some situations, after the individual evaluation. They do not replace psychological, educational or speech interventions, nor medical advice. If they would not help your child, we do not suggest them.",
 				},
 			],
 		},
@@ -258,16 +234,6 @@ export const AUTISM: RichPage = {
 			a: {
 				ro: "Da. Colaborarea cu familia ajută strategiile să funcționeze și progresul să se vadă în viața de zi cu zi. Primești explicații și recomandări concrete.",
 				en: "Yes. Working with the family helps strategies work and progress show in everyday life. You get explanations and concrete recommendations.",
-			},
-		},
-		{
-			q: {
-				ro: "Neurofeedbackul înlocuiește terapia?",
-				en: "Does neurofeedback replace therapy?",
-			},
-			a: {
-				ro: "Nu. Poate fi recomandat doar ca metodă complementară și nu înlocuiește intervențiile psihologice, educaționale, logopedice sau recomandările medicale.",
-				en: "No. It can only be recommended as a complementary method, and it does not replace psychological, educational or speech interventions, or medical advice.",
 			},
 		},
 		{
