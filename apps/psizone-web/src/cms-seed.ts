@@ -4,13 +4,12 @@ import type { Localised } from "./content/localised";
 import { METHODS } from "./content/methods";
 import { RICH_HUBS, RICH_METHODS } from "./content/rich";
 import type { RichPage } from "./content/rich/types";
-import { VISIT_STEPS } from "./content/visit";
 import { at } from "./i18n";
 import { m } from "./paraglide/messages.js";
 
 /**
  * The site's own text as CMS pages ("Pagini"), so the clinic edits what is on the site instead of
- * starting from nothing: every method and hub with a full page, the FAQ and the first visit.
+ * starting from nothing: every method and hub with a full page, and the FAQ.
  * Written once to apps/cms/src/import/pages/psizone.json (scripts/export-cms-pages.ts); the CMS
  * imports it on boot and never overwrites a page that exists.
  */
@@ -89,23 +88,7 @@ export function seedPages(): SeedPage[] {
 		links: [],
 		nextStep: empty,
 	};
-	const visit: SeedPage = {
-		path: "/prima-vizita",
-		title: both((l) => m.visit_title({}, at(l))),
-		lead: both((l) => m.visit_lead({}, at(l))),
-		seoTitle: both((l) => m.visit_seo_title({}, at(l))),
-		seoDescription: both((l) => m.visit_seo_description({}, at(l))),
-		sections: VISIT_STEPS.map((s, i) => ({
-			anchor: `pasul-${i + 1}`,
-			kind: "more",
-			heading: both((l) => `${i + 1}. ${s.title[l]}`),
-			text: s.text,
-			list: empty,
-			ordered: false,
-		})),
-		faq: [],
-		links: [{ label: both((l) => m.nav_faq({}, at(l))), href: "/intrebari-frecvente" }],
-		nextStep: empty,
-	};
-	return [...methods, ...hubs, visit, faq];
+	// The first visit is not seeded: its layout carries the price of the first visit from the price
+	// list, which a CMS page would drop. A page the clinic makes at /prima-vizita still replaces it.
+	return [...methods, ...hubs, faq];
 }

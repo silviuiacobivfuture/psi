@@ -181,9 +181,7 @@ describe("pages from the CMS on psizone.ro", () => {
 				expect(back.nextStep[locale]).toBe(coded.nextStep[locale]);
 			}
 		}
-		expect(seeds.map((s) => s.path)).toEqual(
-			expect.arrayContaining(["/intrebari-frecvente", "/prima-vizita"]),
-		);
+		expect(seeds.map((s) => s.path)).toEqual(expect.arrayContaining(["/intrebari-frecvente"]));
 		expect(new Set(seeds.map((s) => s.path)).size).toBe(seeds.length);
 	});
 });
