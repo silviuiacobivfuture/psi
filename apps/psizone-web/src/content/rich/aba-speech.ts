@@ -167,8 +167,8 @@ export const ABA: RichPage = {
 			h2: { ro: "Unde se întâmplă la Psizone?", en: "Where does it happen at Psizone?" },
 			paras: [
 				{
-					ro: "În Galați, în centrul nostru, care are două cabinete dedicate ABA. Pentru un copil cu autism, ABA se leagă de restul planului: evaluare, logopedie, integrare senzorială și, unde ajută, neurofeedback.",
-					en: "In Galați, in our centre, which has two rooms dedicated to ABA. For a child with autism, ABA connects with the rest of the plan: evaluation, speech therapy, sensory integration and, where it helps, neurofeedback.",
+					ro: "În Galați, în centrul nostru, care are două cabinete dedicate ABA. Pentru un copil cu autism, ABA se leagă de restul planului: evaluare, logopedie și integrare senzorială.",
+					en: "In Galați, in our centre, which has two rooms dedicated to ABA. For a child with autism, ABA connects with the rest of the plan: evaluation, speech therapy and sensory integration.",
 				},
 			],
 		},
@@ -221,8 +221,8 @@ export const ABA: RichPage = {
 				en: "Is ABA the only option for autism?",
 			},
 			a: {
-				ro: "Nu. Este una dintre piese. Planul poate include și logopedie, integrare senzorială, psihoterapie pentru familie sau neurofeedback, în funcție de ce arată evaluarea.",
-				en: "No. It is one piece. The plan can also include speech therapy, sensory integration, family psychotherapy or neurofeedback, depending on what the evaluation shows.",
+				ro: "Nu. Este una dintre piese. Planul poate include și logopedie, integrare senzorială sau psihoterapie pentru familie, în funcție de ce arată evaluarea.",
+				en: "No. It is one piece. The plan can also include speech therapy, sensory integration or family psychotherapy, depending on what the evaluation shows.",
 			},
 		},
 	],
@@ -233,7 +233,7 @@ export const ABA: RichPage = {
 			label: { ro: "Integrare neurosenzorială", en: "Neurosensory integration" },
 			href: "/metode/integrare-neurosenzoriala",
 		},
-		{ label: { ro: "Evaluare și QEEG", en: "Evaluation and QEEG" }, href: "/metode/evaluare-qeeg" },
+		{ label: { ro: "Evaluare", en: "Evaluation" }, href: "/metode/evaluare" },
 		{ label: { ro: "Prima vizită", en: "Your first visit" }, href: "/prima-vizita" },
 	],
 	nextStep: {
@@ -443,8 +443,8 @@ export const LOGOPEDIE: RichPage = {
 				en: "Can speech therapy be combined with other therapies?",
 			},
 			a: {
-				ro: "Da, dacă evaluarea arată că ajută: ABA, integrare senzorială, psihoterapie sau neurofeedback. Specialiștii lucrează în același centru.",
-				en: "Yes, if the evaluation shows it helps: ABA, sensory integration, psychotherapy or neurofeedback. The specialists work in the same centre.",
+				ro: "Da, dacă evaluarea arată că ajută: ABA, integrare senzorială sau psihoterapie. Specialiștii lucrează în același centru.",
+				en: "Yes, if the evaluation shows it helps: ABA, sensory integration or psychotherapy. The specialists work in the same centre.",
 			},
 		},
 		{

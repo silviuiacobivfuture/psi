@@ -13,7 +13,7 @@ export type RichKind =
 
 /** A photograph from the old psizone.ro (public/images/old-site), shown under a section's text. */
 export interface RichPhoto {
-	/** Site path, e.g. `/images/old-site/qeeg-room-cap.webp`. */
+	/** Site path, e.g. `/images/old-site/sensory-immersive-room.webp`. */
 	src: string;
 	/** The file's exact size, so the box is reserved before it loads. */
 	width: number;

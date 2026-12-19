@@ -117,18 +117,6 @@ export const FAQ: ReadonlyArray<FaqEntry> = [
 		},
 	},
 	{
-		id: "neurofeedback",
-		q: {
-			ro: "QEEG și neurofeedbackul înlocuiesc terapia?",
-			en: "Do QEEG and neurofeedback replace therapy?",
-		},
-		a: {
-			ro: "Nu. Pot fi recomandate ca metode complementare, în anumite situații, după evaluarea individuală. Nu înlocuiesc intervențiile psihologice, educaționale sau logopedice și nici recomandările medicale.",
-			en: "No. They can be recommended as complementary methods, in some situations, after the individual evaluation. They do not replace psychological, educational or speech interventions, nor medical advice.",
-		},
-		link: { label: { ro: "Toate metodele", en: "All methods" }, href: "/metode" },
-	},
-	{
 		id: "online",
 		q: { ro: "Se poate face terapia online?", en: "Can therapy be done online?" },
 		a: {

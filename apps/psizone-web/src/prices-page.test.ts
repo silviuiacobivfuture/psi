@@ -33,10 +33,10 @@ const LOGOPEDIE: FakeOffering = {
 	priceNote: { ro: "pe ședință", en: "per session" },
 	sortOrder: 20,
 };
-const NFB: FakeOffering = {
+const THERAPY: FakeOffering = {
 	brand: "psizone",
-	slug: "neurofeedback",
-	title: { ro: "Neurofeedback" },
+	slug: "psihoterapie",
+	title: { ro: "Psihoterapie" },
 	price: { mode: "fixed", amount: 200 },
 	priceNote: { ro: "pe ședință", en: "per session" },
 	sortOrder: 10,
@@ -99,14 +99,14 @@ describe("Servicii și prețuri", () => {
 	});
 
 	it("1. lists every published price in the CMS's order, with its note, in Romanian and English", async () => {
-		await publish([LOGOPEDIE, NFB], (p) => rows(p).length === 2);
+		await publish([LOGOPEDIE, THERAPY], (p) => rows(p).length === 2);
 		expect(rows(await html("/servicii-si-preturi"))).toEqual([
-			"Neurofeedback | 200 lei pe ședință",
+			"Psihoterapie | 200 lei pe ședință",
 			"Logopedie | 130 lei pe ședință",
 		]);
 		// An untranslated title reads in Romanian on the English site.
 		expect(rows(await html("/en/servicii-si-preturi"))).toEqual([
-			"Neurofeedback | RON 200 per session",
+			"Psihoterapie | RON 200 per session",
 			"Speech therapy | RON 130 per session",
 		]);
 		// The site asks the CMS for published offerings only.
@@ -117,9 +117,9 @@ describe("Servicii și prețuri", () => {
 		await publish(
 			[
 				LOGOPEDIE,
-				{ ...NFB, status: "draft" },
-				{ ...NFB, slug: "demo", title: { ro: "Demo" }, demo: true },
-				{ ...NFB, brand: "hemisync", slug: "gateway", title: { ro: "Gateway" } },
+				{ ...THERAPY, status: "draft" },
+				{ ...THERAPY, slug: "demo", title: { ro: "Demo" }, demo: true },
+				{ ...THERAPY, brand: "hemisync", slug: "gateway", title: { ro: "Gateway" } },
 			],
 			(p) => rows(p).length === 1,
 		);
@@ -163,12 +163,12 @@ describe("Servicii și prețuri", () => {
 	});
 
 	it("6. reachable from the home (block and link), the compass and the footer; listed in the sitemap", async () => {
-		await publish([LOGOPEDIE, NFB], (p) => rows(p).length === 2);
+		await publish([LOGOPEDIE, THERAPY], (p) => rows(p).length === 2);
 		const home = await html("/");
 		const block = home.slice(home.indexOf('id="preturi"'));
 		expect(home).toContain('id="preturi"');
 		expect(rows(block.slice(0, block.indexOf("</section>")))).toEqual([
-			"Neurofeedback | 200 lei pe ședință",
+			"Psihoterapie | 200 lei pe ședință",
 			"Logopedie | 130 lei pe ședință",
 		]);
 		expect(home).toContain('href="/servicii-si-preturi"');

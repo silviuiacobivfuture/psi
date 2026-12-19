@@ -12,7 +12,7 @@ import type { Localised } from "./localised";
  *
  * Hub mapping (`hubs`), each pair with its source: evaluation → autism (spoke_autism_2), ADHD
  * (WP "Evaluare și intervenție în ADHD"), speech (content-strategy "how a speech evaluation works");
- * neurofeedback → ADHD (spoke_adhd_2); ABA → autism (hub_autism_text); speech therapy → speech (the
+ * ABA → autism (hub_autism_text); speech therapy → speech (the
  * hub itself); psychotherapy → teens (WP homepage card "Psihoterapie copii și adolescenți"), adults
  * (WP "Terapie individuală – anxietate și depresie"), couples (WP "Terapia de familie și cuplu").
  *
@@ -59,26 +59,26 @@ const PRACTITIONERS: Localised = {
 	en: "Who on the team works with this method.",
 };
 const IN_PLAN: Localised = {
-	ro: "Face parte din planul unic pe care îl facem cu specialiștii potriviți: psihoterapie, ABA, logopedie, neurofeedback.",
-	en: "It is part of the one plan we make with the right specialists: psychotherapy, ABA, speech therapy, neurofeedback.",
+	ro: "Face parte din planul unic pe care îl facem cu specialiștii potriviți: psihoterapie, ABA, logopedie.",
+	en: "It is part of the one plan we make with the right specialists: psychotherapy, ABA, speech therapy.",
 };
 
 export const METHODS: ReadonlyArray<Method> = [
 	{
-		id: "evaluare-qeeg",
-		path: "/metode/evaluare-qeeg",
+		id: "evaluare",
+		path: "/metode/evaluare",
 		own: false,
 		clinical: true,
 		compass: true,
-		name: { ro: "Evaluare și QEEG", en: "Evaluation and QEEG" },
+		name: { ro: "Evaluare", en: "Evaluation" },
 		lead: {
-			ro: "Primul pas: discutăm, observăm și, unde ajută, facem o hartă cerebrală QEEG.",
-			en: "The first step: we talk, we observe and, where it helps, we make a QEEG brain map.",
+			ro: "Primul pas: discutăm și observăm.",
+			en: "The first step: we talk and we observe.",
 		},
 		what: [
 			{
-				ro: "Evaluarea pornește de la o discuție și de la observație. Unde ajută, adăugăm o hartă cerebrală QEEG.",
-				en: "The evaluation starts with a conversation and with observation. Where it helps, we add a QEEG brain map.",
+				ro: "Evaluarea pornește de la o discuție și de la observație.",
+				en: "The evaluation starts with a conversation and with observation.",
 			},
 		],
 		atPsizone: [
@@ -88,41 +88,7 @@ export const METHODS: ReadonlyArray<Method> = [
 			},
 		],
 		hubs: ["autism", "adhd", "speech", "stroke"],
-		todo: [
-			{
-				ro: "Ce este QEEG, pe scurt, în cuvintele echipei.",
-				en: "What QEEG is, briefly, in the team's words.",
-			},
-			SESSION,
-			{
-				ro: "Când recomandăm QEEG și când nu este necesar.",
-				en: "When we recommend QEEG and when it is not needed.",
-			},
-			NOT_SUITABLE,
-			PRACTITIONERS,
-		],
-	},
-	{
-		id: "neurofeedback",
-		path: "/metode/neurofeedback",
-		own: false,
-		clinical: true,
-		compass: true,
-		name: { ro: "Neurofeedback", en: "Neurofeedback" },
-		lead: {
-			ro: "Una dintre neurotehnologiile din planurile noastre.",
-			en: "One of the neurotechnologies in our plans.",
-		},
-		what: [],
-		atPsizone: [
-			{
-				ro: "Face parte din neurotehnologiile pe care le-am adăugat de-a lungul anilor, după formări și specializări.",
-				en: "It is one of the neurotechnologies we added over the years, after trainings and specialisations.",
-			},
-			IN_PLAN,
-		],
-		hubs: ["adhd", "stroke", "sport"],
-		todo: [WHAT, SESSION, NOT_SUITABLE, PRACTITIONERS],
+		todo: [SESSION, NOT_SUITABLE, PRACTITIONERS],
 	},
 	{
 		id: "tms",

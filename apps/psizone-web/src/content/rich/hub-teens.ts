@@ -6,7 +6,7 @@ import type { RichPage } from "./types";
  * (read 2026-11-12) and the repo's brand docs; clinical review pending. Kept: the list of what
  * teenagers face, the evaluation, the individual plan, confidentiality with guided parent
  * involvement, the methods (CBT, mindfulness and self-regulation, supportive and identity work,
- * neurofeedback, group workshops, vocational counselling, parent guidance), the screen-use
+ * group workshops, vocational counselling, parent guidance), the screen-use
  * programme's evaluation tools and its parent education, the workshop's format. Left out on
  * purpose: the three quotes (no written consent on file), "rezultate așteptate" and "beneficii",
  * the claim that screens are a disorder that causes the listed effects, EQ-SYNC, the Lorem ipsum
@@ -121,10 +121,6 @@ export const TEENS: RichPage = {
 					en: "Supportive therapy and identity exploration, for self-esteem.",
 				},
 				{
-					ro: "Neurofeedback, unde evaluarea îl recomandă, ca antrenament complementar pentru focus și echilibru.",
-					en: "Neurofeedback, where the evaluation recommends it, as complementary training for focus and balance.",
-				},
-				{
 					ro: "Ateliere de grup de dezvoltare personală: comunicare, leadership, autocunoaștere.",
 					en: "Personal development group workshops: communication, leadership, self-knowledge.",
 				},
@@ -147,12 +143,12 @@ export const TEENS: RichPage = {
 			},
 			paras: [
 				{
-					ro: "Telefonul, tableta și jocurile fac parte din viața lor. Întrebarea nu e „cât timp”, ci „ce le ia în loc”: somnul, mișcarea, prietenii, temele, starea de spirit. Când ecranele iau prea mult sau când întreruperea lor duce la crize, lucrăm cu o evaluare mai largă: teste standardizate de atenție, testul Conners, testul QIK, teste motrice și vizuale și, unde ajută, o hartă cerebrală QEEG.",
-					en: "Phones, tablets and games are part of their lives. The question is not “how long” but “what are they taking the place of”: sleep, movement, friends, homework, mood. When screens take too much, or interrupting them leads to meltdowns, we work with a wider evaluation: standardised attention tests, the Conners test, the QIK test, motor and visual tests and, where it helps, a QEEG brain map.",
+					ro: "Telefonul, tableta și jocurile fac parte din viața lor. Întrebarea nu e „cât timp”, ci „ce le ia în loc”: somnul, mișcarea, prietenii, temele, starea de spirit. Când ecranele iau prea mult sau când întreruperea lor duce la crize, lucrăm cu o evaluare mai largă: teste standardizate de atenție, testul Conners, testul QIK, teste motrice și vizuale.",
+					en: "Phones, tablets and games are part of their lives. The question is not “how long” but “what are they taking the place of”: sleep, movement, friends, homework, mood. When screens take too much, or interrupting them leads to meltdowns, we work with a wider evaluation: standardised attention tests, the Conners test, the QIK test, motor and visual tests.",
 				},
 				{
-					ro: "Intervenția se construiește pe mai multe direcții, după nevoie: activități motrice adaptate, neurofeedback, exerciții de atenție vizuală, organizarea sarcinilor școlare, consiliere vocațională și orientare către sportul potrivit. În paralel lucrăm cu familia: reguli digitale, limite calme, activități comune fără ecran. Reevaluăm la intervale stabilite, inclusiv cu QEEG, și adaptăm programul.",
-					en: "The intervention is built along several lines, as needed: adapted motor activities, neurofeedback, visual attention exercises, organising schoolwork, vocational counselling and guidance towards the right sport. In parallel we work with the family: digital rules, calm limits, shared activities without screens. We reassess at agreed intervals, including with QEEG, and adapt the programme.",
+					ro: "Intervenția se construiește pe mai multe direcții, după nevoie: activități motrice adaptate, exerciții de atenție vizuală, organizarea sarcinilor școlare, consiliere vocațională și orientare către sportul potrivit. În paralel lucrăm cu familia: reguli digitale, limite calme, activități comune fără ecran. Reevaluăm la intervale stabilite și adaptăm programul.",
+					en: "The intervention is built along several lines, as needed: adapted motor activities, visual attention exercises, organising schoolwork, vocational counselling and guidance towards the right sport. In parallel we work with the family: digital rules, calm limits, shared activities without screens. We reassess at agreed intervals and adapt the programme.",
 				},
 				{
 					ro: "Poți să-i spui: „Nu vreau să-ți iau telefonul. Vreau să înțeleg ce îți dă și ce îți ia.”",
@@ -248,8 +244,8 @@ export const TEENS: RichPage = {
 				en: "What does the first evaluation include?",
 			},
 			a: {
-				ro: "O evaluare psihologică: comportamentală, cognitivă și emoțională. Unde e cazul adăugăm teste de atenție sau o hartă cerebrală QEEG.",
-				en: "A psychological evaluation: behavioural, cognitive and emotional. Where relevant we add attention tests or a QEEG brain map.",
+				ro: "O evaluare psihologică: comportamentală, cognitivă și emoțională. Unde e cazul adăugăm teste de atenție.",
+				en: "A psychological evaluation: behavioural, cognitive and emotional. Where relevant we add attention tests.",
 			},
 		},
 		{

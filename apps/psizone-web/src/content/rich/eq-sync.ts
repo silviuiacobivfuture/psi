@@ -26,8 +26,8 @@ export const EQ_SYNC: RichPage = {
 					en: "EQ-SYNC uses specially prepared sounds played through headphones. It is based on binaural beats: in one ear you hear one frequency, in the other a slightly different one, and the brain perceives the difference between them as a rhythm. For example, 200 Hz in one ear and 208 Hz in the other give a perceived rhythm of 8 Hz.",
 				},
 				{
-					ro: "La Psizone îl folosim într-un spațiu senzorial amenajat, ca să ajute la relaxare și la reglarea stării. Nu cere niciun efort: stai și asculți. Îl putem integra în ședințe de neurofeedback, de TMS sau de terapie ocupațională.",
-					en: "At Psizone we use it in a sensory space set up for it, to support relaxation and the regulation of your state. It asks for no effort: you rest and listen. We can build it into neurofeedback, TMS or occupational therapy sessions.",
+					ro: "La Psizone îl folosim într-un spațiu senzorial amenajat, ca să ajute la relaxare și la reglarea stării. Nu cere niciun efort: stai și asculți. Îl putem integra în ședințe de TMS sau de terapie ocupațională.",
+					en: "At Psizone we use it in a sensory space set up for it, to support relaxation and the regulation of your state. It asks for no effort: you rest and listen. We can build it into TMS or occupational therapy sessions.",
 				},
 			],
 		},
@@ -74,8 +74,8 @@ export const EQ_SYNC: RichPage = {
 					en: "EQ-SYNC is a wellness programme, so we promise no effect and do not present it as a treatment. We follow what you tell us: sleep, how you feel at the end of the day, how calm you feel before and after a session.",
 				},
 				{
-					ro: "Când este parte dintr-un plan cu neurofeedback sau cu alte metode, progresul se judecă în ansamblul planului, pe baza hărții și a reevaluărilor de acolo.",
-					en: "When it is part of a plan with neurofeedback or other methods, progress is judged across the whole plan, from the map and the re-evaluations there.",
+					ro: "Când este parte dintr-un plan cu alte metode, progresul se judecă în ansamblul planului, pe baza reevaluărilor de acolo.",
+					en: "When it is part of a plan with other methods, progress is judged across the whole plan, from the re-evaluations there.",
 				},
 			],
 		},
@@ -129,8 +129,8 @@ export const EQ_SYNC: RichPage = {
 			},
 			paras: [
 				{
-					ro: "EQ-SYNC se așază rar singur. De obicei vine alături de altceva: înainte de o ședință de psihoterapie, ca să te ajute să intri mai liniștit în discuție, sau după neurofeedback, ca un moment de refacere. La copiii cu nevoi senzoriale îl combinăm cu terapia senzorială.",
-					en: "EQ-SYNC rarely stands alone. It usually comes alongside something else: before a psychotherapy session, to help you enter the conversation more calmly, or after neurofeedback, as a moment of recovery. With children who have sensory needs we combine it with sensory therapy.",
+					ro: "EQ-SYNC se așază rar singur. De obicei vine alături de altceva, de exemplu înainte de o ședință de psihoterapie, ca să te ajute să intri mai liniștit în discuție. La copiii cu nevoi senzoriale îl combinăm cu terapia senzorială.",
+					en: "EQ-SYNC rarely stands alone. It usually comes alongside something else, for example before a psychotherapy session, to help you enter the conversation more calmly. With children who have sensory needs we combine it with sensory therapy.",
 				},
 				{
 					ro: "Seara, când lumea se liniștește, este momentul pentru care a fost gândit programul: ritm, respirație, somn. Aici descriem doar ce facem în cabinet, nu o rutină pentru acasă.",
@@ -175,8 +175,8 @@ export const EQ_SYNC: RichPage = {
 			h2: { ro: "Unde folosim EQ-SYNC la Psizone?", en: "Where do we use EQ-SYNC at Psizone?" },
 			paras: [
 				{
-					ro: "Apare în planurile care combină mai multe metode, de exemplu alături de neurofeedback, TMS, terapie senzorială sau psihoterapie. Pe paginile de temă nu îl prezentăm ca metodă clinică de sine stătătoare.",
-					en: "It appears in plans that combine several methods, for example alongside neurofeedback, TMS, sensory therapy or psychotherapy. On the topic pages we do not present it as a stand-alone clinical method.",
+					ro: "Apare în planurile care combină mai multe metode, de exemplu alături de TMS, terapie senzorială sau psihoterapie. Pe paginile de temă nu îl prezentăm ca metodă clinică de sine stătătoare.",
+					en: "It appears in plans that combine several methods, for example alongside TMS, sensory therapy or psychotherapy. On the topic pages we do not present it as a stand-alone clinical method.",
 				},
 				{
 					ro: "Pentru că programul se așază de obicei într-un plan mai larg, ritmul lui îl stabilim împreună cu tine și cu ceilalți specialiști: cât de des, în ce moment al zilei și după ce alte ședințe. Ajustăm după cum te simți, nu după un calendar rigid.",
@@ -236,7 +236,6 @@ export const EQ_SYNC: RichPage = {
 		},
 	],
 	links: [
-		{ label: { ro: "Neurofeedback", en: "Neurofeedback" }, href: "/metode/neurofeedback" },
 		{ label: { ro: "TMS", en: "TMS" }, href: "/metode/tms" },
 		{
 			label: { ro: "Integrare neurosenzorială", en: "Neurosensory integration" },
