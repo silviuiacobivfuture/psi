@@ -14,7 +14,8 @@
 		"apply-calendar-order": "tsx calendar-order/main.ts",
 		"type-check": "tsc --noEmit",
 		"test": "vitest run --maxWorkers=2",
-		"derive-offers": "tsx derive-offers/main.ts"
+		"derive-offers": "tsx derive-offers/main.ts",
+		"merge-clients": "tsx merge-clients/main.ts"
 	},
 	"dependencies": {
 		"@psi/cms-client": "workspace:*",
