@@ -14,12 +14,12 @@ const METHODS_TITLE = { ro: "Metodele folosite aici", en: "The methods we use he
 
 /** A hub with a full page: its text and questions, then the methods used for it. */
 export function RichHubPage(
-	props: Omit<ShellProps, "path"> & { hub: Hub; page: RichPage },
+	props: Omit<ShellProps, "path"> & { hub: Hub; page: RichPage; title?: string },
 ): JSX.Element {
 	const { locale, hub, page } = props;
 	const o = at(locale);
 	const b = base(locale);
-	const title = hub.title(o);
+	const title = props.title ?? hub.title(o);
 	const methods = methodsForHub(hub.id);
 	return (
 		<PageShell

@@ -18,6 +18,7 @@ import { bookingAccount, guideForRequest } from "./booking-account";
 import { registerBookingRoutes } from "./booking-routes";
 import { bookingDeps } from "./booking-store";
 import { registerCmsRevalidate } from "./cms";
+import { registerCmsPages } from "./cms-page";
 import { registerContentPages } from "./content-routes";
 import { mountControl } from "./control";
 import { ESTATE, SITE } from "./estate";
@@ -148,6 +149,10 @@ for (const [locale, prefix] of [
 		});
 	});
 }
+
+// New pages from the CMS, after every route the site serves itself (cms-page.tsx).
+registerCmsPages(app, "en", "/en");
+registerCmsPages(app, "ro", "");
 
 // The guide reads the site's other pages as the site renders them (an anonymous GET of its own app).
 pageRegistry.connect((path) => app.request(path));

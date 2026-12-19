@@ -134,6 +134,19 @@ export {
 	OffersImportFile,
 } from "./offers-import";
 export {
+	createPagesClient,
+	MENU_GROUPS,
+	type MenuGroup,
+	PAGE_PATH,
+	type PageLocale,
+	type PageSection,
+	type PagesClient,
+	type PagesClientOptions,
+	pageIn,
+	type SitePage,
+	slugOf,
+} from "./pages";
+export {
 	handleRevalidate,
 	REVALIDATE_PATH,
 	RevalidateEvent,

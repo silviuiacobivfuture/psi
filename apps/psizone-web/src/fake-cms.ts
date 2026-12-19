@@ -18,9 +18,18 @@ export interface FakeOffering {
 	status?: "published" | "draft";
 }
 
+/** A page as Payload returns it with `locale=all` (fields as @psi/cms-client's pages.ts reads them). */
+export interface FakePage {
+	path: string;
+	brand?: string;
+	status?: "published" | "draft";
+	[field: string]: unknown;
+}
+
 export interface FakeCms {
 	url: string;
 	offerings: FakeOffering[];
+	pages: FakePage[];
 	/** Each `/api/offerings` query string the site sent, in order. */
 	queries: string[];
 	/** Milliseconds every offerings answer is held (a slow CMS). */
@@ -44,9 +53,22 @@ const doc = (o: FakeOffering) => ({
 });
 
 export async function startFakeCms(): Promise<FakeCms> {
-	const state: Omit<FakeCms, "url" | "close"> = { offerings: [], queries: [], delayMs: 0 };
+	const state: Omit<FakeCms, "url" | "close"> = {
+		offerings: [],
+		pages: [],
+		queries: [],
+		delayMs: 0,
+	};
 	const server = createServer((req: IncomingMessage, res: ServerResponse) => {
 		const url = new URL(req.url ?? "/", "http://cms.test");
+		if (url.pathname === "/api/pages") {
+			const publishedOnly = url.searchParams.get("where[_status][equals]") === "published";
+			const docs = state.pages
+				.filter((p) => !publishedOnly || (p.status ?? "published") === "published")
+				.map(({ status, ...p }) => ({ brand: "psizone", ...p, _status: status ?? "published" }));
+			res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ docs }));
+			return;
+		}
 		if (url.pathname !== "/api/offerings") {
 			res.writeHead(404).end();
 			return;
