@@ -8,6 +8,7 @@ import { at, type Locale } from "../lib/i18n";
 import { m } from "../paraglide/messages.js";
 import type { Appointment, Client, Column, Service } from "../port/schema";
 import { initials } from "./appt-tile";
+import { SourceFields } from "./client-source";
 
 export const DURATIONS = [20, 40, 60, 80, 120] as const;
 
@@ -49,6 +50,9 @@ export function blankEditor(p: {
 		nName: "",
 		nPhone: "",
 		nGuardian: "",
+		nSrc: "",
+		nSrcOther: "",
+		nPromo: "",
 		series: "",
 		scope: "this",
 		override: "",
@@ -203,6 +207,14 @@ export function EditorForm(p: EditorFormProps): JSX.Element {
 							<span>{m.guardian_label({}, o)}</span>
 							<input class="adm-input" type="text" autocomplete="off" {...bind("nGuardian")} />
 						</label>
+						<SourceFields
+							locale={p.locale}
+							value={undefined}
+							promo={undefined}
+							required={false}
+							attrs={{ channel: bind("nSrc"), detail: bind("nSrcOther"), promo: bind("nPromo") }}
+							other="$ed.nSrc === 'other'"
+						/>
 						<button type="button" class="adm-btn adm-btn--ghost" data-on:click="$ed.newc = false">
 							{m.ap_back_to_search({}, o)}
 						</button>

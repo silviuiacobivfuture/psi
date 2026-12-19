@@ -30,6 +30,7 @@ import {
 } from "./client-flags";
 import { NoteSheet, readableNotes, stampText } from "./client-notes";
 import { BlacklistSheet, ConfirmSheet, EditClientSheet, UnlistSheet } from "./client-sheets";
+import { heardFromText } from "./client-source";
 import { PagedTabBody, shownPage } from "./client-tab-body";
 import { type Numbered, TabHistory, type TabPaging, tabHref } from "./client-tab-pager";
 import { InviteCard, inviteErrorText, RevokeSheet } from "./invite-page";
@@ -330,6 +331,8 @@ function Overview({
 							<Field label={m.email_label({}, o)} value={client.email} />
 						</>
 					) : null}
+					<Field label={m.src_label({}, o)} value={heardFromText(client.heardFrom, ctx.locale)} />
+					<Field label={m.src_promo({}, o)} value={client.promoCode ?? null} />
 					{ctx.can.group("clinical") ? (
 						<Field label={m.note_label({}, o)} value={client.note} />
 					) : null}

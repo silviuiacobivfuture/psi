@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import { BlacklistOverride } from "./entities-blacklist";
 import { DeviceFacts, PersonFacts, RoomFacts, ServiceFacts } from "./entities-catalog";
+import { HeardFrom, PromoCode } from "./entities-client-source";
 import { ClientNote } from "./entities-notes";
 import {
 	AppId,
@@ -17,6 +18,7 @@ import {
 
 export * from "./entities-blacklist";
 export * from "./entities-catalog";
+export * from "./entities-client-source";
 export * from "./entities-files";
 export * from "./entities-money";
 export * from "./entities-notes";
@@ -259,6 +261,9 @@ export const Client = z.object({
 	guardian: GuardianData.optional(),
 	money: MoneyData.optional(),
 	clinical: ClinicalData.optional(),
+	/** Where they heard of the clinic, and the promotional code they said: identity-level, no field group. */
+	heardFrom: HeardFrom.optional(),
+	promoCode: PromoCode.optional(),
 	/**
 	 * The client's summary: their pinned notes, newest pin first, only on a single read (`clients.get`) and only those the
 	 * caller may read (a clinical note needs the clinical group of the notes permission).
@@ -280,9 +285,14 @@ export const ClientCreate = z.object({
 	guardian: GuardianData.optional(),
 	money: MoneyData.optional(),
 	clinical: ClinicalData.optional(),
+	heardFrom: HeardFrom.optional(),
+	promoCode: PromoCode.optional(),
 });
-/** What a change of a client may empty: their own phone or e-mail (the contact group), or the guardian (its group). */
-export const CLEARABLE_CLIENT = ["phone", "email", "guardian"] as const;
+/**
+ * What a change of a client may empty: their own phone or e-mail (the contact group), the guardian (its group), or
+ * where they heard of the clinic and their promotional code (no group: whoever may change the client).
+ */
+export const CLEARABLE_CLIENT = ["phone", "email", "guardian", "heardFrom", "promoCode"] as const;
 /**
  * A change of a client: what is given is merged; `clear` empties the client's own phone or e-mail (it needs the contact
  * group's edit permission) or removes the guardian (the guardian group's). A field both given and cleared is refused,

@@ -13,6 +13,8 @@ import type { Client, Column } from "../port/schema";
 import type { ClientSummary } from "../port/schema-clinical";
 import { BlacklistBadge } from "./client-flags";
 import { SheetButtons } from "./client-sheets";
+import { SheetSourceFields } from "./client-source";
+import { maySeeSources, SOURCES_PATH } from "./client-sources-page";
 import { ClientFilters } from "./clients-filters";
 import { addressParams, clientsHref, narrowed } from "./clients-query";
 
@@ -91,6 +93,13 @@ function NewClientSheet({ ctx }: { ctx: Ctx }): JSX.Element {
 						maxlength={40}
 					/>
 				</label>
+				<SheetSourceFields
+					locale={ctx.locale}
+					signal="newHeard"
+					value={undefined}
+					promo={undefined}
+					required
+				/>
 				<SheetButtons go={m.cl_save({}, o)} signal="newClient" cancel={m.cancel({}, o)} />
 			</form>
 		</Sheet>
@@ -258,6 +267,11 @@ export async function renderClients(
 			<div class="adm-page">
 				<PageHeader title={m.clients_title({}, o)}>
 					<ActionBar ctx={ctx} screen="clients" />
+					{maySeeSources(ctx) ? (
+						<a class="adm-btn" href={SOURCES_PATH} data-sources-link>
+							{m.src_open({}, o)}
+						</a>
+					) : null}
 				</PageHeader>
 				{waiting === 0 ? null : (
 					<Banner tone="info" icon="users">

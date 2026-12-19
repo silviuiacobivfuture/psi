@@ -108,6 +108,8 @@ export function clientOf(c: ApiClient): Client {
 		status: c.status === "active" ? "current" : "archived",
 		note: c.clinical?.notes ?? "",
 		practitionerId: c.treating[0] ?? null,
+		...(c.heardFrom === undefined ? {} : { heardFrom: c.heardFrom }),
+		...(c.promoCode === undefined ? {} : { promoCode: c.promoCode }),
 	};
 }
 

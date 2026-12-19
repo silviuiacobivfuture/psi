@@ -55,6 +55,8 @@ export async function clientView(
 		...(row.archivedAt === undefined ? {} : { archivedAt: row.archivedAt }),
 		...(row.deletedAt === undefined ? {} : { deletedAt: row.deletedAt }),
 		...(row.purgeAt === undefined ? {} : { purgeAt: row.purgeAt }),
+		...(row.heardFrom === undefined ? {} : { heardFrom: row.heardFrom }),
+		...(row.promoCode === undefined ? {} : { promoCode: row.promoCode }),
 		...(include.contact && row.contact !== undefined && reaches(reach.contact, row.id)
 			? { contact: row.contact }
 			: {}),

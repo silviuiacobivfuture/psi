@@ -8,6 +8,7 @@ import { createFakeAvailability } from "./fake-availability";
 import { createFakeCalendarOrder } from "./fake-calendar-order";
 import { createFakeAccess } from "./fake-caps";
 import { activeServices, calendarColumns, createFakeCatalog } from "./fake-catalog";
+import { createFakeClientSources } from "./fake-client-sources";
 import { createFakeClinical } from "./fake-clinical";
 import { createFakeFloorAndPrefs } from "./fake-floor";
 import { createFakeInvites } from "./fake-invites";
@@ -159,6 +160,7 @@ export function createFakePort(opts: FakeOptions): ClinicPort {
 	const assistant = createFakeAssistant(() => me);
 	const catalog = createFakeCatalog({ data, guard, log, nextId: (p) => `${p}${++seq}` });
 	const clinical = createFakeClinical({ today, data, guard, log, nextId: (p) => `${p}${++seq}` });
+	const sources = createFakeClientSources({ today, data, guard });
 
 	const availability = createFakeAvailability({
 		data,
@@ -176,6 +178,7 @@ export function createFakePort(opts: FakeOptions): ClinicPort {
 		...members,
 		...staff,
 		...clinical,
+		...sources.methods,
 		...catalog,
 		...createFakeRoleSummary({ data, guard }),
 		...invites,
@@ -450,8 +453,11 @@ export function createFakePort(opts: FakeOptions): ClinicPort {
 				note: "",
 				practitionerId: null,
 				...(input.birthYear === undefined ? {} : { birthYear: input.birthYear }),
+				...(input.heardFrom === undefined ? {} : { heardFrom: input.heardFrom }),
+				...(input.promoCode === undefined ? {} : { promoCode: input.promoCode }),
 			};
 			d.clients.push(c);
+			sources.added(c);
 			log(d, "console", "client.create", c.id);
 			return c;
 		},
