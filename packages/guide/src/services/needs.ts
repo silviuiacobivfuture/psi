@@ -21,8 +21,7 @@ export const NEED_DESCRIPTIONS: Readonly<Record<Need, string>> = {
 	"teen-support": "a teenager: school anxiety, screens, mood, a teen who has withdrawn",
 	"adult-mental-health":
 		"an adult's anxiety, depression, panic, burnout, therapy, or a first therapy session",
-	evaluation:
-		"wanting a first evaluation, an assessment or a QEEG brain map, or not knowing where to start",
+	evaluation: "wanting a first evaluation or an assessment, or not knowing where to start",
 	"sleep-calm":
 		"stress, wanting calm, winding down in the evening, or trouble sleeping (wellness, not a diagnosis)",
 	"meditation-exploration":
