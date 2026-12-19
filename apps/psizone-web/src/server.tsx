@@ -25,6 +25,7 @@ import { ESTATE, SITE } from "./estate";
 import { guideLabels } from "./guide";
 import { guide, guideCounts } from "./guide-client";
 import { at, type Locale } from "./i18n";
+import { registerOldSite } from "./old-site";
 import { pageRegistry, pageResolver } from "./page-context";
 import { ContactPage } from "./pages/contact";
 import { HomePage } from "./pages/home";
@@ -62,6 +63,8 @@ app.get("/sitemap.xml", async (c) =>
 app.get("/healthz", (c) => c.text("ok"));
 // The shared CMS's signed webhook: published prices refresh at once (cms.ts).
 registerCmsRevalidate(app);
+// The old site's addresses still in Google: 301 to their successors, 410 when none (old-site.ts).
+registerOldSite(app);
 
 for (const [locale, prefix] of [
 	["ro", ""],

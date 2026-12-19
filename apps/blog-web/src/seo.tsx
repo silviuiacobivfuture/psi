@@ -14,11 +14,26 @@ import type { Hono } from "hono";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { published } from "./content/articles";
 import { ESTATE, SITE, siteNames } from "./estate";
-import type { Locale } from "./i18n";
+import { at, type Locale } from "./i18n";
+import { m } from "./paraglide/messages.js";
 import { routes } from "./routes";
 import type { Theme } from "./theme";
 
 const ORIGIN = ESTATE[SITE];
+
+/** A link preview's picture: an absolute URL and its alt text. */
+export interface OgImage {
+	url: string;
+	alt: string;
+}
+
+/** The preview of a page without a picture of its own: the Psizone lockup (1200×630), from psizone.ro. */
+export function defaultOgImage(locale: Locale): OgImage {
+	return {
+		url: `${ESTATE.psizone}/assets/brand/psizone-og.png`,
+		alt: m.og_image_alt({}, at(locale)),
+	};
+}
 
 /** A URL the page built from the request, re-rooted on the blog's canonical origin. */
 function canonicalOf(href: string): string {
@@ -34,6 +49,7 @@ export function SiteHead({
 	canonical,
 	alternate,
 	ogType,
+	image,
 	extraJsonLd = [],
 }: {
 	locale: Locale;
@@ -43,6 +59,8 @@ export function SiteHead({
 	canonical: string;
 	alternate?: { locale: Locale; href: string };
 	ogType: "website" | "article";
+	/** The page's own picture (an article's cover); the Psizone lockup otherwise. */
+	image?: OgImage;
 	extraJsonLd?: ReadonlyArray<JsonLdNode>;
 }): JSX.Element {
 	const self = canonicalOf(canonical);
@@ -69,12 +87,13 @@ export function SiteHead({
 			description={description}
 			canonical={self}
 			alternates={alternates}
-			siteName={name}
+			siteName={m.og_site_name({}, at(locale))}
 			ogLocale={OG_LOCALE[locale] ?? locale}
 			ogLocaleAlternates={
 				alternate !== undefined ? [OG_LOCALE[alternate.locale] ?? alternate.locale] : []
 			}
 			type={ogType}
+			image={image ?? defaultOgImage(locale)}
 			themeColor={themeColor(theme)}
 			jsonLd={[...jsonLd, ...extraJsonLd]}
 		/>

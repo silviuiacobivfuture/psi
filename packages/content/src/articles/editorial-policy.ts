@@ -1,9 +1,9 @@
 import { type ArticleInput, EDITORIAL_TEAM } from "../schema";
 
 /**
- * The one fully rendered article: how we write and review. It describes the editorial process
- * (content-strategy.md, "Editorial workflow"), not health facts, so it needs no clinical reviewer.
- * The owner still signs it off before it goes live.
+ * The one fully rendered article: how we write. It describes how the blog is written (by psih.
+ * Daniela Turcu and psih. Adrian Turcu, from studies, with the sources at the end of each article:
+ * LANSARE-10), not health facts. Its slug keeps the old title, so links to it keep working.
  */
 export const EDITORIAL_POLICY_SOURCE: ArticleInput = {
 	slug: "cum-scriem-si-revizuim-articolele",
@@ -16,19 +16,19 @@ export const EDITORIAL_POLICY_SOURCE: ArticleInput = {
 	reviewer: null,
 	publishedAt: "2026-11-11",
 	title: {
-		ro: "Cum scriem și revizuim articolele",
-		en: "How we write and review our articles",
+		ro: "Cum scriem articolele",
+		en: "How we write our articles",
 	},
 	standfirst: {
-		ro: "Fiecare articol de sănătate de aici are un autor cu nume și un clinician care îl verifică, semnează și datează revizia. Trimitem la surse, nu promitem vindecări și încheiem cu un singur pas următor.",
-		en: "Every health article here has a named author and a clinician who checks it, signs the review and dates it. We link our sources, promise no cures, and end with one next step.",
+		ro: "Articolele de aici le scriem noi, psih. Daniela Turcu și psih. Adrian Turcu, pe baza studiilor. Sursele sunt trecute la finalul fiecărui articol. Nu promitem vindecări și încheiem cu un singur pas următor.",
+		en: "We, psychologists Daniela Turcu and Adrian Turcu, write the articles here, based on studies. The sources are listed at the end of each article. We promise no cures, and we end with one next step.",
 	},
 	body: [
 		{
 			type: "p",
 			text: {
-				ro: "Pe scurt: înainte să ajungă la tine, un articol trece prin două perechi de mâini și primește o dată. Îl scrie cineva care își pune numele pe el. Îl citește apoi un clinician din echipă, care îl poate aproba, îl poate întoarce cu observații sau îl poate opri. După douăsprezece luni îl citim din nou, ca să nu rămână în urma a ceea ce se știe.",
-				en: "In short: before an article reaches you, it passes through two pairs of hands and is given a date. Someone writes it and puts their name on it. A clinician from the team then reads it and can approve it, send it back with comments, or stop it. Twelve months later we read it again, so it does not fall behind what is known.",
+				ro: "Pe scurt: fiecare articol de pe acest blog îl scrie unul dintre noi doi, psih. Daniela Turcu sau psih. Adrian Turcu, psihologi la Centrul Psizone din Galați. Pornim de la întrebările pe care ni le pun în cabinet părinții, copiii, adulții și seniorii și răspundem pe baza studiilor. După douăsprezece luni recitim fiecare articol, ca să nu rămână în urma a ceea ce se știe.",
+				en: "In short: every article on this blog is written by one of the two of us, psychologists Daniela Turcu and Adrian Turcu of the Psizone centre in Galați. We start from the questions parents, children, adults and seniors ask us in the consulting room, and we answer them from the studies. Twelve months later we reread every article, so it does not fall behind what is known.",
 			},
 		},
 		{
@@ -44,34 +44,34 @@ export const EDITORIAL_POLICY_SOURCE: ArticleInput = {
 		},
 		{
 			type: "h2",
-			text: { ro: "Cine scrie și cine verifică", en: "Who writes and who checks" },
+			text: { ro: "Cine scrie", en: "Who writes" },
 		},
 		{
 			type: "p",
 			text: {
-				ro: "Fiecare articol de sănătate are un autor numit și un recenzent clinic numit, iar data reviziei apare sub titlu. Recenzentul este un practician din echipă care citește textul ca pe ceva ce i-ar da unui părinte sau unui pacient în cabinet. Numele lui și data aprobării rămân păstrate lângă text.",
-				en: "Every health article has a named author and a named clinical reviewer, and the review date sits under the headline. The reviewer is a practitioner from the team who reads the text as something they would hand to a parent or a patient in the consulting room. Their name and the date of approval stay on record next to the text.",
+				ro: "Articolele le scriem noi doi și le semnăm cu numele nostru. Scriem fiecare text ca pe ceva ce i-am da unui părinte sau unui pacient în cabinet.",
+				en: "The two of us write the articles and sign them with our names. We write each text as something we would hand to a parent or a patient in the consulting room.",
 			},
 		},
 		{
 			type: "p",
 			text: {
-				ro: "Un articol scris și revizuit o singură dată ajunge apoi în mai multe locuri: aici, pe blog, în paginile despre fiecare subiect, în întrebările frecvente și în răspunsurile ghidului. De aceea o corectură făcută într-un loc se vede peste tot.",
-				en: "An article written and reviewed once then appears in several places: here on the blog, on the page for each topic, in the frequently asked questions and in the guide’s answers. So a correction made in one place shows everywhere.",
+				ro: "Un articol scris o singură dată ajunge apoi în mai multe locuri: aici, pe blog, în paginile despre fiecare subiect, în întrebările frecvente și în răspunsurile ghidului. De aceea o corectură făcută într-un loc se vede peste tot.",
+				en: "An article written once then appears in several places: here on the blog, on the page for each topic, in the frequently asked questions and in the guide’s answers. So a correction made in one place shows everywhere.",
 			},
 		},
 		{
 			type: "p",
 			text: {
-				ro: "Până când un articol are ambele nume, nu îl publicăm. Pe prima pagină vezi deja subiectele la care lucrăm, marcate „în lucru”, fără niciun rând de conținut.",
-				en: "Until an article carries both names, we do not publish it. On the front page you can already see the subjects we are working on, marked “in progress”, without a single line of content.",
+				ro: "Pe prima pagină vezi deja subiectele la care lucrăm, marcate „în lucru”, fără niciun rând de conținut. Le publicăm când sunt gata.",
+				en: "On the front page you can already see the subjects we are working on, marked “in progress”, without a single line of content. We publish them when they are ready.",
 			},
 		},
 		{
 			type: "quote",
 			text: {
-				ro: "O pagină goală e mai cinstită decât un sfat pe care nu l-a verificat nimeni.",
-				en: "An empty page is more honest than advice nobody has checked.",
+				ro: "O pagină goală e mai cinstită decât un sfat fără sursă.",
+				en: "An empty page is more honest than advice without a source.",
 			},
 		},
 		{
@@ -113,8 +113,8 @@ export const EDITORIAL_POLICY_SOURCE: ArticleInput = {
 		{
 			type: "p",
 			text: {
-				ro: "Când un articol se sprijină pe un studiu, pe un ghid clinic sau pe o carte, legătura stă în text, acolo unde o folosim. Dacă nu putem cita ceva, nu afirmăm acel lucru.",
-				en: "When an article rests on a study, a clinical guideline or a book, the link sits in the text, where we use it. If we cannot cite something, we do not claim it.",
+				ro: "Ne sprijinim pe studii, pe ghiduri clinice și pe cărți de specialitate. Sursele sunt trecute la finalul fiecărui articol. Dacă nu putem cita ceva, nu afirmăm acel lucru.",
+				en: "We rely on studies, clinical guidelines and specialist books. The sources are listed at the end of each article. If we cannot cite something, we do not claim it.",
 			},
 		},
 		{
@@ -124,8 +124,8 @@ export const EDITORIAL_POLICY_SOURCE: ArticleInput = {
 		{
 			type: "p",
 			text: {
-				ro: "Ghidul răspunde doar din conținut publicat și revizuit și îți arată de unde a luat răspunsul. Nu pune diagnostice, nu recomandă tratamente individuale și nu vorbește despre medicamente. Ciornele nu ajung la el. Când nu are încă un răspuns verificat, îți spune asta și te îndrumă spre un om din echipă.",
-				en: "The guide answers only from published, reviewed content and shows you where its answer came from. It does not diagnose, does not recommend individual treatment and does not talk about medication. Drafts never reach it. When it has no checked answer yet, it says so and points you to a person on the team.",
+				ro: "Ghidul răspunde doar din articolele publicate și îți arată de unde a luat răspunsul. Nu pune diagnostice, nu recomandă tratamente individuale și nu vorbește despre medicamente. Ciornele nu ajung la el. Când nu are încă un răspuns, îți spune asta și te îndrumă spre un om din echipă.",
+				en: "The guide answers only from published articles and shows you where its answer came from. It does not diagnose, does not recommend individual treatment and does not talk about medication. Drafts never reach it. When it has no answer yet, it says so and points you to a person on the team.",
 			},
 		},
 		{
@@ -142,8 +142,8 @@ export const EDITORIAL_POLICY_SOURCE: ArticleInput = {
 		{
 			type: "p",
 			text: {
-				ro: "Publicăm puțin și verificat: în jur de două articole pe lună. Paginile cele mai citite le recitim în fiecare trimestru, iar orice articol mai vechi de un an este semnalat pentru o nouă revizie. La revizie, clinicianul confirmă textul sau îl actualizează, iar noua dată apare sub titlu.",
-				en: "We publish little, and checked: around two articles a month. We reread the most-read pages every quarter, and any article older than a year is flagged for a fresh review. At that review the clinician confirms the text or updates it, and the new date appears under the headline.",
+				ro: "Publicăm puțin și cu grijă: în jur de două articole pe lună. Paginile cele mai citite le recitim în fiecare trimestru, iar orice articol mai vechi de un an îl recitim și, dacă e nevoie, îl actualizăm, cu noua dată sub titlu.",
+				en: "We publish little, and with care: around two articles a month. We reread the most-read pages every quarter, and we reread any article older than a year and update it if needed, with the new date under the headline.",
 			},
 		},
 		{

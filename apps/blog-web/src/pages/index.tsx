@@ -11,6 +11,7 @@ import { Layout } from "../layout";
 import { m } from "../paraglide/messages.js";
 import { routes } from "../routes";
 import { Featured } from "../sections/featured";
+import { FollowFacebook } from "../sections/follow-facebook";
 import { Footer } from "../sections/footer";
 import { GuidePanel } from "../sections/guide-panel";
 import { Header } from "../sections/header";
@@ -119,6 +120,9 @@ export function IndexPage({
 					<p class="bl-overline">{m.hero_overline({}, o)}</p>
 					<h1 class="bl-hero-title mt-6 md:mt-8">{m.hero_title({}, o)}</h1>
 					<p class="mt-6 max-w-xl text-body-lg text-ink-muted md:mt-8">{m.hero_lead({}, o)}</p>
+					<p class="mt-6">
+						<FollowFacebook locale={locale} />
+					</p>
 					<div class="mt-10 max-w-[720px] md:mt-12">
 						<GuidePanel
 							locale={locale}

@@ -7,6 +7,7 @@
 @import "@psi/ui/timeline.css";
 @import "@psi/ui/imagery.css";
 @import "./imagery.css";
+@import "./whatsapp.css";
 @source "../../../packages/ui/src";
 @source "../../../packages/account/src";
 @source "../../../packages/pwa/src";
