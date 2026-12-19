@@ -18,6 +18,7 @@ import { KnowledgeEntries, knowledgeReview } from "./collections/knowledge-entri
 import { KnowledgeSources } from "./collections/knowledge-sources";
 import { Media } from "./collections/media";
 import { Offerings, offeringReview } from "./collections/offerings";
+import { Pages } from "./collections/pages";
 import { People } from "./collections/people";
 import { ReviewEvents } from "./collections/review-events";
 import { usersCollection } from "./collections/users";
@@ -27,6 +28,7 @@ import { AiSettingsGlobal } from "./globals/ai-settings";
 import { SiteSettingsGlobal } from "./globals/site-settings";
 import { i18n } from "./i18n";
 import { importOffersOnBoot } from "./import/offers";
+import { importPagesOnBoot } from "./import/pages";
 import { importOnBoot } from "./import/run-import";
 import { migrations } from "./migrations";
 import { aiEndpoints } from "./platform/endpoints-ai";
@@ -167,6 +169,7 @@ export default buildConfig({
 		KnowledgeEntries,
 		KnowledgeSources,
 		Offerings,
+		Pages,
 		People,
 		Media,
 		ReviewEvents,
@@ -210,5 +213,7 @@ export default buildConfig({
 		importOnBoot(payload, process.env.PSI_IMPORT_REPO_ARTICLES === "true");
 		// The clinic's price list (import/offers/*.json, derived from scheduling), published.
 		importOffersOnBoot(payload, process.env.PSI_IMPORT_OFFERS === "true");
+		// The site's own pages into "Pagini", once each (import/pages/psizone.json).
+		importPagesOnBoot(payload);
 	},
 });

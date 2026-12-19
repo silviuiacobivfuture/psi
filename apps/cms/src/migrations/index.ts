@@ -10,6 +10,7 @@ import * as migration_20261112_062828_article_seo_faq from "./20261112_062828_ar
 import * as migration_20261112_091500_guide_uptake from "./20261112_091500_guide_uptake";
 import * as migration_20261115_063235_directory_token from "./20261115_063235_directory_token";
 import * as migration_20261201_090000_directory_sessions from "./20261201_090000_directory_sessions";
+import * as migration_20261219_122135_site_pages from "./20261219_122135_site_pages";
 
 export const migrations = [
 	{
@@ -71,5 +72,10 @@ export const migrations = [
 		up: migration_20261201_090000_directory_sessions.up,
 		down: migration_20261201_090000_directory_sessions.down,
 		name: "20261201_090000_directory_sessions",
+	},
+	{
+		up: migration_20261219_122135_site_pages.up,
+		down: migration_20261219_122135_site_pages.down,
+		name: "20261219_122135_site_pages",
 	},
 ];
