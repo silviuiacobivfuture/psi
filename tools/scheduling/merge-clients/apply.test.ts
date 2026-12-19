@@ -3,12 +3,7 @@ import { join, resolve } from "node:path";
 import { createAdminClient } from "@psi/scheduling/admin-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
-import {
-	applyPlan,
-	buildPlan,
-	convexMergeStore,
-	type MergeStore,
-} from "./apply";
+import { applyPlan, buildPlan, convexMergeStore, type MergeStore } from "./apply";
 import type { GroupPlan } from "./plan";
 
 /**
@@ -17,27 +12,18 @@ import type { GroupPlan } from "./plan";
  * left, a second apply writes nothing, a name with one record and a name not asked for are untouched, and a refusal
  * stops the run. Skipped, with a warning, when no backend is up.
  */
-const DATA =
-	process.env.PSI_CONVEX_DATA ??
-	resolve(import.meta.dirname, "../../../.data/convex");
-const URL =
-	process.env.CONVEX_URL ??
-	`http://127.0.0.1:${process.env.PSI_CONVEX_PORT ?? "3210"}`;
+const DATA = process.env.PSI_CONVEX_DATA ?? resolve(import.meta.dirname, "../../../.data/convex");
+const URL = process.env.CONVEX_URL ?? `http://127.0.0.1:${process.env.PSI_CONVEX_PORT ?? "3210"}`;
 const KEY_FILE = join(DATA, "secrets/admin-key");
 const ready = await fetch(`${URL}/version`, {
 	signal: AbortSignal.timeout(2_000),
 })
 	.then((r) => r.ok && existsSync(KEY_FILE))
 	.catch(() => false);
-if (!ready)
-	console.warn(
-		"merge-clients apply.test: no local backend or admin key; see README",
-	);
+if (!ready) console.warn("merge-clients apply.test: no local backend or admin key; see README");
 
 const APP = `test-mergetool-${Date.now().toString(36)}`;
-const results = z.array(
-	z.object({ legacyId: z.string(), id: z.string().optional() }),
-);
+const results = z.array(z.object({ legacyId: z.string(), id: z.string().optional() }));
 const counts = z.record(z.string(), z.number());
 
 describe.skipIf(!ready)("merge-clients on the local Convex", () => {
@@ -54,8 +40,7 @@ describe.skipIf(!ready)("merge-clients on the local Convex", () => {
 	let store: MergeStore;
 	const upsert = (fn: string, rows: Array<Record<string, unknown>>) =>
 		need().mutation(fn, { tenant: APP, rows }, results);
-	const tableCounts = () =>
-		need().query("clinicInspect:counts", { tenant: APP }, counts);
+	const tableCounts = () => need().query("clinicInspect:counts", { tenant: APP }, counts);
 	const client = (n: number, name: string, phone?: string) => ({
 		legacyId: `clients:${n}`,
 		fingerprint: `c${n}`,
@@ -134,11 +119,7 @@ describe.skipIf(!ready)("merge-clients on the local Convex", () => {
 
 	afterAll(async () => {
 		if (ready)
-			await need().mutation(
-				"seed:dropFixture",
-				{ tenant: APP },
-				z.object({ deleted: z.number() }),
-			);
+			await need().mutation("seed:dropFixture", { tenant: APP }, z.object({ deleted: z.number() }));
 	});
 
 	const ASKED = ["Răducanu Karim", "Nițu Ioana", "Only Once"];
@@ -159,18 +140,13 @@ describe.skipIf(!ready)("merge-clients on the local Convex", () => {
 	it("apply merges every pending record, loses nothing, and leaves nothing to merge", async () => {
 		const before = await tableCounts();
 		const lines: string[] = [];
-		const applied = await applyPlan(
-			store,
-			APP,
-			await buildPlan(store, APP, ASKED),
-			(l) => lines.push(l),
+		const applied = await applyPlan(store, APP, await buildPlan(store, APP, ASKED), (l) =>
+			lines.push(l),
 		);
 		expect(applied.map((a) => a.merged.length)).toEqual([1, 2]);
 		expect(lines).toHaveLength(3);
 		const after = await buildPlan(store, APP, ASKED);
-		expect(
-			after.every((g) => g.kind === "merge" && g.pending.length === 0),
-		).toBe(true);
+		expect(after.every((g) => g.kind === "merge" && g.pending.length === 0)).toBe(true);
 		expect(await visitsOf(after, "RĂDUCANU KARIM")).toBe(4);
 		expect(await visitsOf(after, "NITU IOANA")).toBe(3);
 		const now = await tableCounts();
@@ -178,17 +154,14 @@ describe.skipIf(!ready)("merge-clients on the local Convex", () => {
 		expect(now.clients).toBe(before.clients);
 		// The names not asked for, and the name held once, are untouched.
 		const census = await store.census(APP);
-		const standing = (name: string) =>
-			census.filter((c) => c.name === name).map((c) => c.standing);
+		const standing = (name: string) => census.filter((c) => c.name === name).map((c) => c.standing);
 		expect(standing("NOT ASKED")).toEqual(["current", "current"]);
 		expect(standing("ONLY ONCE")).toEqual(["current"]);
 	});
 
 	it("a second apply writes nothing", async () => {
 		const before = await tableCounts();
-		expect(
-			await applyPlan(store, APP, await buildPlan(store, APP, ASKED)),
-		).toEqual([]);
+		expect(await applyPlan(store, APP, await buildPlan(store, APP, ASKED))).toEqual([]);
 		expect(await tableCounts()).toEqual(before);
 	});
 
@@ -201,9 +174,7 @@ describe.skipIf(!ready)("merge-clients on the local Convex", () => {
 			{ ...g, name: "after" },
 		];
 		const before = await tableCounts();
-		await expect(applyPlan(store, APP, forged)).rejects.toThrow(
-			/refused \(not_found\)/,
-		);
+		await expect(applyPlan(store, APP, forged)).rejects.toThrow(/refused \(not_found\)/);
 		expect(await tableCounts()).toEqual(before);
 	});
 });

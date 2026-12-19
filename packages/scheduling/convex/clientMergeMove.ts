@@ -32,44 +32,32 @@ const on = {
 	visits: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("visits")
-			.withIndex("by_tenant_client_start", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client_start", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	packages: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("packages")
-			.withIndex("by_tenant_client", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	payments: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("payments")
-			.withIndex("by_tenant_client", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	formResponses: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("formResponses")
-			.withIndex("by_tenant_client", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	files: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("files")
-			.withIndex("by_tenant_client", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	clientNotes: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("clientNotes")
-			.withIndex("by_tenant_client", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	customValues: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
@@ -81,30 +69,22 @@ const on = {
 	feedback: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("feedback")
-			.withIndex("by_tenant_client", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	blacklistEntries: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("blacklistEntries")
-			.withIndex("by_tenant_client", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	appointments: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("appointments")
-			.withIndex("by_tenant_client", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	treating: (ctx: Ctx, tenant: string, client: Cid) =>
 		ctx.db
 			.query("treating")
-			.withIndex("by_tenant_client", (q) =>
-				q.eq("tenant", tenant).eq("client", client),
-			)
+			.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", client))
 			.collect(),
 	clientKeys: async (ctx: Ctx, tenant: string, client: Cid) =>
 		(
@@ -113,10 +93,7 @@ const on = {
 				.withIndex("by_client", (q) => q.eq("client", client))
 				.collect()
 		).filter((k) => k.tenant === tenant),
-} satisfies Record<
-	HoldingTable,
-	(ctx: Ctx, tenant: string, client: Cid) => Promise<unknown[]>
->;
+} satisfies Record<HoldingTable, (ctx: Ctx, tenant: string, client: Cid) => Promise<unknown[]>>;
 
 function zero(): Holdings {
 	return {
@@ -141,8 +118,7 @@ export async function holdingsOf(
 	client: Id<"clients">,
 ): Promise<Holdings> {
 	const out = zero();
-	for (const table of HOLDING_TABLES)
-		out[table] = (await on[table](ctx, tenant, client)).length;
+	for (const table of HOLDING_TABLES) out[table] = (await on[table](ctx, tenant, client)).length;
 	return out;
 }
 
@@ -203,9 +179,7 @@ export async function moveHoldings(
 		await ctx.db.patch(r._id, { client: to, updatedAt: now, version: bump(r) });
 		moved.clientNotes += 1;
 	}
-	const keptFields = new Set(
-		(await on.customValues(ctx, tenant, to)).map((r) => r.fieldKey),
-	);
+	const keptFields = new Set((await on.customValues(ctx, tenant, to)).map((r) => r.fieldKey));
 	for (const r of await on.customValues(ctx, tenant, from)) {
 		if (keptFields.has(r.fieldKey)) {
 			left.customValues += 1;
@@ -228,9 +202,7 @@ export async function moveHoldings(
 		await ctx.db.patch(r._id, { client: to, updatedAt: now });
 		moved.appointments += 1;
 	}
-	const keptTreating = new Set(
-		(await on.treating(ctx, tenant, to)).map((r) => r.practitioner),
-	);
+	const keptTreating = new Set((await on.treating(ctx, tenant, to)).map((r) => r.practitioner));
 	for (const r of await on.treating(ctx, tenant, from)) {
 		if (keptTreating.has(r.practitioner)) {
 			left.treating += 1;
@@ -240,9 +212,7 @@ export async function moveHoldings(
 		keptTreating.add(r.practitioner);
 		moved.treating += 1;
 	}
-	const keptKeys = new Set(
-		(await on.clientKeys(ctx, tenant, to)).map((r) => r.key),
-	);
+	const keptKeys = new Set((await on.clientKeys(ctx, tenant, to)).map((r) => r.key));
 	for (const r of await on.clientKeys(ctx, tenant, from)) {
 		if (keptKeys.has(r.key)) {
 			await ctx.db.delete(r._id);

@@ -35,19 +35,13 @@ async function main(): Promise<number> {
 		strict: true,
 	});
 	const command = positionals[0];
-	if (
-		values.help ||
-		(command !== "plan" && command !== "apply") ||
-		positionals.length !== 1
-	) {
+	if (values.help || (command !== "plan" && command !== "apply") || positionals.length !== 1) {
 		console.log(USAGE);
 		return values.help ? 0 : 2;
 	}
 	const env = Env.safeParse(process.env);
 	if (!env.success) {
-		console.error(
-			"set CONVEX_SELF_HOSTED_URL and CONVEX_SELF_HOSTED_ADMIN_KEY",
-		);
+		console.error("set CONVEX_SELF_HOSTED_URL and CONVEX_SELF_HOSTED_ADMIN_KEY");
 		return 2;
 	}
 	const store = convexMergeStore(
@@ -60,13 +54,9 @@ async function main(): Promise<number> {
 	const plan = await buildPlan(store, values.app, names);
 	console.log(formatPlan(plan));
 	if (command === "plan") return 0;
-	const applied = await applyPlan(store, values.app, plan, (line) =>
-		console.log(`merged ${line}`),
-	);
+	const applied = await applyPlan(store, values.app, plan, (line) => console.log(`merged ${line}`));
 	const records = applied.reduce((n, a) => n + a.merged.length, 0);
-	console.log(
-		`applied: ${records} record(s) merged across ${applied.length} name(s)`,
-	);
+	console.log(`applied: ${records} record(s) merged across ${applied.length} name(s)`);
 	console.log(formatPlan(await buildPlan(store, values.app, names)));
 	return 0;
 }
@@ -74,9 +64,7 @@ async function main(): Promise<number> {
 main().then(
 	(code) => process.exit(code),
 	(error: unknown) => {
-		console.error(
-			error instanceof Error ? error.message : "merge-clients failed",
-		);
+		console.error(error instanceof Error ? error.message : "merge-clients failed");
 		process.exit(1);
 	},
 );

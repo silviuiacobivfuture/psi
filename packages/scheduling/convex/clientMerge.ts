@@ -41,10 +41,7 @@ export const census = internalQuery({
 			.map((c) => ({
 				id: c._id,
 				name: c.name,
-				phoneTail:
-					c.phone === undefined || c.phone.trim() === ""
-						? null
-						: c.phone.trim().slice(-3),
+				phoneTail: c.phone === undefined || c.phone.trim() === "" ? null : c.phone.trim().slice(-3),
 				standing:
 					c.deletedAt !== undefined
 						? ("deleted" as const)
@@ -68,17 +65,14 @@ export const holdings = internalQuery({
 	},
 	handler: async (ctx, { tenant, clients, keep }) => {
 		if (clients.length > 20) throw new Error("at most 20 clients per call");
-		const keepId =
-			keep === undefined ? null : ctx.db.normalizeId("clients", keep);
+		const keepId = keep === undefined ? null : ctx.db.normalizeId("clients", keep);
 		const kept = new Set(
 			keepId === null
 				? []
 				: (
 						await ctx.db
 							.query("treating")
-							.withIndex("by_tenant_client", (q) =>
-								q.eq("tenant", tenant).eq("client", keepId),
-							)
+							.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", keepId))
 							.collect()
 					).map((t) => t.practitioner),
 		);
@@ -86,22 +80,18 @@ export const holdings = internalQuery({
 		for (const raw of clients) {
 			const id = ctx.db.normalizeId("clients", raw);
 			const row = id === null ? null : await ctx.db.get(id);
-			if (id === null || row === null || row.tenant !== tenant)
-				throw new Error("unknown client");
+			if (id === null || row === null || row.tenant !== tenant) throw new Error("unknown client");
 			const treating =
 				id === keepId
 					? []
 					: await ctx.db
 							.query("treating")
-							.withIndex("by_tenant_client", (q) =>
-								q.eq("tenant", tenant).eq("client", id),
-							)
+							.withIndex("by_tenant_client", (q) => q.eq("tenant", tenant).eq("client", id))
 							.collect();
 			out.push({
 				id: raw,
 				holdings: await holdingsOf(ctx, tenant, id),
-				redundantTreating: treating.filter((t) => kept.has(t.practitioner))
-					.length,
+				redundantTreating: treating.filter((t) => kept.has(t.practitioner)).length,
 			});
 		}
 		return out;
@@ -125,13 +115,9 @@ const FILLABLE = [
 	"healthNotesEnc",
 ] as const;
 
-function fillFrom(
-	kept: Doc<"clients">,
-	dup: Doc<"clients">,
-): Partial<Doc<"clients">> {
+function fillFrom(kept: Doc<"clients">, dup: Doc<"clients">): Partial<Doc<"clients">> {
 	const patch: Partial<Doc<"clients">> = {};
-	const empty = (x: unknown) =>
-		x === undefined || (typeof x === "string" && x.trim() === "");
+	const empty = (x: unknown) => x === undefined || (typeof x === "string" && x.trim() === "");
 	for (const f of FILLABLE) {
 		if (empty(kept[f]) && !empty(dup[f])) Object.assign(patch, { [f]: dup[f] });
 	}
@@ -178,8 +164,7 @@ export const mergeInto = internalMutation({
 		if (kept.tenant !== args.tenant || dup.tenant !== args.tenant) {
 			return { ok: false as const, reason: "not_found" as const };
 		}
-		if (keepId === mergeId)
-			return { ok: false as const, reason: "same_client" as const };
+		if (keepId === mergeId) return { ok: false as const, reason: "same_client" as const };
 		if (kept.erasedAt !== undefined || dup.erasedAt !== undefined) {
 			return { ok: false as const, reason: "erased" as const };
 		}
@@ -187,8 +172,7 @@ export const mergeInto = internalMutation({
 			return { ok: false as const, reason: "kept_deleted" as const };
 
 		const result = await moveHoldings(ctx, args.tenant, mergeId, keepId, now);
-		const movedAny =
-			Object.values(result.moved).some((n) => n > 0) || result.droppedKeys > 0;
+		const movedAny = Object.values(result.moved).some((n) => n > 0) || result.droppedKeys > 0;
 		const fill = fillFrom(kept, dup);
 		const filled = Object.keys(fill);
 		if (movedAny || filled.length > 0) {

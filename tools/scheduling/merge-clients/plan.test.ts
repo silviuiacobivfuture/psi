@@ -36,11 +36,7 @@ const row = (id: string, over: Partial<CensusRow> = {}): CensusRow => ({
 	createdAt: 1,
 	...over,
 });
-const member = (
-	id: string,
-	over: Partial<CensusRow> = {},
-	h: Partial<Holdings> = {},
-): Member => ({
+const member = (id: string, over: Partial<CensusRow> = {}, h: Partial<Holdings> = {}): Member => ({
 	row: row(id, over),
 	holdings: { ...none, ...h },
 });
@@ -80,9 +76,7 @@ describe("duplicateGroups", () => {
 		expect(groups.get("denis petrea")?.map((r) => r.id)).toEqual(["a1", "a2"]);
 	});
 	it("only the asked names, when given", () => {
-		expect([...duplicateGroups(census, ["Petrea Denis"]).keys()]).toEqual([
-			"denis petrea",
-		]);
+		expect([...duplicateGroups(census, ["Petrea Denis"]).keys()]).toEqual(["denis petrea"]);
 		expect(duplicateGroups(census, []).size).toBe(0);
 	});
 	it("the clinic's list holds 26 names and Izak Mamikonyan, each once", () => {
@@ -124,10 +118,7 @@ describe("chooseKept", () => {
 	});
 	it("never a record in the bin, even the only one with a phone; none when all are", () => {
 		expect(
-			chooseKept([
-				member("d", { standing: "deleted", phoneTail: "9" }),
-				member("c"),
-			])?.row.id,
+			chooseKept([member("d", { standing: "deleted", phoneTail: "9" }), member("c")])?.row.id,
 		).toBe("c");
 		expect(chooseKept([member("d1", { standing: "deleted" })])).toBeUndefined();
 		expect(chooseKept([])).toBeUndefined();
@@ -137,9 +128,7 @@ describe("chooseKept", () => {
 describe("historyOf and isPending", () => {
 	it("history counts what the clinic did, not relations or lookup keys", () => {
 		expect(historyOf({ ...none, treating: 3, clientKeys: 2 })).toBe(0);
-		expect(
-			historyOf({ ...none, visits: 1, payments: 2, files: 3, clientNotes: 4 }),
-		).toBe(10);
+		expect(historyOf({ ...none, visits: 1, payments: 2, files: 3, clientNotes: 4 })).toBe(10);
 	});
 	it("a record not yet in the bin is pending, even with nothing to move", () => {
 		expect(isPending({ ...member("x"), redundantTreating: 0 })).toBe(true);
@@ -174,10 +163,7 @@ describe("planGroup and formatPlan", () => {
 			...member("o2", { standing: "deleted" }, { treating: 1 }),
 			redundantTreating: 1,
 		};
-		const plan = planGroup("denis petrea", [kept, live, done], () => [
-			live,
-			done,
-		]);
+		const plan = planGroup("denis petrea", [kept, live, done], () => [live, done]);
 		expect(plan).toMatchObject({ kind: "merge", kept: { row: { id: "k" } } });
 		if (plan.kind !== "merge") throw new Error("expected a merge");
 		expect(plan.pending.map((o) => o.row.id)).toEqual(["o1"]);
@@ -189,11 +175,7 @@ describe("planGroup and formatPlan", () => {
 		expect(text).toContain("1 name(s), 1 record(s) still to merge");
 	});
 	it("reports a name whose records are all in the bin, and keeps nothing", () => {
-		const plan = planGroup(
-			"x",
-			[member("d", { standing: "deleted" })],
-			() => [],
-		);
+		const plan = planGroup("x", [member("d", { standing: "deleted" })], () => []);
 		expect(plan.kind).toBe("all_in_bin");
 		expect(formatPlan([plan])).toContain("every record is in the bin");
 	});

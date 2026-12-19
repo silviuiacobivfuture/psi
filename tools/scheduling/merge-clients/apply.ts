@@ -42,20 +42,13 @@ export interface MergeStore {
 		app: string,
 		clients: ReadonlyArray<string>,
 		keep?: string,
-	): Promise<
-		Array<{ id: string; holdings: Holdings; redundantTreating: number }>
-	>;
+	): Promise<Array<{ id: string; holdings: Holdings; redundantTreating: number }>>;
 	mergeInto(app: string, keep: string, merge: string): Promise<Merged>;
 }
 
 export function convexMergeStore(admin: AdminClient): MergeStore {
 	return {
-		census: (app) =>
-			admin.query(
-				"clientMerge:census",
-				{ tenant: app },
-				z.array(censusRowSchema),
-			),
+		census: (app) => admin.query("clientMerge:census", { tenant: app }, z.array(censusRowSchema)),
 		holdings: (app, clients, keep) =>
 			admin.query(
 				"clientMerge:holdings",
@@ -83,9 +76,7 @@ export async function buildPlan(
 ): Promise<GroupPlan[]> {
 	const groups = duplicateGroups(await store.census(app), names);
 	const plans: GroupPlan[] = [];
-	for (const [key, rows] of [...groups].sort(([a], [b]) =>
-		a.localeCompare(b),
-	)) {
+	for (const [key, rows] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
 		const byId = new Map(rows.map((r) => [r.id, r]));
 		const counted = await store.holdings(
 			app,

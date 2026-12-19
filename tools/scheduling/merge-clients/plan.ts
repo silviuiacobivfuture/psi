@@ -106,9 +106,7 @@ export interface Other extends Member {
 
 export function isPending(o: Other): boolean {
 	const movable =
-		historyOf(o.holdings) +
-		o.holdings.clientKeys +
-		(o.holdings.treating - o.redundantTreating);
+		historyOf(o.holdings) + o.holdings.clientKeys + (o.holdings.treating - o.redundantTreating);
 	return o.row.standing !== "deleted" || movable > 0;
 }
 
@@ -130,8 +128,7 @@ export function planGroup(
 ): GroupPlan {
 	const kept = chooseKept(members);
 	const name = members[0]?.row.name ?? key;
-	if (kept === undefined)
-		return { kind: "all_in_bin", name, key, members: [...members] };
+	if (kept === undefined) return { kind: "all_in_bin", name, key, members: [...members] };
 	const rest = others(kept);
 	return {
 		kind: "merge",
@@ -169,33 +166,21 @@ export function formatPlan(groups: ReadonlyArray<GroupPlan>): string {
 	const lines: string[] = [];
 	for (const g of groups) {
 		if (g.kind === "all_in_bin") {
-			lines.push(
-				`${g.name}: every record is in the bin, nothing kept (${g.members.length})`,
-			);
+			lines.push(`${g.name}: every record is in the bin, nothing kept (${g.members.length})`);
 			continue;
 		}
 		const k = g.kept;
-		const phone =
-			k.row.phoneTail === null ? "no phone" : `phone …${k.row.phoneTail}`;
+		const phone = k.row.phoneTail === null ? "no phone" : `phone …${k.row.phoneTail}`;
 		lines.push(
 			`${g.name}: keep ${k.row.id} (${phone}, ${k.row.standing}; holds ${countsText(k.holdings)})`,
 		);
 		for (const o of g.pending) {
-			const left =
-				o.redundantTreating > 0
-					? `; ${o.redundantTreating} treating stays`
-					: "";
-			lines.push(
-				`  merge ${o.row.id} (${o.row.standing}): moves ${countsText(o.holdings)}${left}`,
-			);
+			const left = o.redundantTreating > 0 ? `; ${o.redundantTreating} treating stays` : "";
+			lines.push(`  merge ${o.row.id} (${o.row.standing}): moves ${countsText(o.holdings)}${left}`);
 		}
-		for (const o of g.settled)
-			lines.push(`  done  ${o.row.id} (in the bin, nothing left to move)`);
+		for (const o of g.settled) lines.push(`  done  ${o.row.id} (in the bin, nothing left to move)`);
 	}
-	const pending = groups.reduce(
-		(n, g) => n + (g.kind === "merge" ? g.pending.length : 0),
-		0,
-	);
+	const pending = groups.reduce((n, g) => n + (g.kind === "merge" ? g.pending.length : 0), 0);
 	lines.push(`${groups.length} name(s), ${pending} record(s) still to merge`);
 	return lines.join("\n");
 }
