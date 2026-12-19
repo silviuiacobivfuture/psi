@@ -1,6 +1,7 @@
 import { type Article, coverFor } from "@psi/content";
 import type { PictureSpec } from "@psi/ui";
 import type { Locale } from "./i18n";
+import type { OgImage } from "./seo";
 
 /**
  * The picture of an article, from @psi/content's one resolver (the CMS's own cover, a hand-picked
@@ -37,4 +38,19 @@ export function coverView(a: Article, locale: Locale, slot: CoverSlot): CoverVie
 			priority: slot !== "card",
 		},
 	};
+}
+
+/**
+ * An article's link preview picture (og:image), absolute on the blog's origin: the CMS's own
+ * file, or the widest WebP of the library photo (960px or more, which Facebook and WhatsApp
+ * show large, cropped to 1.91:1). None when the article has no cover.
+ */
+export function coverOgImage(a: Article, locale: Locale, origin: string): OgImage | undefined {
+	const view = coverView(a, locale, "article");
+	if (view.image !== undefined) return { url: view.image.src, alt: view.image.alt };
+	if (view.picture === undefined) return undefined;
+	const widest = [...view.picture.image.webp].sort((x, y) => y.width - x.width)[0];
+	return widest === undefined
+		? undefined
+		: { url: `${origin}${widest.src}`, alt: view.picture.alt };
 }

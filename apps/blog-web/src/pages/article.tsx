@@ -13,7 +13,8 @@ import { PreviewReload, ReadingBeacon } from "../analytics/beacon";
 import { SITES } from "../brands";
 import { editorialPolicyLink } from "../content/editorial-policy";
 import { brandName, topicHub, topicLabel } from "../content/topics";
-import { coverView } from "../covers";
+import { coverOgImage, coverView } from "../covers";
+import { ESTATE } from "../estate";
 import { at, base, type Locale } from "../i18n";
 import { Layout } from "../layout";
 import { m } from "../paraglide/messages.js";
@@ -21,6 +22,7 @@ import { routes } from "../routes";
 import { ArticleBody } from "../sections/article-body";
 import { Byline, overline } from "../sections/article-meta";
 import { DraftNotice } from "../sections/draft-notice";
+import { FollowFacebook } from "../sections/follow-facebook";
 import { Footer } from "../sections/footer";
 import { GuidePanel } from "../sections/guide-panel";
 import { Header } from "../sections/header";
@@ -132,6 +134,7 @@ export function ArticlePage({
 			}}
 			noindex={!isPublished}
 			ogType="article"
+			ogImage={a.status === "in-review" ? undefined : coverOgImage(a, locale, ESTATE.blog)}
 		>
 			{a.status !== "in-review" ? <ReadingProgress /> : null}
 			{beacon && a.status !== "in-review" ? <ReadingBeacon slug={a.slug} locale={locale} /> : null}
@@ -210,6 +213,9 @@ export function ArticlePage({
 							</Button>
 						</div>
 					</div>
+					<p class="mt-10">
+						<FollowFacebook locale={locale} />
+					</p>
 					<Related article={a} locale={locale} />
 				</aside>
 			</main>

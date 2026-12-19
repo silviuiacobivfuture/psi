@@ -4,7 +4,7 @@ import type { JSX } from "hono/jsx/jsx-runtime";
 import { assets } from "./assets";
 import type { Locale } from "./i18n";
 import { PwaHeadTags } from "./pwa/site";
-import { SiteHead } from "./seo";
+import { type OgImage, SiteHead } from "./seo";
 import type { Theme } from "./theme";
 
 export interface LayoutProps {
@@ -21,6 +21,8 @@ export interface LayoutProps {
 	/** Pages that must not be indexed yet (articles still in review, the 404). */
 	noindex?: boolean;
 	ogType?: "website" | "article";
+	/** The link preview's picture (an article's cover); the Psizone lockup when unset. */
+	ogImage?: OgImage;
 	/** Extra structured data for this page (an article, its FAQ), after the site's own. */
 	jsonLd?: ReadonlyArray<JsonLdNode>;
 	/** The phrases this page answers, for `<meta name="keywords">`. */
@@ -38,6 +40,7 @@ export function Layout({
 	feed,
 	noindex = false,
 	ogType = "website",
+	ogImage,
 	jsonLd = [],
 	keywords = [],
 	children,
@@ -65,6 +68,7 @@ export function Layout({
 						canonical={canonical}
 						alternate={alternate}
 						ogType={ogType}
+						image={ogImage}
 						extraJsonLd={jsonLd}
 					/>
 					<PwaHeadTags locale={locale} />
