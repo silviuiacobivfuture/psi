@@ -1,5 +1,5 @@
 import { SchedulingApiError } from "@psi/scheduling-sdk";
-import { PortError } from "../port";
+import { type ClientSources, PortError } from "../port";
 import type { AppSlug, Client, NewPackage, NewPayment, Package, PackagePatch } from "../schema";
 import type { SdkContext } from "./context";
 import { clientOf, drain, packageOf, paymentOf } from "./map";
@@ -24,6 +24,19 @@ export function clientsGroup(
 					if (error instanceof SchedulingApiError && error.code === "not_found") return null;
 					throw error;
 				}
+			}),
+
+		/** The month's first instant to the next month's, in the clinic's zone. */
+		clientSources: (app: AppSlug, month: string): Promise<ClientSources> =>
+			run(async () => {
+				const tz = await sdk.zone(app);
+				const [y = 0, mo = 0] = month.split("-").map(Number);
+				const next = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`;
+				return api.clients.sources({
+					app,
+					from: instantOf(`${month}-01`, 0, tz),
+					to: instantOf(`${next}-01`, 0, tz),
+				});
 			}),
 
 		archiveClient: (app: AppSlug, id: string): Promise<void> =>

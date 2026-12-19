@@ -1,4 +1,5 @@
 import { RECOVERY_DAYS } from "@psi/scheduling/clinic";
+import { HEARD_FROM } from "@psi/scheduling-sdk/contract";
 import { z } from "zod";
 import type { ClientCollection, ClientRow, Query } from "../types";
 import { StoreRefused } from "../types";
@@ -25,7 +26,8 @@ import { splitTable } from "./ids";
  *                                                       ONE envelope); `extra.sealed` says the envelope is ours, so
  *                                                       an imported `diagnosisEnc` (the package's key ring) is never
  *                                                       handed to the service's crypto
- *   contact.address, money                              `extra` (no column holds them)
+ *   contact.address, money, heardFrom, promoCode        `extra` (no column holds them; the old app's free-text
+ *                                                       `referralSource` column is Convex's and is left alone)
  *   audience (kind), consent                            not in the API: set on creation from the guardian and the
  *                                                       contact, then left alone (kind follows the birth year only
  *                                                       when it changes)
@@ -71,6 +73,8 @@ const Extra = z.object({
 		})
 		.optional(),
 	sealed: z.boolean().optional(),
+	heardFrom: z.object({ channel: z.enum(HEARD_FROM), detail: z.string().optional() }).optional(),
+	promoCode: z.string().optional(),
 });
 type ExtraData = z.infer<typeof Extra>;
 
@@ -115,6 +119,8 @@ function toRow(app: string, d: ClientDoc, treating: string[]): ClientRow {
 					},
 				}),
 		...(extra?.money === undefined ? {} : { money: extra.money }),
+		...(extra?.heardFrom === undefined ? {} : { heardFrom: extra.heardFrom }),
+		...(extra?.promoCode === undefined ? {} : { promoCode: extra.promoCode }),
 		...(extra?.sealed === true && d.diagnosisEnc !== undefined
 			? { clinicalSealed: toSealed(d.diagnosisEnc) }
 			: {}),
@@ -128,6 +134,8 @@ const extraOf = (row: ClientRow): ExtraData => ({
 	...(row.contact?.address === undefined ? {} : { address: row.contact.address }),
 	...(row.money === undefined ? {} : { money: row.money }),
 	...(row.clinicalSealed === undefined ? {} : { sealed: true }),
+	...(row.heardFrom === undefined ? {} : { heardFrom: row.heardFrom }),
+	...(row.promoCode === undefined ? {} : { promoCode: row.promoCode }),
 });
 
 const audienceOf = (

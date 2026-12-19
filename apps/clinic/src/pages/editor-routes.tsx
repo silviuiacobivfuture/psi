@@ -5,6 +5,7 @@ import type { Context, Hono } from "hono";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { z } from "zod";
 import type { Env } from "../app";
+import { channelOf, sourceOf } from "../domain/client-source";
 import { suggest } from "../domain/conflicts";
 import { parseAmountOrZero } from "../domain/numbers";
 import { authorityOf, bookingGate } from "../lib/blacklist-gate";
@@ -199,11 +200,20 @@ export async function openState(
 	};
 }
 
-type Problem = "client" | "service" | "column" | "duration" | "date" | "price" | "repeat";
+type Problem =
+	| "client"
+	| "source"
+	| "service"
+	| "column"
+	| "duration"
+	| "date"
+	| "price"
+	| "repeat";
 
 /** The editor fields each problem marks (the `$edbad` the form reads). */
 const FIELDS_OF: Record<Problem, string> = {
 	client: "q nName",
+	source: "nSrc",
 	service: "svc",
 	column: "col",
 	duration: "dur",
@@ -224,6 +234,9 @@ const LABELS: Record<string, (o: ReturnType<typeof at>) => string> = {
 	nName: (o) => m.ap_c_name({}, o),
 	nPhone: (o) => m.phone_label({}, o),
 	nGuardian: (o) => m.guardian_label({}, o),
+	nSrc: (o) => m.src_label({}, o),
+	nSrcOther: (o) => m.src_detail({}, o),
+	nPromo: (o) => m.src_promo({}, o),
 	room: (o) => m.ap_room({}, o),
 };
 
@@ -234,6 +247,8 @@ function problem(
 	people: ReadonlyArray<Column>,
 ): Problem | null {
 	if (e.client === "" && !(e.newc && e.nName.trim() !== "")) return "client";
+	// A new client says where they heard of the clinic (INBUNATATI-9).
+	if (e.client === "" && channelOf(e.nSrc) === null) return "source";
 	const service = services.find((s) => s.id === e.svc);
 	if (service === undefined) return "service";
 	if (!people.some((c) => c.id === e.col)) return "column";
@@ -253,6 +268,8 @@ const problemText = (p: Problem, locale: "ro" | "en"): string => {
 	switch (p) {
 		case "client":
 			return m.ap_err_client({}, o);
+		case "source":
+			return m.src_required({}, o);
 		case "service":
 			return m.ap_err_service({}, o);
 		case "column":
@@ -410,6 +427,7 @@ export function registerEditor(app: Hono<Env>): void {
 async function write(ctx: Ctx, e: Editor): Promise<{ created: number }> {
 	const price = e.pkg === "" ? (parseAmountOrZero(e.price) ?? 0) : 0;
 	const resourceIds = [e.room, e.device].filter((x) => x !== "");
+	const channel = channelOf(e.nSrc);
 	const clientId =
 		e.client !== ""
 			? e.client
@@ -418,6 +436,7 @@ async function write(ctx: Ctx, e: Editor): Promise<{ created: number }> {
 						name: e.nName,
 						phone: e.nPhone.trim() === "" ? null : e.nPhone,
 						guardian: e.nGuardian.trim() === "" ? null : e.nGuardian,
+						...(channel === null ? {} : sourceOf(channel, e.nSrcOther, e.nPromo)),
 					})
 				).id;
 	if (e.id !== "") {

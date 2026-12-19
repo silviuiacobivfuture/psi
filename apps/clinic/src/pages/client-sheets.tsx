@@ -7,6 +7,7 @@ import { m } from "../paraglide/messages.js";
 import type { Client } from "../port/schema";
 import type { BlacklistEntry, ClearableField } from "../port/schema-clinical";
 import { blacklistCategoryText, severityText } from "./client-flags";
+import { SheetSourceFields } from "./client-source";
 
 /** The buttons every sheet ends with: do it, or close. Full width stacked on a phone. */
 export function SheetButtons({
@@ -196,6 +197,13 @@ export function EditClientSheet({
 						<p class="adm-muted">{m.cl_contact_hint({}, o)}</p>
 					</>
 				) : null}
+				<SheetSourceFields
+					locale={ctx.locale}
+					signal="editHeard"
+					value={client.heardFrom}
+					promo={client.promoCode}
+					required={false}
+				/>
 				{ctx.can.group("clinical") ? (
 					<label class="adm-field">
 						<span>{m.note_label({}, o)}</span>

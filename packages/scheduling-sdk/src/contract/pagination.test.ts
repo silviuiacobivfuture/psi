@@ -41,6 +41,8 @@ const BOUNDED: Readonly<Record<string, string>> = {
 	"rooms.closures": "one room's closed days from a date on: one row per date the team closed it",
 	"bookingPause.list":
 		"the app's pauses of online booking: at most MAX_PAUSES (50), and its sites (a handful)",
+	"clients.sources":
+		"one row per source (fixed by the contract) and at most MAX_PROMO_CODES codes, over a window of at most a year and a day",
 	"me.assistant":
 		"the organisation's skills for the staff assistant: at most 20 (the document's max)",
 	"visitor.assistant":

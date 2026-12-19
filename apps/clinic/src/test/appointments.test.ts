@@ -103,10 +103,17 @@ describe("creating", () => {
 			nName: "Client Nou Exemplu",
 			nPhone: "0700 111 222",
 			nGuardian: "Tutore Nou",
+			nSrc: "tiktok",
+			nPromo: " start20 ",
 		});
 		const clients = await c.port.clients("psizone", "current", "Client Nou");
 		expect(clients).toHaveLength(1);
-		expect(clients[0]).toMatchObject({ phone: "0700 111 222", guardian: "Tutore Nou" });
+		expect(clients[0]).toMatchObject({
+			phone: "0700 111 222",
+			guardian: "Tutore Nou",
+			heardFrom: { channel: "tiktok" },
+			promoCode: "START20",
+		});
 		expect((await c.port.clients("psizone", "current", "")).length).toBe(before + 1);
 		expect((await day())[0]?.clientId).toBe(clients[0]?.id);
 	});
@@ -201,6 +208,17 @@ describe("refusals: each says why, and nothing is written", () => {
 		expect(await auditCount()).toBe(audit);
 	};
 	it("no client", () => nothing({ client: "", clientName: "" }, "Alege un client"));
+	it.each([
+		"",
+		"radio",
+	])("a new client typed inline with no known source (%j): nobody is added either", async (nSrc) => {
+		const before = (await c.port.clients("psizone", "current", "")).length;
+		await nothing(
+			{ client: "", clientName: "", newc: true, nName: "Fără Sursă", nSrc },
+			"Alegeți de unde a aflat clientul de noi.",
+		);
+		expect((await c.port.clients("psizone", "current", "")).length).toBe(before);
+	});
 	it("a new client without a name", () =>
 		nothing({ client: "", newc: true, nName: "   " }, "Alege un client"));
 	it("an unknown service", () => nothing({ svc: "zz" }, "Alege serviciul"));

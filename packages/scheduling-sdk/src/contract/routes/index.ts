@@ -2,6 +2,7 @@ import { CATALOG_ROUTES, ME_ROUTES } from "./team-admin";
 import { ASSISTANT_ROUTES } from "./team-assistant";
 import { AVAILABILITY_ROUTES } from "./team-availability";
 import { BLACKLIST_ROUTES } from "./team-blacklist";
+import { CLIENT_SOURCE_ROUTES } from "./team-client-sources";
 import { CALENDAR_ROUTES } from "./team-clinic";
 import { FEEDBACK_ROUTES } from "./team-feedback";
 import { INVITE_ROUTES } from "./team-invite";
@@ -26,6 +27,7 @@ export const ROUTES = [
 	...SETTINGS_ROUTES,
 	...CATALOG_ROUTES,
 	...CALENDAR_ROUTES,
+	...CLIENT_SOURCE_ROUTES,
 	...SERIES_ROUTES,
 	...NOTE_ROUTES,
 	...REPORT_ROUTES,

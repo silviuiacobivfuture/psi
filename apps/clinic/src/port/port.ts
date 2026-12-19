@@ -6,6 +6,7 @@ import type {
 	AssistantPlatformDocumentType,
 	AssistantStopName,
 	AssistantUsageRecord,
+	ClientSourcesAnswer,
 	Capabilities as ScheduleCapabilities,
 	RoleSummary as ScheduleRoleSummary,
 } from "@psi/scheduling-sdk/contract";
@@ -162,6 +163,8 @@ export interface ReminderItem {
  * what to offer, never the authority — the service authorizes every call again.
  */
 export type Capabilities = z.output<typeof ScheduleCapabilities>;
+/** The new clients of a month by where they heard of the clinic and by promotional code. */
+export type ClientSources = z.output<typeof ClientSourcesAnswer>;
 
 /** Every role of the app with its stored permission keys, and the platform administrator's: what any member may compare. */
 export type RoleSummary = z.output<typeof ScheduleRoleSummary>;
@@ -426,6 +429,8 @@ export interface ClinicPort extends ProfilePort, OrgPort, CalendarOrderPort, Ava
 	saveFloorPlan(app: AppSlug, doc: FloorPlanDoc): Promise<SaveResult>;
 	/** Edits the client's own details; only what is present changes. */
 	updateClient(app: AppSlug, id: string, patch: ClientPatch): Promise<Client>;
+	/** The clients added in a month (`YYYY-MM`, the clinic's zone), counted by source and by code; never a name. */
+	clientSources(app: AppSlug, month: string): Promise<ClientSources>;
 	/** The client list's rich rows in ONE read: next appointment, balance, blacklist, pinned notes. */
 	clientSummaries(
 		app: AppSlug,

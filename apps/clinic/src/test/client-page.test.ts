@@ -209,7 +209,11 @@ describe("the list's rich rows", () => {
 		expect(page).toMatch(/Următoarea:|Nicio programare viitoare/);
 	});
 	it("a new client from the list's sheet opens its page", async () => {
-		const res = await post("/clients", { name: "Client Nou", phone: "0700 111 222" });
+		const res = await post("/clients", {
+			name: "Client Nou",
+			phone: "0700 111 222",
+			heardFrom: "google",
+		});
 		expect(res.status).toBe(200);
 		expect((await c.port.clients("psizone", "current", "Client Nou")).length).toBe(1);
 	});

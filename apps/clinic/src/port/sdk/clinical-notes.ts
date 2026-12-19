@@ -369,7 +369,9 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 					...(patch.phone == null ? {} : { phone: patch.phone }),
 					...(patch.email == null ? {} : { email: patch.email }),
 				};
-				const clear = (["phone", "email", "guardian"] as const).filter((f) => patch[f] === null);
+				const clear = (["phone", "email", "guardian", "heardFrom", "promoCode"] as const).filter(
+					(f) => patch[f] === null,
+				);
 				try {
 					return clientOf(
 						await api.clients.update({
@@ -380,6 +382,8 @@ export function clinicalNotesGroup(sdk: SdkContext) {
 							...(clear.length === 0 ? {} : { clear }),
 							...(patch.guardian == null ? {} : { guardian: { name: patch.guardian } }),
 							...(patch.note === undefined ? {} : { clinical: { notes: patch.note } }),
+							...(patch.heardFrom == null ? {} : { heardFrom: patch.heardFrom }),
+							...(patch.promoCode == null ? {} : { promoCode: patch.promoCode }),
 						}),
 					);
 				} catch (error) {

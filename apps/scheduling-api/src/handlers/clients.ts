@@ -120,6 +120,8 @@ export const clientHandlers: HandlersOf<
 			...(b.contact === undefined ? {} : { contact: b.contact }),
 			...(b.guardian === undefined ? {} : { guardian: b.guardian }),
 			...(b.money === undefined ? {} : { money: b.money }),
+			...(b.heardFrom === undefined ? {} : { heardFrom: b.heardFrom }),
+			...(b.promoCode === undefined ? {} : { promoCode: b.promoCode }),
 			...stamps(ctx.now),
 		};
 		let saved = await ctx.deps.store.c.clients.insert(row);
@@ -168,9 +170,7 @@ export const clientHandlers: HandlersOf<
 		for (const g of GROUPS)
 			if (touched(g) && !(await ctx.canOn(`clients_edit_${g}`, "sched_client", row.id)))
 				throw forbidden("not allowed to write this field group", { group: g });
-		const both = clear.filter((f) =>
-			f === "guardian" ? b.guardian !== undefined : b.contact?.[f] !== undefined,
-		);
+		const both = clear.filter((f) => given(b, f));
 		if (both.length > 0)
 			throw fail("invalid", "a field is either given or cleared", { fields: both });
 		const { clinicalSealed, ...plain } = row;
@@ -186,20 +186,28 @@ export const clientHandlers: HandlersOf<
 				JSON.stringify({ ...held, ...b.clinical }),
 			);
 		}
-		const { contact: _contact, guardian: _guardian, ...rest } = plain;
+		const {
+			contact: _contact,
+			guardian: _guardian,
+			heardFrom: _heardFrom,
+			promoCode: _promoCode,
+			...rest
+		} = plain;
 		const contact = contactAfter(row.contact, b.contact, clear);
 		const guardian = clear.includes("guardian")
 			? undefined
 			: b.guardian === undefined
 				? row.guardian
 				: ({ ...row.guardian, ...b.guardian } as NonNullable<ClientRow["guardian"]>);
-		const cleared = clear.filter((f) =>
-			f === "guardian" ? row.guardian !== undefined : row.contact?.[f] !== undefined,
-		);
+		const cleared = clear.filter((f) => given(row, f));
+		const heardFrom = clear.includes("heardFrom") ? undefined : (b.heardFrom ?? row.heardFrom);
+		const promoCode = clear.includes("promoCode") ? undefined : (b.promoCode ?? row.promoCode);
 		const next: ClientRow = {
 			...rest,
 			...(contact === undefined ? {} : { contact }),
 			...(guardian === undefined ? {} : { guardian }),
+			...(heardFrom === undefined ? {} : { heardFrom }),
+			...(promoCode === undefined ? {} : { promoCode }),
 			...(b.name === undefined ? {} : { name: b.name }),
 			...(b.birthYear === undefined ? {} : { birthYear: b.birthYear }),
 			...(b.money === undefined ? {} : { money: { ...row.money, ...b.money } }),
@@ -294,12 +302,34 @@ export const clientHandlers: HandlersOf<
 type Contact = NonNullable<ClientRow["contact"]>;
 type Clearable = (typeof CLEARABLE_CLIENT)[number];
 
-/** The field group whose edit permission emptying a field needs. */
-const CLEAR_GROUP: Readonly<Record<Clearable, (typeof GROUPS)[number]>> = {
+/** The field group whose edit permission emptying a field needs; null: none beyond changing the client. */
+const CLEAR_GROUP: Readonly<Record<Clearable, (typeof GROUPS)[number] | null>> = {
 	phone: "contact",
 	email: "contact",
 	guardian: "guardian",
+	heardFrom: null,
+	promoCode: null,
 };
+
+/** Whether a clearable field is present: in a change's body, or on a held client. */
+function given(
+	at: Pick<ClientRow, "contact" | "guardian" | "heardFrom" | "promoCode">,
+	field: Clearable,
+): boolean {
+	switch (field) {
+		case "phone":
+		case "email":
+			return at.contact?.[field] !== undefined;
+		case "guardian":
+		case "heardFrom":
+		case "promoCode":
+			return at[field] !== undefined;
+		default: {
+			const never: never = field;
+			return never;
+		}
+	}
+}
 
 /** The contact after a change: what is given merged over what is held, the cleared fields taken away; none when empty. */
 function contactAfter(

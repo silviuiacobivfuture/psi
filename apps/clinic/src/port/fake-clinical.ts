@@ -116,9 +116,16 @@ export function createFakeClinical(deps: ClinicalDeps): ClinicalMethods {
 			const i = d.clients.findIndex((c) => c.id === id);
 			const held = d.clients[i];
 			if (held === undefined) throw new PortError("not-found", id);
+			const { heardFrom, promoCode, ...plain } = patch;
+			const { heardFrom: heldFrom, promoCode: heldCode, ...rest } = held;
+			const from = heardFrom === undefined ? heldFrom : (heardFrom ?? undefined);
+			const code = promoCode === undefined ? heldCode : (promoCode ?? undefined);
+			// `null` empties a source or a code: the client then has none, as the service answers it.
 			const next: Client = {
-				...held,
-				...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)),
+				...rest,
+				...Object.fromEntries(Object.entries(plain).filter(([, v]) => v !== undefined)),
+				...(from === undefined ? {} : { heardFrom: from }),
+				...(code === undefined ? {} : { promoCode: code }),
 			};
 			// Like the service: emptying a contact may not leave the client with no phone or e-mail to book with.
 			const emptied = CLEARABLE_FIELDS.some((f) => patch[f] === null && held[f] !== null);

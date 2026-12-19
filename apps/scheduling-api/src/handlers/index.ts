@@ -14,6 +14,7 @@ import { calendarHandlers } from "./calendar-get";
 import { calendarOrderHandlers } from "./calendar-order";
 import { calendarSummaryHandlers } from "./calendar-summary";
 import { catalogHandlers } from "./catalog";
+import { clientSourceHandlers } from "./client-sources";
 import { clientHandlers } from "./clients";
 import { deliveryHandlers } from "./deliveries";
 import { feedbackHandlers } from "./feedback";
@@ -47,6 +48,7 @@ const complete: Handlers = {
 	...ownershipHandlers,
 	...catalogHandlers,
 	...clientHandlers,
+	...clientSourceHandlers,
 	...appointmentHandlers,
 	...calendarHandlers,
 	...calendarSummaryHandlers,

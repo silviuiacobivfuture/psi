@@ -64,6 +64,8 @@ const GATES: ReadonlyArray<Gate> = [
 	g("POST", "/floor/api/draw/save", ["app_settings_edit"], true),
 	g("GET", "/search(/live)?", ["clients_view"]),
 	g("GET", "/clients", ["clients_view"]),
+	// The table checks the app-wide scope itself (pages/client-sources-page.tsx); the service asks it again.
+	g("GET", "/client-sources", ["clients_create"]),
 	g("GET", "/clients/[^/]+", ["clients_view"]),
 	g("GET", "/clients/[^/]+/appointments", ["appointments_view"]),
 	g("GET", "/clients/[^/]+/packages", ["packages_view"]),

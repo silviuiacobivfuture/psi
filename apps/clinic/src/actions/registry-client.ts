@@ -1,6 +1,8 @@
 import { BLACKLIST_CATEGORIES, BLACKLIST_SEVERITIES } from "@psi/scheduling/clinic";
 import { recordResourceFor } from "@psi/scheduling/permissions";
+import { HEARD_FROM, HEARD_FROM_DETAIL_MAX, PROMO_CODE_MAX } from "@psi/scheduling-sdk/contract";
 import { z } from "zod";
+import { sourceOf } from "../domain/client-source";
 import { m } from "../paraglide/messages.js";
 import { IsoDateSchema } from "../port/schema";
 import {
@@ -15,6 +17,9 @@ import { recordKeys } from "./keys";
 import type { ActionCtx, ActionDef } from "./types";
 
 const id = z.string().min(1).max(100);
+/** The free line of "something else" and the code, as a sheet sends them: blank when not written. */
+const detail = z.string().max(HEARD_FROM_DETAIL_MAX).default("");
+const promo = z.string().max(PROMO_CODE_MAX).default("");
 const base = (clientId: string): string => `/clients/${clientId}`;
 
 /** May they change or remove this note: their own, or whoever may delete clients' data. */
@@ -50,9 +55,16 @@ export const CLIENT_ACTIONS: ReadonlyArray<ActionDef> = [
 			name: z.string().trim().min(1).max(120),
 			phone: orNull(40),
 			guardian: orNull(120),
+			// A new client always says where they heard of the clinic (INBUNATATI-9); the code is optional.
+			heardFrom: z.enum(HEARD_FROM),
+			heardFromDetail: detail,
+			promoCode: promo,
 		}),
-		run: async (ctx, p) => {
-			const made = await ctx.port.createClient(ctx.app, p);
+		run: async (ctx, { heardFrom, heardFromDetail, promoCode, ...p }) => {
+			const made = await ctx.port.createClient(ctx.app, {
+				...p,
+				...sourceOf(heardFrom, heardFromDetail, promoCode),
+			});
 			return { status: "ok", to: base(made.id), data: made };
 		},
 	}),
@@ -82,8 +94,15 @@ export const CLIENT_ACTIONS: ReadonlyArray<ActionDef> = [
 			guardian: blankIsNull(120),
 			email: blankIsNull(200),
 			note: z.string().max(20_000).optional(),
+			// Absent: not on the form, left alone; the empty choice empties it.
+			heardFrom: z.union([z.enum(HEARD_FROM), z.literal("")]).optional(),
+			heardFromDetail: detail,
+			promoCode: blankIsNull(PROMO_CODE_MAX),
 		}),
-		run: async (ctx, { id: clientId, name, phone, guardian, email, note }) => {
+		run: async (
+			ctx,
+			{ id: clientId, name, phone, guardian, email, note, heardFrom, heardFromDetail, promoCode },
+		) => {
 			// The clinical note is a clinical field: only who may see it may change it.
 			await ctx.port.updateClient(ctx.app, clientId, {
 				name,
@@ -91,6 +110,15 @@ export const CLIENT_ACTIONS: ReadonlyArray<ActionDef> = [
 				...(guardian === undefined ? {} : { guardian }),
 				...(email === undefined ? {} : { email }),
 				...(note === undefined || !ctx.can.group("clinical") ? {} : { note }),
+				...(heardFrom === undefined
+					? {}
+					: {
+							heardFrom:
+								heardFrom === "" ? null : sourceOf(heardFrom, heardFromDetail, "").heardFrom,
+						}),
+				...(promoCode === undefined
+					? {}
+					: { promoCode: promoCode === null ? null : promoCode.toUpperCase() }),
 			});
 			return { status: "ok", to: base(clientId) };
 		},

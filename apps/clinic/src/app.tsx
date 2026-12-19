@@ -30,6 +30,7 @@ import { registerAssistantPlatform } from "./pages/assistant-platform";
 import { registerAssistantSettings } from "./pages/assistant-settings";
 import { CalendarQuerySchema, renderCalendar } from "./pages/calendar";
 import { registerArrange } from "./pages/calendar-arrange";
+import { registerClientSources } from "./pages/client-sources-page";
 import { registerClients } from "./pages/clients-routes";
 import { registerDesign } from "./pages/design";
 import { registerDetail } from "./pages/detail-routes";
@@ -250,6 +251,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
 	registerSearch(app);
 	registerAccountLinks(app);
 	registerClients(app);
+	registerClientSources(app);
 	registerRequests(app);
 	registerLive(app);
 	registerViewAs(app, deps);
