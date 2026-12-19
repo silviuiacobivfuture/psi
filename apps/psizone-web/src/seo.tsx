@@ -15,6 +15,7 @@ import {
 } from "@psi/ui";
 import type { Hono } from "hono";
 import type { JSX } from "hono/jsx/jsx-runtime";
+import { cmsPagePaths } from "./cms";
 import { ESTATE, SITE, siteNames } from "./estate";
 import type { Locale } from "./i18n";
 import { phones, postalAddress, socialLinks } from "./site-settings";
@@ -92,5 +93,7 @@ export function SiteHead({
  * noindex pages are left out.
  */
 export async function sitemap(app: Hono): Promise<string> {
-	return sitemapXml(await servedEntries(app, pagePaths(app)));
+	// The CMS's new pages too, in both languages (the coded ones are among the routes already).
+	const cms = cmsPagePaths().flatMap((p) => [p, `/en${p}`]);
+	return sitemapXml(await servedEntries(app, [...new Set([...pagePaths(app), ...cms])]));
 }

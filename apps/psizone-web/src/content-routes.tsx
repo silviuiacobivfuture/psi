@@ -1,6 +1,7 @@
 import type { Context, Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import type { JSX } from "hono/jsx/jsx-runtime";
+import { cmsResponse, cmsRich } from "./cms-page";
 import { HUBS } from "./content/hubs";
 import { METHODS } from "./content/methods";
 import { RACE_ME_UP } from "./content/race-me-up";
@@ -23,63 +24,74 @@ interface PageContext {
 	origin: string;
 }
 
-/** Hubs, methods, programmes, services and prices, the first visit and the FAQ, under one locale's prefix. */
+/**
+ * Hubs, methods, programmes, services and prices, the first visit and the FAQ, under one locale's
+ * prefix. A page the CMS publishes at a method's or a hub's address replaces its text in its own
+ * layout; one at the first visit's or the FAQ's replaces that page whole (cms-page.tsx). The
+ * index, programme and price pages are built from data and stay as they are.
+ */
 export function registerContentPages(app: Hono, locale: Locale, prefix: string): void {
-	const page =
-		(render: (p: PageContext) => JSX.Element) =>
+	const render =
+		(draw: (p: PageContext) => JSX.Element) =>
 		(c: Context): Response | Promise<Response> =>
 			c.html(
-				render({
+				draw({
 					locale,
 					theme: themeFrom(getCookie(c, "theme")),
 					origin: new URL(c.req.url).origin,
 				}),
 			);
+	/** The first visit and the FAQ: a CMS page at their address replaces them whole. */
+	const editable =
+		(path: string, draw: (p: PageContext) => JSX.Element) =>
+		(c: Context): Response | Promise<Response> =>
+			cmsResponse(c, locale, path) ?? render(draw)(c);
 	for (const hub of HUBS) {
-		const rich = RICH_HUBS[hub.id];
 		app.get(
 			`${prefix}${hub.path}`,
-			page((p) =>
-				rich === undefined ? (
+			render((p) => {
+				const cms = cmsRich(hub.path, locale);
+				const rich = cms?.page ?? RICH_HUBS[hub.id];
+				return rich === undefined ? (
 					<HubPage {...p} hub={hub} />
 				) : (
-					<RichHubPage {...p} hub={hub} page={rich} />
-				),
-			),
+					<RichHubPage {...p} hub={hub} page={rich} {...(cms ? { title: cms.title } : {})} />
+				);
+			}),
 		);
 	}
 	app.get(
 		`${prefix}/metode`,
-		page((p) => <MethodsIndexPage {...p} />),
+		render((p) => <MethodsIndexPage {...p} />),
 	);
 	for (const method of METHODS) {
 		app.get(
 			`${prefix}${method.path}`,
-			page((p) => <MethodPage {...p} method={method} />),
+			render((p) => <MethodPage {...p} method={method} />),
 		);
 	}
 	app.get(
 		`${prefix}/programe`,
-		page((p) => <ProgrammesIndexPage {...p} />),
+		render((p) => <ProgrammesIndexPage {...p} />),
 	);
 	app.get(
 		`${prefix}${RACE_ME_UP.path}`,
-		page((p) => <RaceMeUpPage {...p} />),
+		render((p) => <RaceMeUpPage {...p} />),
 	);
 	app.get(
 		`${prefix}/prima-vizita`,
-		page((p) => <FirstVisitPage {...p} />),
+		editable("/prima-vizita", (p) => <FirstVisitPage {...p} />),
 	);
 	app.get(
 		`${prefix}${PRICES_PATH}`,
-		page((p) => <PricesPage {...p} />),
+		render((p) => <PricesPage {...p} />),
 	);
 	app.get(
 		`${prefix}/intrebari-frecvente`,
-		page((p) => <FaqPage {...p} />),
+		editable("/intrebari-frecvente", (p) => <FaqPage {...p} />),
 	);
 	app.get(
 		`${prefix}${CREDITS_PATH}`,
-		page((p) => <CreditsPage {...p} />),
+		render((p) => <CreditsPage {...p} />),
 	);
 }

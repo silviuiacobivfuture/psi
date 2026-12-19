@@ -42,15 +42,17 @@ export function RichBody({ locale, page }: { locale: Locale; page: RichPage }): 
 					</div>
 				);
 			})}
-			<div id="intrebari" class="max-w-3xl scroll-mt-28">
-				<h2 class="display text-display-md text-ink">{FAQ_TITLE[locale]}</h2>
-				<div class="mt-8">
-					<FaqList
-						locale={locale}
-						entries={page.faq.map((f, i) => ({ id: `r${i + 1}`, q: f.q, a: f.a }))}
-					/>
+			{page.faq.length > 0 ? (
+				<div id="intrebari" class="max-w-3xl scroll-mt-28">
+					<h2 class="display text-display-md text-ink">{FAQ_TITLE[locale]}</h2>
+					<div class="mt-8">
+						<FaqList
+							locale={locale}
+							entries={page.faq.map((f, i) => ({ id: `r${i + 1}`, q: f.q, a: f.a }))}
+						/>
+					</div>
 				</div>
-			</div>
+			) : null}
 			{page.links.length > 0 ? (
 				<div class="max-w-3xl">
 					<h2 class="display text-display-md text-ink">{MORE_TITLE[locale]}</h2>
@@ -68,7 +70,9 @@ export function RichBody({ locale, page }: { locale: Locale; page: RichPage }): 
 					</ul>
 				</div>
 			) : null}
-			<p class="max-w-3xl text-body-lg text-ink">{page.nextStep[locale]}</p>
+			{page.nextStep[locale] === "" ? null : (
+				<p class="max-w-3xl text-body-lg text-ink">{page.nextStep[locale]}</p>
+			)}
 		</section>
 	);
 }

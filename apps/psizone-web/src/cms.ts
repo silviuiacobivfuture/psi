@@ -2,11 +2,14 @@ import {
 	type ArticleIndex,
 	createArticleIndex,
 	createOfferingsClient,
+	createPagesClient,
 	handleRevalidate,
 	type OfferingsClient,
+	type PagesClient,
 	type PriceItem,
 	priceItems,
 	REVALIDATE_PATH,
+	type SitePage,
 } from "@psi/cms-client";
 import {
 	ARTICLES,
@@ -52,6 +55,31 @@ const offerings: OfferingsClient | null =
 				onError: (msg) => console.warn(msg),
 			});
 if (offerings !== null) void offerings.refresh();
+
+/**
+ * The site's pages from the CMS ("Pagini"): a published page replaces the text of the page at its
+ * address, or is a new page (cms-page.tsx). Re-read every 60 s.
+ */
+const pages: PagesClient | null =
+	env.CMS_URL === undefined
+		? null
+		: createPagesClient({ cmsUrl: env.CMS_URL, onError: (msg) => console.warn(msg) });
+if (pages !== null) void pages.refresh();
+
+/** The CMS's published page at this address (no locale prefix), in one language, if any. */
+export function cmsPage(path: string, locale: Locale): SitePage | null {
+	return pages?.pageAt("psizone", path, locale) ?? null;
+}
+
+/** Re-reads the CMS's pages now (otherwise every 60 s). */
+export async function refreshCmsPages(): Promise<void> {
+	await pages?.refresh();
+}
+
+/** Every address the CMS has a published page at (for the sitemap). */
+export function cmsPagePaths(): ReadonlyArray<string> {
+	return pages?.paths("psizone") ?? [];
+}
 
 /**
  * The blog's articles this site lists: the CMS's published ones over the repository's (same rule
