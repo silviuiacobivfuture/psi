@@ -71,6 +71,11 @@ export function cmsPage(path: string, locale: Locale): SitePage | null {
 	return pages?.pageAt("psizone", path, locale) ?? null;
 }
 
+/** The CMS's published pages the clinic listed in a menu group, in their order. */
+export function cmsMenu(locale: Locale): ReadonlyArray<SitePage> {
+	return pages?.menuItems("psizone", locale) ?? [];
+}
+
 /** Re-reads the CMS's pages now (otherwise every 60 s). */
 export async function refreshCmsPages(): Promise<void> {
 	await pages?.refresh();

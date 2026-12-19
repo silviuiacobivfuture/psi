@@ -571,6 +571,18 @@ export interface Page {
    * E.g. /aplicatia-aba or /metode/aba. The address of an existing page replaces its text.
    */
   path: string;
+  /**
+   * Empty: not in the menu (reached by its address, from Google or from links).
+   */
+  menu?: ('children' | 'teens_adults' | 'methods' | 'centre') | null;
+  /**
+   * Empty: the page's title.
+   */
+  menuLabel?: string | null;
+  /**
+   * Your pages come at the end of the group, lowest number first.
+   */
+  menuOrder?: number | null;
   title: string;
   lead?: string | null;
   sections?:
@@ -1064,6 +1076,9 @@ export interface OfferingsSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   brand?: T;
   path?: T;
+  menu?: T;
+  menuLabel?: T;
+  menuOrder?: T;
   title?: T;
   lead?: T;
   sections?:

@@ -12,6 +12,7 @@ import { createPagesClient, PAGE_PATH, slugOf } from "./pages";
  *   PG6  addresses: what is accepted and what is refused
  *   PG7  the client: published only, by brand and address; a bad page skipped, the rest kept
  *   PG8  the client keeps the last good list when the CMS fails, and re-reads after the TTL
+ *   PG9  menu pages: ordered by position, named by menu label or title; an unknown group is none
  */
 const both = (ro: string, en?: string) => (en === undefined ? { ro } : { ro, en });
 const raw = (patch: Record<string, unknown> = {}) => ({
@@ -202,6 +203,31 @@ describe("pages: the CMS → site contract", () => {
 		t = 5000;
 		c.paths("psizone");
 		expect(calls).toBe(before + 1);
+	});
+
+	it("PG9 lists menu pages by position, named by their menu label or title; an unknown group is no menu", async () => {
+		const c = createPagesClient({
+			cmsUrl: "http://cms",
+			onError: () => {},
+			fetch: async () =>
+				Response.json({
+					docs: [
+						raw({ path: "/b", menu: "centre", menuOrder: 2, menuLabel: both("Bé", "Bee") }),
+						raw({ path: "/a", menu: "centre", menuOrder: 1 }),
+						raw({ path: "/c", menu: "nowhere" }),
+						raw({ path: "/d" }),
+					],
+				}),
+		});
+		await c.refresh();
+		expect(c.menuItems("psizone", "en").map((p) => [p.path, p.menu?.group, p.menu?.label])).toEqual(
+			[
+				["/a", "centre", "The ABA app"],
+				["/b", "centre", "Bee"],
+			],
+		);
+		expect(c.pageAt("psizone", "/c", "ro")?.menu).toBeNull();
+		expect(c.menuItems("eqsync", "ro")).toEqual([]);
 	});
 
 	it("slugOf strips Romanian marks", () => {

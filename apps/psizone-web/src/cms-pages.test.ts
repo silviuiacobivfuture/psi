@@ -17,6 +17,7 @@ import { decode } from "./test-flow";
  *   CP4  a page at a hub's address replaces its text, and keeps the hub's methods
  *   CP5  a page at the FAQ's address replaces the coded FAQ
  *   CP6  a page never replaces the contact page or a route under /en from the Romanian side
+ *   CP8  a page put in a menu group shows in the site's menu on every page; one not put there does not
  *   CP7  the seed is the site's own text: every rich method and hub reads back exactly as coded
  */
 vi.hoisted(() => {
@@ -131,6 +132,22 @@ describe("pages from the CMS on psizone.ro", () => {
 		await show([]);
 	});
 
+	it("CP8 lists a page in the menu group the clinic chose, on every page, and leaves others out", async () => {
+		await show([
+			{ ...ABA, menu: "centre", menuLabel: t("Aplicația ABA") },
+			{ path: "/fara-meniu", title: t("Fără meniu") },
+		]);
+		for (const path of ["/", "/metode", "/aplicatia-aba"]) {
+			const p = await get(path);
+			expect(p.body, path).toContain('href="/aplicatia-aba"');
+			expect(p.body, path).toContain(">Aplicația ABA<");
+			expect(p.body, path).not.toContain('href="/fara-meniu"');
+		}
+		expect((await get("/en/")).body).toContain('href="/en/aplicatia-aba"');
+		await show([]);
+		expect((await get("/")).body).not.toContain('href="/aplicatia-aba"');
+	});
+
 	it("CP7 seeds the site's own text: every rich method and hub reads back as coded", () => {
 		const seeds = seedPages();
 		const rich: Array<[string, RichPage]> = [
@@ -145,7 +162,9 @@ describe("pages from the CMS on psizone.ro", () => {
 			expect(seed, path).toBeDefined();
 			if (seed === undefined) continue;
 			for (const locale of ["ro", "en"] as const) {
-				const back = richOf(pageIn({ ...seed, brand: "psizone", sections: seed.sections }, locale));
+				const back = richOf(
+					pageIn({ ...seed, brand: "psizone", menuLabel: { ro: "", en: "" } }, locale),
+				);
 				expect(back.lead[locale]).toBe(coded.lead[locale]);
 				expect(back.sections.map((s) => [s.id, s.kind, s.h2[locale]])).toEqual(
 					coded.sections.map((s) => [s.id, s.kind, s.h2[locale]]),

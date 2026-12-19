@@ -135,6 +135,8 @@ export {
 } from "./offers-import";
 export {
 	createPagesClient,
+	MENU_GROUPS,
+	type MenuGroup,
 	PAGE_PATH,
 	type PageLocale,
 	type PageSection,

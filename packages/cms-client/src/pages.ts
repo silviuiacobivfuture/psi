@@ -51,8 +51,15 @@ const Section = z.object({
 		.nullish(),
 });
 
+/** Where a page is listed in the site's menu (the compass): one of its groups, or nowhere. */
+export const MENU_GROUPS = ["children", "teens_adults", "methods", "centre"] as const;
+export type MenuGroup = (typeof MENU_GROUPS)[number];
+
 const PayloadPage = z.object({
 	path: z.string().regex(PAGE_PATH),
+	menu: z.enum(MENU_GROUPS).nullish().catch(null),
+	menuLabel: Text,
+	menuOrder: z.number().nullish(),
 	brand: z.string(),
 	title: Text,
 	seoTitle: Text,
@@ -78,6 +85,8 @@ export interface PageSection {
 /** A page in one language: an English text not yet written reads in Romanian. */
 export interface SitePage {
 	path: string;
+	/** The menu group it is listed in, with its label there, or null. */
+	menu: { group: MenuGroup; label: string; order: number } | null;
 	title: string;
 	seoTitle: string;
 	seoDescription: string;
@@ -127,6 +136,14 @@ export function pageIn(p: PayloadPage, locale: PageLocale): SitePage {
 	});
 	return {
 		path: p.path,
+		menu:
+			p.menu == null
+				? null
+				: {
+						group: p.menu,
+						label: pick(p.menuLabel, locale) || pick(p.title, locale),
+						order: p.menuOrder ?? 0,
+					},
 		title: pick(p.title, locale),
 		seoTitle: pick(p.seoTitle, locale) || pick(p.title, locale),
 		seoDescription: pick(p.seoDescription, locale) || pick(p.lead, locale),
@@ -165,6 +182,8 @@ export interface PagesClient {
 	pageAt(brand: string, path: string, locale: PageLocale): SitePage | null;
 	/** Every published address of the brand. */
 	paths(brand: string): ReadonlyArray<string>;
+	/** The brand's published pages listed in a menu group, in their order (then by address). */
+	menuItems(brand: string, locale: PageLocale): ReadonlyArray<SitePage>;
 	/** Re-reads now; keeps the last good list on failure. Never throws. */
 	refresh(): Promise<void>;
 }
@@ -216,6 +235,15 @@ export function createPagesClient(o: PagesClientOptions): PagesClient {
 		paths(brand) {
 			fresh();
 			return pages.filter((x) => x.brand === brand).map((x) => x.path);
+		},
+		menuItems(brand, locale) {
+			fresh();
+			return pages
+				.filter((x) => x.brand === brand && x.menu != null)
+				.map((x) => pageIn(x, locale))
+				.sort(
+					(a, b) => (a.menu?.order ?? 0) - (b.menu?.order ?? 0) || a.path.localeCompare(b.path),
+				);
 		},
 		refresh,
 	};

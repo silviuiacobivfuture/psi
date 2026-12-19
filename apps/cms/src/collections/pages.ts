@@ -1,4 +1,5 @@
-import { PAGE_PATH } from "@psi/cms-client";
+import { MENU_GROUPS, PAGE_PATH } from "@psi/cms-client";
+import { ORIGINS } from "@psi/content";
 import type { CollectionConfig, TextareaField, TextField } from "payload";
 import { z } from "zod";
 import { brandAccess } from "../authz/access";
@@ -30,6 +31,13 @@ const area = (
 	label: { ro, en },
 	...(description === undefined ? {} : { admin: { description } }),
 });
+const HasMenu = z.object({ menu: z.enum(MENU_GROUPS) });
+const MENU_LABELS: Readonly<Record<(typeof MENU_GROUPS)[number], { ro: string; en: string }>> = {
+	children: { ro: "Copii", en: "Children" },
+	teens_adults: { ro: "Adolescenți și adulți", en: "Teenagers and adults" },
+	methods: { ro: "Metode și programe", en: "Methods and programmes" },
+	centre: { ro: "Centrul", en: "The centre" },
+};
 const HasPhoto = z.object({ photo: z.object({ src: z.string().min(1) }) });
 
 export function validPagePath(value: unknown): true | string {
@@ -48,7 +56,9 @@ export const Pages: CollectionConfig = {
 	},
 	admin: {
 		useAsTitle: "title",
-		defaultColumns: ["title", "path", "_status", "updatedAt"],
+		defaultColumns: ["title", "path", "menu", "_status", "updatedAt"],
+		// „Vezi pe site”: the page at its address on psizone.ro (published text; a draft shows once published).
+		preview: (doc) => (typeof doc.path === "string" ? `${ORIGINS.psizone}${doc.path}` : null),
 		description: {
 			ro: "Paginile site-ului psizone.ro. O pagină publicată apare pe site în cel mult un minut, la adresa ei.",
 			en: "The psizone.ro site's pages. A published page shows on the site within a minute, at its address.",
@@ -82,6 +92,43 @@ export const Pages: CollectionConfig = {
 				},
 			},
 			validate: validPagePath,
+		},
+		{
+			name: "menu",
+			type: "select",
+			label: { ro: "Arată în meniu", en: "Show in the menu" },
+			options: MENU_GROUPS.map((g) => ({ value: g, label: MENU_LABELS[g] })),
+			admin: {
+				position: "sidebar",
+				description: {
+					ro: "Gol: pagina nu apare în meniu (se ajunge la ea prin adresă, din Google sau din linkuri).",
+					en: "Empty: not in the menu (reached by its address, from Google or from links).",
+				},
+			},
+		},
+		{
+			name: "menuLabel",
+			type: "text",
+			localized: true,
+			label: { ro: "Numele în meniu (opțional)", en: "Name in the menu (optional)" },
+			admin: {
+				position: "sidebar",
+				condition: (_: unknown, sibling: unknown) => HasMenu.safeParse(sibling).success,
+				description: { ro: "Gol: titlul paginii.", en: "Empty: the page's title." },
+			},
+		},
+		{
+			name: "menuOrder",
+			type: "number",
+			label: { ro: "Poziția în grup", en: "Position in the group" },
+			admin: {
+				position: "sidebar",
+				condition: (_: unknown, sibling: unknown) => HasMenu.safeParse(sibling).success,
+				description: {
+					ro: "Paginile voastre apar la finalul grupului, de la numărul mic la cel mare.",
+					en: "Your pages come at the end of the group, lowest number first.",
+				},
+			},
 		},
 		text("title", "Titlu", "Title", true),
 		area("lead", "Introducere", "Lead"),
