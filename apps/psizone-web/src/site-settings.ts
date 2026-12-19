@@ -9,6 +9,7 @@ import {
 	siteSettingsFromEnv,
 	toggleOn,
 } from "@psi/cms-client";
+import { PSIZONE_FACEBOOK, PSIZONE_TIKTOK } from "@psi/content";
 import type { PostalAddress } from "@psi/ui";
 
 /**
@@ -22,6 +23,9 @@ export const siteSettings: SiteSettingsClient | null = siteSettingsFromEnv(proce
 
 /** The centre's main public number, as published on psizone.ro. */
 const TODAY_MAIN: Phone = { tel: "+40748017752", display: "0748 017 752", label: null };
+
+/** The centre's WhatsApp: its main mobile number (LANSARE-6), whatever the CMS lists first. */
+export const WHATSAPP_TEL = TODAY_MAIN.tel;
 
 /** The centre's public phone numbers, as published on psizone.ro (the first is the main one). */
 export const TODAY_PHONES: ReadonlyArray<Phone> = [
@@ -69,9 +73,15 @@ export function openingHours(s: SiteSettings = now()): ReadonlyArray<OpeningHour
 	return s.openingHours ?? [];
 }
 
-/** Social profiles: none published today, so unset shows nothing (and no `sameAs`). */
+/** The centre's social profiles, as the owners named them (LANSARE-8). */
+export const TODAY_SOCIAL: ReadonlyArray<SocialLink> = [
+	{ network: "facebook", url: PSIZONE_FACEBOOK },
+	{ network: "tiktok", url: PSIZONE_TIKTOK },
+];
+
+/** Social profiles: the CMS's, or today's (the contact page's list and the `sameAs`). */
 export function socialLinks(s: SiteSettings = now()): ReadonlyArray<SocialLink> {
-	return s.social ?? [];
+	return orToday(s.social, TODAY_SOCIAL);
 }
 
 /** The hero's years figure: the CMS's, or the number in today's copy. */

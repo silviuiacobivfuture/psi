@@ -1,3 +1,4 @@
+import { PSIZONE_FACEBOOK } from "@psi/content";
 import { Button, EstateRow } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { estateRow } from "../estate";
@@ -50,6 +51,9 @@ export function Footer({ locale }: { locale: Locale }): JSX.Element {
 					</a>
 					<a class="hover:text-ink" href={`${b}/politica-editoriala`}>
 						{m.footer_editorial({}, o)}
+					</a>
+					<a class="hover:text-ink" href={PSIZONE_FACEBOOK} rel="me noopener">
+						{m.launch_facebook_follow({}, o)}
 					</a>
 				</nav>
 			</div>

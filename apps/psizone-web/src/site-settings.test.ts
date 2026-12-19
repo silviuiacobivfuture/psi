@@ -14,6 +14,7 @@ import {
 	socialLinks,
 	TODAY_ADDRESS,
 	TODAY_PHONES,
+	TODAY_SOCIAL,
 } from "./site-settings";
 
 /** The CMS's REST answer for the `site-settings` global, as Payload sends it. */
@@ -46,7 +47,11 @@ describe("Psizone's site settings: the fallback rule", () => {
 		expect(mainPhone(s)).toEqual({ tel: "+40748017752", display: "0748 017 752", label: null });
 		expect(postalAddress(s)).toEqual(TODAY_ADDRESS);
 		expect(openingHours(s)).toEqual([]);
-		expect(socialLinks(s)).toEqual([]);
+		expect(socialLinks(s)).toEqual(TODAY_SOCIAL);
+		expect(socialLinks(s).map((l) => l.url)).toEqual([
+			"https://www.facebook.com/centrulpsizone",
+			"https://www.tiktok.com/@psizone",
+		]);
 		expect(heroYears(22, s)).toBe(22);
 		expect([bookingInChat(s), accountsSignIn(s), installPrompt(s)]).toEqual([true, true, true]);
 	});

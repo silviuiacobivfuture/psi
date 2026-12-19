@@ -1,0 +1,8 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"launch_whatsapp_label": "Message us on WhatsApp",
+	"launch_whatsapp_text": "Hello! I would like information about…",
+	"launch_facebook_follow": "Follow us on Facebook",
+	"launch_og_image_alt": "The Psizone logo",
+	"launch_old_page_gone": "This page of the old site has been removed. Find the Psizone centre at {home}"
+}

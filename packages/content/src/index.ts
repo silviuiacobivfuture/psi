@@ -63,4 +63,5 @@ export {
 	TopicSchema,
 	wordCount,
 } from "./schema";
+export { PSIZONE_FACEBOOK, PSIZONE_TIKTOK } from "./social";
 export { ArticleSummary, readingMinutes, summarize } from "./summary";

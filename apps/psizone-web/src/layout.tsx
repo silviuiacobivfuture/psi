@@ -4,6 +4,7 @@ import type { JSX } from "hono/jsx/jsx-runtime";
 import { assets } from "./assets";
 import type { Locale } from "./i18n";
 import { PwaHeadTags } from "./pwa/site";
+import { WhatsAppButton } from "./sections/whatsapp";
 import { SiteHead } from "./seo";
 import type { Theme } from "./theme";
 
@@ -57,6 +58,7 @@ export function Layout({
 					data-on:pointermove="const b = evt.target.closest?.('.pz-btn--primary'); if (b) { const r = b.getBoundingClientRect(); b.style.setProperty('--mx', evt.clientX - r.left + 'px'); b.style.setProperty('--my', evt.clientY - r.top + 'px') }"
 				>
 					{children}
+					<WhatsAppButton locale={locale} />
 				</body>
 			</html>
 		</>
