@@ -52,6 +52,8 @@ import type * as callbacks from "../callbacks.js";
 import type * as catalog from "../catalog.js";
 import type * as changeLog from "../changeLog.js";
 import type * as changes from "../changes.js";
+import type * as clientMerge from "../clientMerge.js";
+import type * as clientMergeMove from "../clientMergeMove.js";
 import type * as clinicApps from "../clinicApps.js";
 import type * as clinicErase from "../clinicErase.js";
 import type * as clinicInspect from "../clinicInspect.js";
@@ -162,6 +164,8 @@ declare const fullApi: ApiFromModules<{
   catalog: typeof catalog;
   changeLog: typeof changeLog;
   changes: typeof changes;
+  clientMerge: typeof clientMerge;
+  clientMergeMove: typeof clientMergeMove;
   clinicApps: typeof clinicApps;
   clinicErase: typeof clinicErase;
   clinicInspect: typeof clinicInspect;

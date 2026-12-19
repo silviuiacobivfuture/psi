@@ -1,0 +1,33 @@
+/**
+ * The names the clinic reported duplicated after the old-app import (Plane DUBLATI-1, 26 names), and Izak Mamikonyan,
+ * whose remaining records the clinic asked to be merged too. Matched by `nameKey` (case, diacritics, word order aside).
+ */
+export const DUBLATI_1: ReadonlyArray<string> = [
+	"Bichir Matei",
+	"Bitlan Elias",
+	"Bunea Tatiana",
+	"Călin Davis",
+	"Chelaru Ștefania",
+	"Chiriac Ianis",
+	"Coșug Dorian",
+	"Cristea Robi",
+	"Dragomir Achim",
+	"Grup Optomokid",
+	"Istrate Fabian",
+	"Kessim Online",
+	"Mapping Solomon Cirstina",
+	"Nițu Ioana",
+	"Petrea Denis",
+	"Radu Bogdan",
+	"Răducanu Karim",
+	"Samoilă Natalia",
+	"Severin David",
+	"Simion Rareș Andrei",
+	"Ștefan Vicicu",
+	"Stefoglu David",
+	"Tăbăcaru Andrei Cosmin",
+	"Teodor Mateo",
+	"Ungureanu Victor",
+	"Zenosorin2",
+	"Izak Mamikonyan",
+];
