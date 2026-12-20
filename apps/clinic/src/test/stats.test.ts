@@ -1,8 +1,15 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Console, MEMBER, startConsole } from "./harness";
 
 let c: Console;
-afterEach(() => c.close());
+// The screen's periods count from the console's today; it is the fake clinic's today, whose data they read.
+beforeEach(() => {
+	vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2026-11-16T10:00:00+02:00") });
+});
+afterEach(async () => {
+	await c.close();
+	vi.useRealTimers();
+});
 
 const open = async (
 	roles: string[] = ["owner"],

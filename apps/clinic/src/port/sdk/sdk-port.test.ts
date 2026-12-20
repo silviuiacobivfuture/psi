@@ -1,5 +1,5 @@
 import { type RunningApi, startApi } from "@psi/scheduling-api/testing";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { PortError } from "../port";
 import { createSdkPort } from "./index";
 
@@ -220,6 +220,11 @@ describe("clients and search", () => {
 		);
 	});
 	it("search: finds a client by name and brings their upcoming appointment", async () => {
+		// The search asks for the visits around the console's now: it is the service's clock, whose world holds them.
+		vi.useFakeTimers({ toFake: ["Date"], now: api.world.clock.now });
+		onTestFinished(() => {
+			vi.useRealTimers();
+		});
 		const hits = await (await as("olga")).search("psizone", "Client One");
 		expect(hits.find((h) => h.kind === "client")).toMatchObject({ label: "Client One" });
 		expect(hits.find((h) => h.kind === "appointment")).toMatchObject({ date: "2026-11-14" });
