@@ -23,7 +23,9 @@ metadata:
 spec:
   schedule: "*/15 * * * *"
   # THE OWNER'S SWITCH: true stops the passes (e.g. after the cut-over, when the old app is retired).
-  suspend: false
+  # 2026-12-20 (owner): suspended. The old app refuses every sign-in with HTTP 402 since 2026-12-18 (its
+  # subscription ended), so there is nothing left to import; Programări is the clinic's only app.
+  suspend: true
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 300
   successfulJobsHistoryLimit: 3
