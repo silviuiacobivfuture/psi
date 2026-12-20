@@ -215,7 +215,7 @@ describe("the form a therapist fills", () => {
 		expect(sheet).toContain("7 din 10");
 		expect(sheet).toContain('data-flag="regress"');
 		expect(sheet).toContain('data-flag="parent"');
-		expect(sheet).toContain('data-action="session.feedback.edit"');
+		expect(sheet).toContain('data-session-feedback-link="edit"');
 	});
 });
 

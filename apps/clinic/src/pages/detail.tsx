@@ -95,7 +95,7 @@ function SessionFeedback({
 			{own !== null ? (
 				<a
 					class="adm-btn"
-					data-action="session.feedback.edit"
+					data-session-feedback-link="edit"
 					href={`/clients/${d.client.id}/records/${own}`}
 				>
 					<Icon name="edit" />
@@ -104,7 +104,7 @@ function SessionFeedback({
 			) : canWrite && a.status !== "cancelled" ? (
 				<a
 					class="adm-btn"
-					data-action="session.feedback"
+					data-session-feedback-link="write"
 					href={`/clients/${d.client.id}/records/new?form=${d.feedbackForm}&appt=${a.id}`}
 				>
 					<Icon name="edit" />
