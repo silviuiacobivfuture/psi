@@ -1,0 +1,19 @@
+# HOTFIX (owner's go, 2026-12-20): n8n 2.49.7 is affected by five advisories (two high:
+# GHSA-crff-57pm-j5ph, GHSA-wmc2-39vm-5q69), all fixed in 2.50.9; the piece's advisory-watch job
+# failed on it and held Argo's n8n app Degraded. SEB's newest release still pins 2.50.3 (also
+# affected) and psi cannot take it yet, so: rendered.yaml is the locked bundle's pieces/n8n/rendered.yaml
+# (SEB 0.1.280-psi.1) byte for byte, and only n8n's two images move to 2.50.9 (copied into Harbor's
+# mirror project at the upstream digests). n8n's database was dumped first (job n8n-db-dump-preupgrade).
+# When psi takes a SEB release pinning n8n >= 2.50.9, the take regenerates
+# gitops/apps/overlays/dev/seb-bundle/seb-n8n.yaml from the bundle: then delete this directory.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - rendered.yaml
+images:
+  - name: registry.psizone.ro/mirror/docker.io/n8nio/n8n
+    newTag: 2.50.9
+    digest: sha256:04712e5f2308a6c102ac7ae8eaa733eafae2ef4270fc2333593da615ec4cc573
+  - name: registry.psizone.ro/mirror/docker.io/n8nio/runners
+    newTag: 2.50.9
+    digest: sha256:88537b63d8122e76471e1ced764c37abcb4ddb21f2a9c9f45f50b206d1b1bc51

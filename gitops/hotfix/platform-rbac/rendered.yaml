@@ -1,0 +1,362 @@
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: lifecycle-writer
+  namespace: argocd
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: developer
+rules:
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  - statefulsets
+  - daemonsets
+  - replicasets
+  verbs:
+  - get
+  - list
+  - watch
+  - patch
+- apiGroups:
+  - apps
+  resources:
+  - deployments/scale
+  - statefulsets/scale
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+  - watch
+  - delete
+- apiGroups:
+  - ""
+  resources:
+  - pods/log
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - pods/exec
+  - pods/attach
+  - pods/portforward
+  verbs:
+  - get
+  - create
+- apiGroups:
+  - batch
+  resources:
+  - jobs
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - delete
+- apiGroups:
+  - batch
+  resources:
+  - cronjobs
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: lifecycle-writer
+rules:
+- apiGroups:
+  - external-secrets.io
+  resources:
+  - externalsecrets
+  verbs:
+  - get
+  - patch
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  - statefulsets
+  - daemonsets
+  verbs:
+  - get
+  - patch
+- apiGroups:
+  - apps
+  resources:
+  - deployments/scale
+  - statefulsets/scale
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - postgresql.cnpg.io
+  resources:
+  - clusters
+  verbs:
+  - get
+  - patch
+- apiGroups:
+  - batch
+  resources:
+  - cronjobs
+  verbs:
+  - get
+  - patch
+- apiGroups:
+  - ""
+  resources:
+  - persistentvolumeclaims
+  verbs:
+  - get
+  - delete
+- apiGroups:
+  - apps
+  resources:
+  - statefulsets
+  verbs:
+  - delete
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: oidc-signin
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: developer
+  namespace: autorizare
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: developer
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-developer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: developer
+  namespace: changelog
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: developer
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-developer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: developer
+  namespace: nx-cache
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: developer
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-developer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: developer
+  namespace: openfga
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: developer
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-developer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: developer
+  namespace: reference
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: developer
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-developer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: developer
+  namespace: test-reports
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: developer
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-developer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: developer-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-developer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: lifecycle-writer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: lifecycle-writer
+subjects:
+- kind: ServiceAccount
+  name: lifecycle-writer
+  namespace: argocd
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: oidc-platform-admins
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-admin
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: platform-admins
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: oidc-platform-members
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-view
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: platform-members
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: oidc-signin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: oidc-signin
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: app-k8s-signin
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  labels:
+    platform.psizone.ro/managed-by: gitops
+    seb.platform/piece: platform-rbac
+  name: tailnet-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects: []

@@ -23,10 +23,13 @@ spec:
         - .spec.data[].remoteRef.decodingStrategy
         - .spec.data[].remoteRef.metadataPolicy
         - .spec.data[].remoteRef.nullBytePolicy
+  # HOTFIX (2026-12-20): the locked bundle's pieces/n8n with n8n's two images at 2.50.9 (five advisories)
+  # (gitops/hotfix/n8n/kustomization.yaml says why). The next take regenerates this file from the
+  # bundle; then delete gitops/hotfix/n8n.
   source:
-    repoURL: oci://registry.psizone.ro/seb/bundle
-    targetRevision: sha256:ad24df9949490e64761e7ffa5aa84a69bbdec8b78cda8550b5bae14ce1975c5c
-    path: pieces/n8n
+    repoURL: git@github.com:silviuiacobivfuture/psi.git
+    targetRevision: dev
+    path: gitops/hotfix/n8n
   destination:
     server: https://kubernetes.default.svc
     namespace: n8n
