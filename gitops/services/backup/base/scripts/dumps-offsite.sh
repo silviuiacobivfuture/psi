@@ -13,7 +13,11 @@ for prefix in $PREFIXES; do
 		--query 'Contents[].[LastModified,Key]' --output text)"
 	[ -n "$keys" ] && [ "$keys" != "None" ] || { echo "nothing under $SOURCE_BUCKET/$prefix"; continue; }
 	# Newest key per folder: sort by time, keep the last line of each dirname.
-	newest="$(printf '%s\n' "$keys" | sort | awk -F'\t' '{ d = $2; sub(/\/[^\/]*$/, "", d); last[d] = $2 } END { for (d in last) print last[d] }')"
+	# The newest run of each folder: its newest key without a sidecar suffix (.sha256), and every key of that stem (the
+	# archive and its checksum).
+	sorted="$(printf '%s\n' "$keys" | sort | cut -f2)"
+	stems="$(printf '%s\n' "$sorted" | sed 's/\.sha256$//' | awk '{ d = $0; sub(/\/[^\/]*$/, "", d); last[d] = $0 } END { for (d in last) print last[d] }')"
+	newest="$(printf '%s\n' "$sorted" | grep -F -f <(printf '%s\n' "$stems") || true)"
 	while IFS= read -r key; do
 		[ -n "$key" ] || continue
 		if aws s3api head-object --bucket "$BACKUP_BUCKET" --key "$key" --endpoint-url "$BACKUP_ENDPOINT" >/dev/null 2>&1; then

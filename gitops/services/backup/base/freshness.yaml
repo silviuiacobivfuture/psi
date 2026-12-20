@@ -49,8 +49,6 @@ spec:
                     psi-backups-prod|cnpg/scheduling-db-prod/scheduling-db/wals/|26
                     psi-backups-prod|db-dumps/cms/|8
                     psi-backups-prod|db-dumps/autorizare/|8
-                    psi-backups-prod|db-dumps/openfga/|8
-                    psi-backups-prod|db-dumps/psi-register/|8
                     psi-backups-prod|db-dumps/convex-psi-flows/|8
                     psi-backups-prod|db-dumps/clinic/|8
                     psi-backups-prod|db-dumps/account-db-prod/|8
