@@ -14,6 +14,7 @@ import {
 	asking,
 	chosen,
 	findOnly,
+	NOW,
 	SCOPE,
 	say,
 	sayKind,
@@ -293,6 +294,9 @@ describe("the summary", () => {
 });
 
 describe("a site that books never says it cannot see its calendar", () => {
+	// The engine reads the wall clock; the fixture's free times are only offered while they lie ahead of it.
+	beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: NOW }));
+	afterEach(() => vi.useRealTimers());
 	it.each([
 		"Nu am acces la calendarul cu orele libere, așa că nu pot confirma eu acest interval.",
 		"Din păcate nu pot vedea calendarul.",

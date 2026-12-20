@@ -322,6 +322,9 @@ describe("cancelling in the conversation", () => {
 });
 
 describe("through the engine", () => {
+	// The engine reads the wall clock; the free times above are only offered while they lie ahead of it.
+	beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: NOW }));
+	afterEach(() => vi.useRealTimers());
 	it("keeps the booking context on follow-up turns without asking the model", async () => {
 		const server = await startFakeOpenRouter([{ kind: "text", chunks: ["x"] }]);
 		fake = server;
