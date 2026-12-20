@@ -20,6 +20,7 @@ resources:
   - argocd.yaml
   - headlamp.yaml
   - openbao.yaml
+  - openbao-ci.yaml
   - hub.yaml
   - netdata.yaml
   - changelog.yaml
