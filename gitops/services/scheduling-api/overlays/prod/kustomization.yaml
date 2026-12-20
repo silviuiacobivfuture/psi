@@ -37,9 +37,6 @@ patches:
                   - { name: S3_BUCKET, value: psi-scheduling-prod }
                   # Scopes this instance's `sched_app` objects in the shared OpenFGA store.
                   - { name: OPENFGA_APP_PREFIX, value: "prod-" }
-                  # Real data, people still served by the old app: nothing is sent to anyone until the cut-over,
-                  # when this line is removed (docs/plans/clinic.md, cut-over).
-                  - { name: NOTIFY_DELIVERY, value: hold }
                   # Production mails every real address (dev mails only @psizone.ro: base/deployment.yaml).
                   - { name: NOTIFY_EMAIL_ONLY, value: "" }
                   - { name: AUTHENTIK_CUSTOMERS_GROUP, value: app-clinic-prod-customer }
