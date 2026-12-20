@@ -173,6 +173,8 @@ describe("a new client, made right in the appointment window", () => {
 			await page.locator(".ed-newc input").nth(0).fill("Maria Testescu");
 			await page.locator(".ed-newc input").nth(1).fill("0722 111 222");
 			await page.locator(".ed-newc input").nth(2).fill("Ion Testescu");
+			// A new client says where they heard of the clinic before the save takes them.
+			await field(page, "De unde ați aflat de noi?").selectOption({ label: "Google" });
 			const before = (await live.port.calendar("psizone", "2026-11-17", "2026-11-17")).appointments
 				.length;
 			await page.getByRole("button", { name: "Adaugă programarea" }).click();
@@ -188,6 +190,8 @@ describe("a new client, made right in the appointment window", () => {
 			const made = (await live.port.clients("psizone", "current", "Testescu"))[0];
 			expect(made?.name).toBe("Maria Testescu");
 			expect(made?.phone?.replace(/\s/g, "")).toBe("0722111222");
+			expect(made?.guardian).toBe("Ion Testescu");
+			expect(made?.heardFrom).toEqual({ channel: "google" });
 			expect(day.some((a) => a.clientId === made?.id)).toBe(true);
 			await done();
 		});
