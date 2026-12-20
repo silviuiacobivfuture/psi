@@ -1,0 +1,58 @@
+# The newest dump of every platform database SEB's pieces dump (db-dumps/, nbg1) and the newest mail-store backup
+# (mail-backups/), copied off-site every 6 h, five minutes after the last of those dumps (scripts/dumps-offsite.sh).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: dumps-offsite
+  labels: { app: dumps-offsite }
+  annotations:
+    alerts.psizone.ro/owner: ops@psizone.ro
+spec:
+  schedule: "55 */6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 2400
+      template:
+        metadata:
+          labels: { app: dumps-offsite }
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: copy
+              image: registry.psizone.ro/mirror/docker.io/amazon/aws-cli:2.17.0@sha256:7b7edf789765c22d75e61ad6f307c06950e15357b79ea1749104641ce3a11fec
+              command: ["bash", "/scripts/dumps-offsite.sh"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: HOME, value: /tmp }
+                - { name: AWS_REGION, value: nbg1 }
+                - { name: SOURCE_BUCKET, value: psi-tfstate-dev }
+                - { name: BACKUP_BUCKET, value: psi-backups-prod }
+                - { name: PREFIXES, value: "db-dumps/ mail-backups/" }
+              volumeMounts:
+                - { name: scripts, mountPath: /scripts, readOnly: true }
+                - { name: tmp, mountPath: /tmp }
+                - { name: work, mountPath: /work }
+              resources:
+                requests: { cpu: 20m, memory: 128Mi, ephemeral-storage: 1Gi }
+                limits: { cpu: "1", memory: 512Mi, ephemeral-storage: 8Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: { drop: ["ALL"] }
+                readOnlyRootFilesystem: true
+          volumes:
+            - name: scripts
+              configMap: { name: backup-scripts }
+            - name: tmp
+              emptyDir: { sizeLimit: 64Mi }
+            - name: work
+              emptyDir: { sizeLimit: 8Gi }

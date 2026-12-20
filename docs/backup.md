@@ -29,6 +29,7 @@ COMPLIANCE lock set by mistake could not be lifted by anyone for a year.
 | Client files | `files-replica-{prod,dev}` (ns `backup`): mirror into `<bucket>/files/` | prod hourly :25, dev daily 02:35 | current copy always; a deleted file's last version 30 days | none |
 | OpenBao (every secret: CLINIC_MASTER_KEY, restore keys, DB passwords) | SEB's `openbao-snapshot` (6 h, nbg1) + `openbao-offsite` copies the newest to `psi-backups-prod/openbao/` | every 6 h at :50 | 30 days | 30 days |
 | Kubernetes objects and volumes | SEB's Velero `velero-daily-platform`: every namespace, file-system backup of PVs | every 6 h | 120 h | none (in `psi-tfstate-dev/velero`, nbg1) |
+| Every Postgres database, portable | `pg_dump -Fc`: `gitops/services/backup/db-dumps` (cms, autorizare, openfga, psi-register, convex-psi-flows, clinic and prod account-db, prod scheduling-db) straight into `psi-backups-prod/db-dumps/<namespace>/`; SEB's own dumps (plane, n8n, plunk, affine, authentik, changelog, harbor, novu) and the Stalwart mail backup copied there by `dumps-offsite` (ns `backup`, :55 every 6 h) | every 6 h | 30 days (`db-dumps-30`, `mail-backups-30`) | none |
 | OpenFGA tuples | rebuilt from the store (below); `openfga-db` is a CNPG cluster with WAL + base backups (SEB) | — | — | — |
 
 ## Encryption and keys
@@ -48,7 +49,7 @@ No Prometheus runs on the cluster; SEB's `estate-watch` (every 10 min) posts to 
 newest run fails or a CronJob stops firing. So every backup job exits non-zero on any failure, and
 `backup-freshness` (ns `backup`, :12 and :42) fails when the newest object of a kind is older than its limit:
 prod Convex hourly 2 h, daily 26 h; dev Convex 7 h; prod CNPG base backups 26 h; prod file replica 2 h, dev 26 h;
-OpenBao off-site 8 h. Its last log is the backups' state, one line per check.
+OpenBao off-site 8 h; every database's off-site dump 8 h; the mail backup 26 h. Its last log is the backups' state, one line per check.
 
 ## Restore
 
