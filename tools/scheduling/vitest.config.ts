@@ -9,6 +9,7 @@ export default defineConfig({
 			"apply-org/**/*.test.ts",
 			"derive-offers/**/*.test.ts",
 			"calendar-order/**/*.test.ts",
+			"merge-clients/**/*.test.ts",
 		],
 		minWorkers: 1,
 		maxWorkers: 2,

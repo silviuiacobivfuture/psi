@@ -238,10 +238,10 @@ describe("a callback request (no time chosen)", () => {
 			"/programare",
 			{ ...valid, form: "chat-booking-ab12cd" },
 			{
-				referer: "http://localhost/terapii/neurofeedback",
+				referer: "http://localhost/metode/tms",
 			},
 		);
-		expect(fake.callbacks[0]).toMatchObject({ channel: "guide", page: "/terapii/neurofeedback" });
+		expect(fake.callbacks[0]).toMatchObject({ channel: "guide", page: "/metode/tms" });
 		await post(app, "/programare", valid, { referer: "http://localhost/x?a=b#c" });
 		expect(fake.callbacks[1]?.page).toBe("/x");
 		await post(app, "/programare", valid, { referer: "not a url" });

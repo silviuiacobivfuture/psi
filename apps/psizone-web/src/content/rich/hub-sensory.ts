@@ -108,8 +108,8 @@ export const SENSORY_HUB: RichPage = {
 			h2: { ro: "Cum evaluăm?", en: "How do we assess?" },
 			paras: [
 				{
-					ro: "Programul începe cu o evaluare neurosenzorială și, unde ajută, cu o hartă cerebrală QEEG. Programele sunt personalizate și intră într-un plan multidisciplinar, la care lucrează împreună psihologi, psihopedagogi și terapeuți ocupaționali cu formare specifică.",
-					en: "The programme begins with a neurosensory evaluation and, where it helps, a QEEG brain map. Programmes are personalised and sit inside a multidisciplinary plan, with psychologists, psychopedagogues and occupational therapists with specific training working together.",
+					ro: "Programul începe cu o evaluare neurosenzorială. Programele sunt personalizate și intră într-un plan multidisciplinar, la care lucrează împreună psihologi, psihopedagogi și terapeuți ocupaționali cu formare specifică.",
+					en: "The programme begins with a neurosensory evaluation. Programmes are personalised and sit inside a multidisciplinary plan, with psychologists, psychopedagogues and occupational therapists with specific training working together.",
 				},
 			],
 		},
@@ -147,8 +147,8 @@ export const SENSORY_HUB: RichPage = {
 					en: "A session is a game with rules, not a lesson: paths for walking, climbing or balancing, materials with different textures, movements that give the body clear information. The therapist watches how the child responds and adjusts the intensity, and the child chooses, when they can, what to try.",
 				},
 				{
-					ro: "Integrarea senzorială se completează, după caz, cu neurofeedback, cu terapie ABA și logopedie, cu activități motrice adaptate și cu joc dirijat. Durata și frecvența se stabilesc după evaluare.",
-					en: "Sensory integration is complemented, as the case may be, with neurofeedback, ABA therapy and speech therapy, adapted motor activities and guided play. Duration and frequency are set after the evaluation.",
+					ro: "Integrarea senzorială se completează, după caz, cu terapie ABA și logopedie, cu activități motrice adaptate și cu joc dirijat. Durata și frecvența se stabilesc după evaluare.",
+					en: "Sensory integration is complemented, as the case may be, with ABA therapy and speech therapy, adapted motor activities and guided play. Duration and frequency are set after the evaluation.",
 				},
 			],
 		},
@@ -240,8 +240,8 @@ export const SENSORY_HUB: RichPage = {
 				en: "Does sensory integration replace other therapies?",
 			},
 			a: {
-				ro: "Nu. Se completează cu terapie psihologică, ABA, logopedie, neurofeedback sau activități motrice adaptate, după nevoile copilului.",
-				en: "No. It is combined with psychological therapy, ABA, speech therapy, neurofeedback or adapted motor activities, according to the child's needs.",
+				ro: "Nu. Se completează cu terapie psihologică, ABA, logopedie sau activități motrice adaptate, după nevoile copilului.",
+				en: "No. It is combined with psychological therapy, ABA, speech therapy or adapted motor activities, according to the child's needs.",
 			},
 		},
 		{

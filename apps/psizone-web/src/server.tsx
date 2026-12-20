@@ -18,12 +18,14 @@ import { bookingAccount, guideForRequest } from "./booking-account";
 import { registerBookingRoutes } from "./booking-routes";
 import { bookingDeps } from "./booking-store";
 import { registerCmsRevalidate } from "./cms";
+import { registerCmsPages } from "./cms-page";
 import { registerContentPages } from "./content-routes";
 import { mountControl } from "./control";
 import { ESTATE, SITE } from "./estate";
 import { guideLabels } from "./guide";
 import { guide, guideCounts } from "./guide-client";
 import { at, type Locale } from "./i18n";
+import { registerOldSite } from "./old-site";
 import { pageRegistry, pageResolver } from "./page-context";
 import { ContactPage } from "./pages/contact";
 import { HomePage } from "./pages/home";
@@ -61,6 +63,8 @@ app.get("/sitemap.xml", async (c) =>
 app.get("/healthz", (c) => c.text("ok"));
 // The shared CMS's signed webhook: published prices refresh at once (cms.ts).
 registerCmsRevalidate(app);
+// The old site's addresses still in Google: 301 to their successors, 410 when none (old-site.ts).
+registerOldSite(app);
 
 for (const [locale, prefix] of [
 	["ro", ""],
@@ -148,6 +152,10 @@ for (const [locale, prefix] of [
 		});
 	});
 }
+
+// New pages from the CMS, after every route the site serves itself (cms-page.tsx).
+registerCmsPages(app, "en", "/en");
+registerCmsPages(app, "ro", "");
 
 // The guide reads the site's other pages as the site renders them (an anonymous GET of its own app).
 pageRegistry.connect((path) => app.request(path));

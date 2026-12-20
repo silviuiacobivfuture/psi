@@ -8,8 +8,8 @@ export const TMS: RichPage = {
 		en: "TMS in Galați: transcranial magnetic stimulation",
 	},
 	seoDescription: {
-		ro: "TMS la Psizone, Galați: stimulare magnetică transcraniană, 20–30 de minute pe ședință, protocol stabilit după evaluare psihologică și QEEG. Cum decurge, pentru cine nu este.",
-		en: "TMS at Psizone in Galați: transcranial magnetic stimulation, 20–30 minutes a session, a protocol set after psychological evaluation and QEEG. How it goes, who it is not for.",
+		ro: "TMS la Psizone, Galați: stimulare magnetică transcraniană, 20–30 de minute pe ședință, protocol stabilit după evaluare psihologică. Cum decurge, pentru cine nu este.",
+		en: "TMS at Psizone in Galați: transcranial magnetic stimulation, 20–30 minutes a session, a protocol set after psychological evaluation. How it goes, who it is not for.",
 	},
 	lead: {
 		ro: "TMS folosește impulsuri magnetice scurte, aplicate pe scalp deasupra unei zone a creierului. Nu începe niciodată dintr-o ședință: întâi evaluarea, apoi un protocol stabilit pentru tine. O ședință durează 20–30 de minute.",
@@ -27,8 +27,8 @@ export const TMS: RichPage = {
 					en: "TMS stands for transcranial magnetic stimulation. A device produces focused magnetic pulses and places them on the scalp, above the area we are targeting. No anaesthetic is used and nothing is put into the body. You stay awake and can talk to us throughout.",
 				},
 				{
-					ro: "Impulsurile pot stimula o zonă cu activitate scăzută sau pot reduce activitatea uneia prea active. La noi, TMS nu este o metodă de sine stătătoare: se alege după evaluare și se poate combina cu neurofeedback, EQ-SYNC și psihoterapie de sprijin.",
-					en: "The pulses can stimulate an area with low activity or reduce the activity of one that is too active. With us, TMS is not a stand-alone method: it is chosen after the evaluation and can be combined with neurofeedback, EQ-SYNC and supportive psychotherapy.",
+					ro: "Impulsurile pot stimula o zonă cu activitate scăzută sau pot reduce activitatea uneia prea active. La noi, TMS nu este o metodă de sine stătătoare: se alege după evaluare și se poate combina cu EQ-SYNC și psihoterapie de sprijin.",
+					en: "The pulses can stimulate an area with low activity or reduce the activity of one that is too active. With us, TMS is not a stand-alone method: it is chosen after the evaluation and can be combined with EQ-SYNC and supportive psychotherapy.",
 				},
 				{
 					ro: "Este o metodă pe care o discutăm cu grijă. Dacă nu este potrivită, îți spunem și propunem altceva.",
@@ -42,8 +42,8 @@ export const TMS: RichPage = {
 			h2: { ro: "Cum decurge o ședință TMS?", en: "How does a TMS session go?" },
 			paras: [
 				{
-					ro: "Înainte de prima ședință ai o evaluare psihologică și, unde este cazul, o hartă QEEG. Pe baza lor se stabilește protocolul. Apoi o ședință arată așa:",
-					en: "Before the first session you have a psychological evaluation and, where appropriate, a QEEG map. The protocol is set from them. Then a session looks like this:",
+					ro: "Înainte de prima ședință ai o evaluare psihologică. Pe baza ei se stabilește protocolul. Apoi o ședință arată așa:",
+					en: "Before the first session you have a psychological evaluation. The protocol is set from it. Then a session looks like this:",
 				},
 			],
 			ordered: true,
@@ -75,8 +75,8 @@ export const TMS: RichPage = {
 			},
 			paras: [
 				{
-					ro: "Punctul de plecare este evaluarea psihologică și, unde este cazul, harta QEEG. La reevaluare le comparăm cu situația de atunci. Pe lângă ele, la fiecare ședință te întrebăm cum a fost perioada dintre ședințe: somn, dispoziție, concentrare, energie.",
-					en: "The starting point is the psychological evaluation and, where appropriate, the QEEG map. At re-evaluation we compare them with the situation then. Alongside them, at each session we ask how the time between sessions has been: sleep, mood, concentration, energy.",
+					ro: "Punctul de plecare este evaluarea psihologică. La reevaluare o comparăm cu situația de atunci. Pe lângă ea, la fiecare ședință te întrebăm cum a fost perioada dintre ședințe: somn, dispoziție, concentrare, energie.",
+					en: "The starting point is the psychological evaluation. At re-evaluation we compare it with the situation then. Alongside it, at each session we ask how the time between sessions has been: sleep, mood, concentration, energy.",
 				},
 				{
 					ro: "Îți arătăm ce s-a schimbat și ce nu. Dacă nu vedem nicio mișcare, nu continuăm din inerție: revizuim protocolul sau planul.",
@@ -128,8 +128,8 @@ export const TMS: RichPage = {
 			},
 			paras: [
 				{
-					ro: "O ședință durează 20–30 de minute. Numărul de ședințe este de obicei de 20–30, în funcție de situație. Protocolul se stabilește după evaluarea psihologică și QEEG, iar ritmul în care vii îți este spus la început.",
-					en: "A session lasts 20 to 30 minutes. The number of sessions is usually 20 to 30, depending on the situation. The protocol is set after the psychological evaluation and QEEG, and the pace at which you come is told to you at the start.",
+					ro: "O ședință durează 20–30 de minute. Numărul de ședințe este de obicei de 20–30, în funcție de situație. Protocolul se stabilește după evaluarea psihologică, iar ritmul în care vii îți este spus la început.",
+					en: "A session lasts 20 to 30 minutes. The number of sessions is usually 20 to 30, depending on the situation. The protocol is set after the psychological evaluation, and the pace at which you come is told to you at the start.",
 				},
 				{
 					ro: "Aceste cifre sunt un ordin de mărime, nu o promisiune. Planul tău poate arăta altfel.",
@@ -146,8 +146,8 @@ export const TMS: RichPage = {
 			},
 			paras: [
 				{
-					ro: "Pentru că aceeași etichetă, de exemplu „depresie”, poate însemna lucruri diferite la oameni diferiți. Evaluarea psihologică ne spune ce se întâmplă la tine, iar harta QEEG, unde o facem, ne dă un reper măsurat. Fără ele nu am ști unde să stimulăm și cum să vedem, mai târziu, dacă ceva s-a mișcat.",
-					en: "Because the same label, for example “depression”, can mean different things in different people. The psychological evaluation tells us what is happening for you, and the QEEG map, where we do one, gives us a measured reference. Without them we would not know where to stimulate and how to see, later, whether anything has moved.",
+					ro: "Pentru că aceeași etichetă, de exemplu „depresie”, poate însemna lucruri diferite la oameni diferiți. Evaluarea psihologică ne spune ce se întâmplă la tine. Fără ea nu am ști unde să stimulăm și cum să vedem, mai târziu, dacă ceva s-a mișcat.",
+					en: "Because the same label, for example “depression”, can mean different things in different people. The psychological evaluation tells us what is happening for you. Without it we would not know where to stimulate and how to see, later, whether anything has moved.",
 				},
 				{
 					ro: "Tot atunci vorbim despre ce ai încercat până acum, despre ce te sprijină acasă și despre ce te îngrijorează în legătură cu metoda. Poți pleca de la evaluare fără să începi nimic: decizia este a ta.",
@@ -206,8 +206,8 @@ export const TMS: RichPage = {
 				en: "Can I come straight to TMS without an evaluation?",
 			},
 			a: {
-				ro: "Nu. Protocolul se stabilește după evaluarea psihologică și, unde este cazul, după harta QEEG.",
-				en: "No. The protocol is set after the psychological evaluation and, where appropriate, the QEEG map.",
+				ro: "Nu. Protocolul se stabilește după evaluarea psihologică.",
+				en: "No. The protocol is set after the psychological evaluation.",
 			},
 		},
 		{
@@ -230,14 +230,13 @@ export const TMS: RichPage = {
 		{
 			q: { ro: "Se poate combina cu alte metode?", en: "Can it be combined with other methods?" },
 			a: {
-				ro: "Da. La noi se combină cu neurofeedback, cu EQ-SYNC și cu psihoterapie de sprijin, în același plan.",
-				en: "Yes. With us it is combined with neurofeedback, EQ-SYNC and supportive psychotherapy, in the same plan.",
+				ro: "Da. La noi se combină cu EQ-SYNC și cu psihoterapie de sprijin, în același plan.",
+				en: "Yes. With us it is combined with EQ-SYNC and supportive psychotherapy, in the same plan.",
 			},
 		},
 	],
 	links: [
-		{ label: { ro: "Evaluare și QEEG", en: "Evaluation and QEEG" }, href: "/metode/evaluare-qeeg" },
-		{ label: { ro: "Neurofeedback", en: "Neurofeedback" }, href: "/metode/neurofeedback" },
+		{ label: { ro: "Evaluare", en: "Evaluation" }, href: "/metode/evaluare" },
 		{
 			label: { ro: "Anxietate și depresie la adulți", en: "Anxiety and depression in adults" },
 			href: "/adulti/anxietate-depresie",

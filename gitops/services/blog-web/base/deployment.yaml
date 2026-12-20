@@ -59,6 +59,8 @@ spec:
             - { name: NODE_ENV, value: production }
             # The public site: published articles only; a draft link is 404 (packages/content origins.ts).
             - { name: SITE_ENV, value: production }
+            # Search engines may index this site: robots.txt allows and names the sitemap, no noindex header (packages/ui robots.ts).
+            - { name: PSI_ALLOW_INDEXING, value: "true" }
             - { name: PSIZONE_URL, value: "https://psizone.ro" }
             - { name: HEMISYNC_URL, value: "https://hemisync.psizone.ro" }
             - { name: BLOG_URL, value: "https://blog.psizone.ro" }

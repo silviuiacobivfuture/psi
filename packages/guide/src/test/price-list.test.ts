@@ -137,7 +137,7 @@ describe("a price question on Psizone: the published prices, exactly, and the bo
 		await store.ingest([
 			...SEED,
 			entry("cms.of.1.ro", "Logopedie", 130),
-			entry("cms.of.2.ro", "Neurofeedback", 200),
+			entry("cms.of.2.ro", "Psihoterapie", 200),
 		]);
 		const fake = await startFakeOpenRouter(
 			[
@@ -146,7 +146,7 @@ describe("a price question on Psizone: the published prices, exactly, and the bo
 				{
 					kind: "text",
 					chunks: [
-						"Iată prețurile publicate, pe ședință: Logopedie 130 RON [1], Neurofeedback 200 RON [2]. Lista e pe pagina Servicii și prețuri. Dacă vrei, începem programarea aici.",
+						"Iată prețurile publicate, pe ședință: Logopedie 130 RON [1], Psihoterapie 200 RON [2]. Lista e pe pagina Servicii și prețuri. Dacă vrei, începem programarea aici.",
 					],
 				},
 			],

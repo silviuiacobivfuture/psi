@@ -7,8 +7,6 @@ import type { Localised } from "./localised";
  */
 export const ROOMS: ReadonlyArray<Localised> = [
 	{ ro: "Cabinete de psihoterapie", en: "Psychotherapy rooms" },
-	{ ro: "Cabinete de neurofeedback", en: "Neurofeedback rooms" },
-	{ ro: "Cabinet de mapping cerebral (QEEG)", en: "A brain-mapping (QEEG) room" },
 	{
 		ro: "Cabinet de TMS (stimulare magnetică transcraniană)",
 		en: "A TMS (transcranial magnetic stimulation) room",
@@ -23,7 +21,7 @@ export const ROOMS: ReadonlyArray<Localised> = [
 	{ ro: "Un cabinet de reeducare fizică și masaj", en: "A physical re-education and massage room" },
 ];
 
-/** The two photographs of the rooms, from the old site, with their words. */
+/** The photograph of the rooms, from the old site, with its words. */
 export const ROOM_PHOTOS: ReadonlyArray<{
 	file: string;
 	width: number;
@@ -37,15 +35,6 @@ export const ROOM_PHOTOS: ReadonlyArray<{
 		alt: {
 			ro: "Camera de stimulare polisenzorială: pe pereți se proiectează un apus pe mare, iar în fața lor cineva stă cu brațele ridicate.",
 			en: "The multisensory stimulation room: a sunset over the sea is projected on the walls, and in front of it someone stands with their arms raised.",
-		},
-	},
-	{
-		file: "neurofeedback-room",
-		width: 1178,
-		height: 872,
-		alt: {
-			ro: "Un cabinet de neurofeedback: un copil cu căști în fața unui monitor, iar un specialist urmărește înregistrarea pe laptop.",
-			en: "A neurofeedback room: a child with headphones in front of a monitor while a specialist follows the recording on a laptop.",
 		},
 	},
 ];

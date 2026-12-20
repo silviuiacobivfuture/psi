@@ -10,6 +10,7 @@ import {
 } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { account, accountGroups } from "../account";
+import { cmsMenu } from "../cms";
 import { HUBS } from "../content/hubs";
 import { METHODS } from "../content/methods";
 import { RACE_ME_UP } from "../content/race-me-up";
@@ -39,6 +40,15 @@ export function Header({
 	const copy = guideCopy(locale);
 	const b = base(locale);
 	const hub = (id: string) => HUBS.find((h) => h.id === id);
+	// The CMS's pages the clinic put in a menu group ("Pagini" → „Arată în meniu”), after the group's own.
+	const cms = (group: "children" | "teens_adults" | "methods" | "centre") =>
+		cmsMenu(locale)
+			.filter((p) => p.menu?.group === group)
+			.map((p) => ({
+				label: p.menu?.label ?? p.title,
+				href: `${b}${p.path}`,
+				...(p.lead === "" ? {} : { hint: p.lead }),
+			}));
 	const hubItem = (id: string) => {
 		const h = hub(id);
 		return h ? [{ label: h.title(o), href: `${b}${h.path}`, hint: h.text(o) }] : [];
@@ -51,6 +61,7 @@ export function Header({
 				...hubItem("adhd"),
 				...hubItem("sensory"),
 				...hubItem("speech"),
+				...cms("children"),
 			],
 		},
 		{
@@ -61,6 +72,7 @@ export function Header({
 				...hubItem("couple"),
 				...hubItem("stroke"),
 				...hubItem("oncology"),
+				...cms("teens_adults"),
 			],
 		},
 		{
@@ -80,6 +92,7 @@ export function Header({
 					href: `${b}${RACE_ME_UP.path}`,
 					hint: RACE_ME_UP.lead[locale],
 				},
+				...cms("methods"),
 			],
 		},
 		{
@@ -93,6 +106,7 @@ export function Header({
 				{ label: m.nav_story({}, o), href: `${b}/povestea` },
 				{ label: m.nav_team({}, o), href: `${b}/echipa` },
 				{ label: m.cta_book({}, o), href: `${b}/contact` },
+				...cms("centre"),
 			],
 		},
 		...accountGroups(locale),

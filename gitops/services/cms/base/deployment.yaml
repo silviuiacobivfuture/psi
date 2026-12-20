@@ -90,6 +90,8 @@ spec:
             - secretRef: { name: cms-scheduling, optional: true }
           env:
             - { name: SERVER_URL, value: "https://cms.psizone.ro" }
+            # The public site, for "Pagini"'s „Vezi pe site” (packages/content origins.ts).
+            - { name: PSIZONE_URL, value: "https://psizone.ro" }
             - { name: OIDC_ISSUER, value: "https://auth.psizone.ro/application/o/cms/" }
             # How long a sign-in lasts after its last use: the estate's SESSION_LIFETIME, put here by
             # the overlay from the whitelabel ConfigMap (estate/identity.yaml). The token left here

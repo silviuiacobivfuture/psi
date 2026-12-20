@@ -1,4 +1,5 @@
 import { ROOM_CATEGORIES } from "@psi/scheduling/clinic";
+import { HEARD_FROM, HEARD_FROM_DETAIL_MAX, PROMO_CODE_MAX } from "@psi/scheduling-sdk/contract";
 import { STATUSES } from "@psi/ui/admin";
 import { z } from "zod";
 
@@ -75,6 +76,20 @@ export const ServiceSchema = z.object({
 });
 export type Service = z.infer<typeof ServiceSchema>;
 
+/** Where a client heard of the clinic: a channel, and for `other` the client's own words. */
+export const HeardFromSchema = z.object({
+	channel: z.enum(HEARD_FROM),
+	detail: z.string().trim().min(1).max(HEARD_FROM_DETAIL_MAX).optional(),
+});
+export type HeardFrom = z.infer<typeof HeardFromSchema>;
+/** A promotional code as said on the phone, kept upper-case. */
+export const PromoCodeSchema = z
+	.string()
+	.trim()
+	.min(1)
+	.max(PROMO_CODE_MAX)
+	.transform((c) => c.toUpperCase());
+
 export const ClientSchema = z.object({
 	id: z.string(),
 	name: z.string(),
@@ -86,6 +101,9 @@ export const ClientSchema = z.object({
 	practitionerId: z.string().nullable(),
 	/** The year they were born, when it was recorded. */
 	birthYear: z.number().int().optional(),
+	/** Where they heard of the clinic and the code they said; absent when never recorded. */
+	heardFrom: HeardFromSchema.optional(),
+	promoCode: z.string().optional(),
 });
 export type Client = z.infer<typeof ClientSchema>;
 
@@ -139,6 +157,8 @@ export const NewClientSchema = z.object({
 	guardian: z.string().trim().max(120).nullable(),
 	email: z.string().trim().max(200).nullable().optional(),
 	birthYear: z.number().int().min(1900).max(2100).optional(),
+	heardFrom: HeardFromSchema.optional(),
+	promoCode: PromoCodeSchema.optional(),
 });
 export type NewClient = z.infer<typeof NewClientSchema>;
 

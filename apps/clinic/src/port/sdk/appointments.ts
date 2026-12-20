@@ -279,6 +279,8 @@ export function appointmentsGroup(sdk: SdkContext) {
 								}),
 						...(input.guardian === null ? {} : { guardian: { name: input.guardian } }),
 						...(input.birthYear === undefined ? {} : { birthYear: input.birthYear }),
+						...(input.heardFrom === undefined ? {} : { heardFrom: input.heardFrom }),
+						...(input.promoCode === undefined ? {} : { promoCode: input.promoCode }),
 					}),
 				),
 			),

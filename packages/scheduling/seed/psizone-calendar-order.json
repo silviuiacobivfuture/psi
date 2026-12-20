@@ -1,6 +1,6 @@
 {
 	"app": "psizone",
-	"calendars": [{ "name": "Grup", "kind": "practitioner" }],
+	"calendars": [],
 	"team": [
 		"Neuro 1",
 		"Neuro 2",
@@ -9,7 +9,7 @@
 		"Pavel Irina",
 		"Năfureanu Nicoleta",
 		"Hâncu Nicoleta",
-		"Grup",
+		"GRUP / HEMY",
 		"Gheorghița Georgiana",
 		"Mușat Iuliana",
 		"Drăgan Cătălina",

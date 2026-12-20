@@ -38,15 +38,15 @@ export const VISIT_STEPS: ReadonlyArray<VisitStep> = [
 	{
 		title: { ro: "Evaluarea", en: "The evaluation" },
 		text: {
-			ro: "Discutăm, observăm și, unde ajută, facem o hartă cerebrală QEEG.",
-			en: "We talk, we observe and, where it helps, we make a QEEG brain map.",
+			ro: "Discutăm și observăm.",
+			en: "We talk and we observe.",
 		},
 	},
 	{
 		title: { ro: "Un singur plan", en: "One plan" },
 		text: {
-			ro: "Facem un singur plan, cu specialiștii potriviți: psihoterapie, ABA, logopedie, neurofeedback.",
-			en: "We make one plan, with the right specialists: psychotherapy, ABA, speech therapy, neurofeedback.",
+			ro: "Facem un singur plan, cu specialiștii potriviți: psihoterapie, ABA, logopedie.",
+			en: "We make one plan, with the right specialists: psychotherapy, ABA, speech therapy.",
 		},
 	},
 	{

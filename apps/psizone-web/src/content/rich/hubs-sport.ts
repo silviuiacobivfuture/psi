@@ -67,7 +67,6 @@ const SPORT_RO: HubSide = {
 				"Antrenamentul atenției și al controlului mental.",
 				"Vizualizarea și scenariile de performanță: cum arată startul, cum reacționezi la imprevizibil.",
 				"Tehnici de respirație și de reglare emoțională dinaintea concursurilor.",
-				"Neurofeedback, un antrenament în care urmărești pe ecran activitatea creierului și exersezi calmul și atenția.",
 				"EQ-SYNC, un program de relaxare ghidată prin sunet. Nu este un tratament medical.",
 				"Teste standardizate și simulatoare de performanță, pentru măsurare și exercițiu.",
 			],
@@ -108,10 +107,6 @@ const SPORT_RO: HubSide = {
 		[
 			"Ce rezultate pot aștepta?",
 			"Nu promitem rezultate sportive. Lucrăm la ce ține de partea mentală și o urmărim cu obiective pe care le vezi: cum arată startul, cât de repede te aduni după o greșeală.",
-		],
-		[
-			"Ce este neurofeedback-ul în sport?",
-			"Un antrenament în care vezi pe ecran activitatea creierului tău și exersezi calmul și atenția. Este una dintre metodele pe care le putem include, după evaluare.",
 		],
 		[
 			"Lucrați și cu piloți de automobilism?",
@@ -178,7 +173,6 @@ const SPORT_EN: HubSide = {
 				"Attention and mental control training.",
 				"Visualisation and performance scenarios: what the start looks like, how you react to the unexpected.",
 				"Breathing and emotional regulation techniques before competitions.",
-				"Neurofeedback, a training in which you watch your brain activity on a screen and practise calm and attention.",
 				"EQ-SYNC, a guided relaxation programme using sound. It is not a medical treatment.",
 				"Standardised tests and performance simulators, for measuring and for practice.",
 			],
@@ -221,10 +215,6 @@ const SPORT_EN: HubSide = {
 			"We do not promise sporting results. We work on the mental side and follow it with goals you can see: what the start looks like, how quickly you collect yourself after a mistake.",
 		],
 		[
-			"What is neurofeedback in sport?",
-			"A training in which you see your own brain activity on a screen and practise calm and attention. It is one of the methods we can include, after the evaluation.",
-		],
-		[
 			"Do you work with racing drivers?",
 			"Yes. We have worked with drivers, and we use a simulator and EEG in mental preparation. The programme for young drivers has its own page.",
 		],
@@ -234,7 +224,6 @@ const SPORT_EN: HubSide = {
 };
 
 export const SPORT: RichPage = buildHub(SPORT_RO, SPORT_EN, [
-	["/metode/neurofeedback", "Neurofeedback", "Neurofeedback"],
 	["/metode/psihoterapie", "Psihoterapia la Psizone", "Psychotherapy at Psizone"],
 	["/metode/eq-sync", "EQ-SYNC, programul de sunet", "EQ-SYNC, the sound programme"],
 	["/programe/race-me-up", "Programul Race Me Up", "The Race Me Up programme"],

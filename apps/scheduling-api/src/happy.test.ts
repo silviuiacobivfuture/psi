@@ -358,6 +358,7 @@ const OWN: Record<
 		olga(w, "POST", "/clients", { name: "Client Three", contact: { email: "three@example.test" } }),
 	"clients.get": (w) => olga(w, "GET", `/clients/${w.ids.c1}`),
 	"clients.update": (w) => olga(w, "PATCH", `/clients/${w.ids.c1}`, { name: "Client One B" }),
+	"clients.sources": (w) => olga(w, "GET", `/client-sources${REPORT_RANGE}`),
 	"clients.assign": (w) =>
 		olga(w, "PUT", `/clients/${w.ids.c1}/treating`, {
 			treating: [w.ids.dora, w.ids.elena],

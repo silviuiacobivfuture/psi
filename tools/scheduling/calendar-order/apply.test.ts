@@ -10,7 +10,7 @@ import { parseOrderSeed } from "./plan";
  * after promotion, on live): the Grup calendar made once, the order saved once, journaled as the service journals a
  * save; a dry run writes nothing, a second run writes nothing, an order the clinic arranged is never overwritten.
  */
-const SEED = parseOrderSeed(
+const CLINIC = parseOrderSeed(
 	JSON.parse(
 		readFileSync(
 			createRequire(import.meta.url).resolve("@psi/scheduling/seed/psizone-calendar-order.json"),
@@ -18,6 +18,12 @@ const SEED = parseOrderSeed(
 		),
 	),
 );
+/** The clinic's order with a calendar the store lacks ("Grup"): the case that makes one. */
+const SEED = parseOrderSeed({
+	...CLINIC,
+	team: CLINIC.team.map((t) => (t === "GRUP / HEMY" ? "Grup" : t)),
+	calendars: [{ name: "Grup", kind: "practitioner" }],
+});
 const A = "/v1/apps/psizone";
 let w: Populated;
 beforeEach(async () => {

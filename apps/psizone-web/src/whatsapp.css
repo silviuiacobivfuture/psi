@@ -1,0 +1,34 @@
+/*
+ * The WhatsApp button (sections/whatsapp.tsx): bottom right, standing on the Compass's capsule
+ * (64px on its foot offset) with 16px of air, so the capsule and its booking entries stay clear.
+ * Below the Compass (z-index 55): its open sheet and scrim cover the button, never the reverse.
+ */
+.pz-whatsapp {
+	position: fixed;
+	right: max(16px, env(safe-area-inset-right));
+	bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px + 16px);
+	z-index: 50;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: var(--radius-pill);
+	background: var(--accent);
+	color: var(--on-accent);
+	box-shadow: var(--shadow-float);
+}
+.pz-whatsapp:hover {
+	opacity: 0.9;
+}
+.pz-whatsapp:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 3px;
+}
+@media (max-width: 640px) {
+	.pz-whatsapp {
+		width: 52px;
+		height: 52px;
+		bottom: calc(max(10px, env(safe-area-inset-bottom)) + 64px + 12px);
+	}
+}

@@ -1,5 +1,6 @@
 import { Button, HubCard, type Hue, Prose } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
+import { cmsRich } from "../cms-page";
 import { HUBS } from "../content/hubs";
 import { METHODS, type Method } from "../content/methods";
 import { RICH_METHODS } from "../content/rich";
@@ -76,14 +77,15 @@ export function MethodPage(props: Props & { method: Method }): JSX.Element {
 	const o = at(locale);
 	const b = base(locale);
 	const hubs = HUBS.filter((h) => method.hubs.includes(h.id));
-	const rich = RICH_METHODS[method.id];
+	const cms = cmsRich(method.path, locale);
+	const rich = cms?.page ?? RICH_METHODS[method.id];
 	return (
 		<PageShell
 			{...props}
 			path={method.path}
 			back={{ label: m.nav_all_methods({}, o), href: `${b}/metode` }}
 			eyebrow={method.own ? m.method_own_eyebrow({}, o) : m.method_eyebrow({}, o)}
-			title={method.name[locale]}
+			title={cms?.title ?? method.name[locale]}
 			lead={rich ? rich.lead[locale] : method.lead[locale]}
 			badge={method.own ? m.draft_badge({}, o) : m.hub_review_badge({}, o)}
 			{...(rich

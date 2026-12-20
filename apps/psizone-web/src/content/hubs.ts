@@ -52,7 +52,7 @@ export const HUBS: ReadonlyArray<Hub> = [
 		eyebrow: (o) => m.hub_adhd_eyebrow({}, o),
 		title: (o) => m.hub_adhd_title({}, o),
 		text: (o) => m.hub_adhd_text({}, o),
-		spokes: [(o) => m.spoke_adhd_1({}, o), (o) => m.spoke_adhd_2({}, o)],
+		spokes: [(o) => m.spoke_adhd_1({}, o)],
 		hue: 2,
 	},
 	{

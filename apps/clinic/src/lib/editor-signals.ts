@@ -28,6 +28,10 @@ export const EditorSchema = z.object({
 	nName: z.string().max(120),
 	nPhone: z.string().max(40),
 	nGuardian: z.string().max(120),
+	/** A new client's source (a channel, empty while none is chosen), the free line of "something else", the code. */
+	nSrc: z.string().max(20).default(""),
+	nSrcOther: z.string().max(120).default(""),
+	nPromo: z.string().max(40).default(""),
 	/** The weekly series the appointment being edited belongs to (empty: none), and how many of it a change reaches. */
 	series: z.string().max(40).default(""),
 	scope: z.enum(["this", "following", "all"]).default("this"),

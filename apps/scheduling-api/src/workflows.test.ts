@@ -320,10 +320,14 @@ describe("roster and leave", () => {
 			400,
 		);
 		await owner("POST", `/leave/${w.ids.leave}/decision`, { decision: "approved" });
-		const days = (await owner("GET", "/roster?from=2026-12-01&to=2026-12-03")).json.items as {
-			date: string;
-			kind: string;
-		}[];
+		// The roster also shows the days Program gives everyone else (roster-program.test.ts): only Dora's here.
+		const days = (
+			(await owner("GET", "/roster?from=2026-12-01&to=2026-12-03")).json.items as {
+				personId: string;
+				date: string;
+				kind: string;
+			}[]
+		).filter((d) => d.personId === w.ids.dora);
 		expect(days.map((d) => `${d.date}:${d.kind}`)).toEqual([
 			"2026-12-01:leave_co",
 			"2026-12-02:leave_co",
@@ -336,10 +340,14 @@ describe("roster and leave", () => {
 		expect(
 			(await owner("POST", `/leave/${w.ids.leave}/decision`, { decision: "approved" })).status,
 		).toBe(409);
+		// Nothing set by hand and no leave: only what Program gives shows, never a leave day.
 		expect(
-			((await owner("GET", "/roster?from=2026-12-01&to=2026-12-03")).json.items as unknown[])
-				.length,
-		).toBe(0);
+			(
+				(await owner("GET", "/roster?from=2026-12-01&to=2026-12-03")).json.items as {
+					kind: string;
+				}[]
+			).filter((d) => d.kind !== "work"),
+		).toEqual([]);
 	});
 
 	it("refuses leave that ends before it starts or lasts over 62 days; a roster day is replaced, not duplicated", async () => {
@@ -368,10 +376,14 @@ describe("roster and leave", () => {
 		expect(
 			(
 				(await owner("GET", "/roster?from=2026-11-17&to=2026-11-17")).json.items as {
+					personId: string;
 					kind: string;
+					start?: number;
 				}[]
-			).map((d) => d.kind),
-		).toEqual(["work"]);
+			)
+				.filter((d) => d.personId === w.ids.dora)
+				.map((d) => `${d.kind}:${d.start}`),
+		).toEqual(["work:600"]);
 	});
 
 	it("a volunteer sees the roster and cannot edit it", async () => {

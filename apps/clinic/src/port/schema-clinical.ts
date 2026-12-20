@@ -6,7 +6,7 @@ import {
 } from "@psi/scheduling/clinic";
 import { FILE_TYPES as CONTRACT_FILE_TYPES, NOTE_MAX_CHARS } from "@psi/scheduling-sdk/contract";
 import { z } from "zod";
-import { IsoDateSchema } from "./schema";
+import { HeardFromSchema, IsoDateSchema, PromoCodeSchema } from "./schema";
 
 /**
  * What a client page keeps besides the client: notes, blacklist entries, records (filled forms) and files. The form
@@ -185,6 +185,9 @@ export const ClientPatchSchema = z
 		guardian: z.string().trim().max(120).nullable(),
 		email: z.string().trim().max(200).nullable(),
 		note: z.string().max(20_000),
+		/** `null` empties it. */
+		heardFrom: HeardFromSchema.nullable(),
+		promoCode: PromoCodeSchema.nullable(),
 	})
 	.partial();
 export type ClientPatch = z.infer<typeof ClientPatchSchema>;

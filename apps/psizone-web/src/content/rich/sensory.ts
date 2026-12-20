@@ -52,8 +52,8 @@ export const SENSORY: RichPage = {
 			},
 			paras: [
 				{
-					ro: "Începem cu o evaluare, nu cu echipamentele. Centrul face evaluări neurosenzoriale și, unde ajută, QEEG, adică o hartă a activității electrice a creierului. Pașii exacți ai unei evaluări depind de copil, dar ne uităm la cum procesează simțurile, cum se autoreglează și cum participă la activitățile zilei.",
-					en: "We begin with an evaluation, not with the equipment. The centre carries out neurosensory evaluations and, where it helps, QEEG, a map of the brain's electrical activity. The exact steps of an evaluation depend on the child, but we look at how they process the senses, how they regulate themselves and how they take part in the day's activities.",
+					ro: "Începem cu o evaluare, nu cu echipamentele. Centrul face evaluări neurosenzoriale. Pașii exacți ai unei evaluări depind de copil, dar ne uităm la cum procesează simțurile, cum se autoreglează și cum participă la activitățile zilei.",
+					en: "We begin with an evaluation, not with the equipment. The centre carries out neurosensory evaluations. The exact steps of an evaluation depend on the child, but we look at how they process the senses, how they regulate themselves and how they take part in the day's activities.",
 				},
 				{
 					ro: "După evaluare se stabilește un program personalizat. În sală se folosesc, după nevoie, plăci vibratoare, perne instabile, trasee motorii, hamace senzoriale, tuburi luminoase și mingi de echilibru. Nu descriem o ședință-tip, pentru că nu există una: alegerea activităților pornește de la ce a arătat evaluarea.",
@@ -66,8 +66,8 @@ export const SENSORY: RichPage = {
 					en: "A conversation with the parents and a review of existing documents.",
 				},
 				{
-					ro: "Evaluarea neurosenzorială a copilului, uneori și QEEG.",
-					en: "The child's neurosensory evaluation, sometimes with QEEG.",
+					ro: "Evaluarea neurosenzorială a copilului.",
+					en: "The child's neurosensory evaluation.",
 				},
 				{
 					ro: "Un program personalizat, în planul echipei.",
@@ -93,8 +93,8 @@ export const SENSORY: RichPage = {
 					en: "The starting evaluation is the reference. Goals are phrased in behaviours you can observe: how the child reacts to noise or touch, how well they regulate themselves, how they take part in activities. At re-evaluation we compare with the starting point and show you what has changed.",
 				},
 				{
-					ro: "Dacă am folosit QEEG, harta de la început poate fi comparată cu una ulterioară, ca parte din imaginea de ansamblu, nu ca singură dovadă. Contează la fel de mult ce observi tu acasă: dacă dimineața cu îmbrăcatul, spălatul pe dinți sau drumul spre școală se desfășoară altfel decât înainte.",
-					en: "If we used QEEG, the map from the start can be compared with a later one, as part of the overall picture rather than as the only proof. What you notice at home matters just as much: whether the morning routine of dressing, brushing teeth or going to school unfolds differently from before.",
+					ro: "Contează la fel de mult ce observi tu acasă: dacă dimineața cu îmbrăcatul, spălatul pe dinți sau drumul spre școală se desfășoară altfel decât înainte.",
+					en: "What you notice at home matters just as much: whether the morning routine of dressing, brushing teeth or going to school unfolds differently from before.",
 				},
 			],
 		},
@@ -149,8 +149,8 @@ export const SENSORY: RichPage = {
 			h2: { ro: "Unde se desfășoară?", en: "Where does it take place?" },
 			paras: [
 				{
-					ro: "În centrul nostru din Galați, în sala de integrare polisenzorială și neurosenzorială. Se leagă de restul planului: logopedie, ABA, psihoterapie sau neurofeedback, dacă evaluarea arată că ajută. Pe pagina despre integrarea senzorială la copii găsești mai multe despre semnele la care să fii atent.",
-					en: "In our centre in Galați, in the polysensory and neurosensory integration room. It connects to the rest of the plan: speech therapy, ABA, psychotherapy or neurofeedback, if the evaluation shows it helps. On the page about sensory integration in children you will find more about the signs to look out for.",
+					ro: "În centrul nostru din Galați, în sala de integrare polisenzorială și neurosenzorială. Se leagă de restul planului: logopedie, ABA sau psihoterapie, dacă evaluarea arată că ajută. Pe pagina despre integrarea senzorială la copii găsești mai multe despre semnele la care să fii atent.",
+					en: "In our centre in Galați, in the polysensory and neurosensory integration room. It connects to the rest of the plan: speech therapy, ABA or psychotherapy, if the evaluation shows it helps. On the page about sensory integration in children you will find more about the signs to look out for.",
 				},
 			],
 		},
@@ -178,13 +178,6 @@ export const SENSORY: RichPage = {
 			a: {
 				ro: "Nu. Se adresează și copiilor cu ADHD, cu întârziere în dezvoltare, cu dificultăți de autoreglare sau de procesare senzorială, cu probleme de învățare sau de limbaj.",
 				en: "No. It is also for children with ADHD, developmental delay, difficulties with self-regulation or sensory processing, and learning or language problems.",
-			},
-		},
-		{
-			q: { ro: "Este nevoie de QEEG?", en: "Is QEEG needed?" },
-			a: {
-				ro: "Nu mereu. Centrul face evaluări neurosenzoriale și, unde ajută, QEEG. Hotărâm la evaluare ce are sens pentru copilul tău.",
-				en: "Not always. The centre carries out neurosensory evaluations and, where it helps, QEEG. We decide at the evaluation what makes sense for your child.",
 			},
 		},
 		{
@@ -217,7 +210,7 @@ export const SENSORY: RichPage = {
 			label: { ro: "Integrare senzorială la copii", en: "Sensory integration in children" },
 			href: "/copii/integrare-senzoriala",
 		},
-		{ label: { ro: "Evaluare și QEEG", en: "Evaluation and QEEG" }, href: "/metode/evaluare-qeeg" },
+		{ label: { ro: "Evaluare", en: "Evaluation" }, href: "/metode/evaluare" },
 		{ label: { ro: "ABA", en: "ABA" }, href: "/metode/aba" },
 		{ label: { ro: "Logopedie", en: "Speech therapy" }, href: "/metode/logopedie" },
 		{ label: { ro: "ADHD la copii", en: "ADHD in children" }, href: "/copii/adhd" },

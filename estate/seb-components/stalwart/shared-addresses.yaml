@@ -1,0 +1,73 @@
+# psi's shared addresses (contact@psizone.ro): shared-addresses.sh says what it does and why a Group
+# account; shared-addresses.json is the declaration. Every fifteen minutes, so a change in git is
+# live within a quarter of an hour of its sync, and a hand change on the server is put back. Run it
+# now:
+#   kubectl -n stalwart create job --from=cronjob/stalwart-shared-addresses stalwart-shared-addresses-now
+# Reads and writes only the server's management API, with the recovery admin SEB's piece already
+# holds (Secret stalwart-admin); no Kubernetes API, no new secret.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: stalwart-shared-addresses
+  annotations:
+    alerts/owner: WLOPSEMAIL
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 300
+  jobTemplate:
+    spec:
+      # Each finished Job (and its pod) goes 7 days after it ends, as SEB's (cronjob-ttl_test.sh).
+      ttlSecondsAfterFinished: 604800
+      backoffLimit: 1
+      activeDeadlineSeconds: 120
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: stalwart-shared-addresses }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile: { type: RuntimeDefault }
+          volumes:
+            - name: work
+              emptyDir: { sizeLimit: 4Mi }
+            - name: script
+              configMap: { name: stalwart-shared-addresses }
+            - name: admin
+              secret:
+                secretName: stalwart-admin
+                items:
+                  - { key: STALWART_USER, path: STALWART_USER }
+                  - { key: STALWART_PASSWORD, path: STALWART_PASSWORD }
+          containers:
+            - name: reconcile
+              # SEB's stalwart-admins image (bash, curl, jq), from psi's Harbor mirror by digest.
+              image: registry.psizone.ro/mirror/docker.io/alpine/k8s:1.30.3@sha256:12d9fc5d5e9467c7d932a18015ddfe48bdf2e02dd5677507f155ac05fdd63b73
+              command: ["bash", "/scripts/shared-addresses.sh"]
+              env:
+                - { name: STALWART_URL, value: "http://stalwart:8080" }
+                - { name: DECLARED, value: /scripts/shared-addresses.json }
+                - { name: SECRETS_DIR, value: /secrets }
+                - { name: WORK, value: /work }
+                - name: MAILBOX_DOMAIN
+                  valueFrom: { configMapKeyRef: { name: stalwart-settings, key: MAILBOX_DOMAIN } }
+              volumeMounts:
+                - { name: work, mountPath: /work }
+                - { name: script, mountPath: /scripts, readOnly: true }
+                - { name: admin, mountPath: /secrets, readOnly: true }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                capabilities: { drop: ["ALL"] }
+                seccompProfile: { type: RuntimeDefault }
+              resources:
+                requests: { cpu: 10m, memory: 32Mi }
+                limits: { cpu: 200m, memory: 128Mi }

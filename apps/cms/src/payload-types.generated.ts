@@ -71,6 +71,7 @@ export interface Config {
     'knowledge-entries': KnowledgeEntry;
     'knowledge-sources': KnowledgeSource;
     offerings: Offering;
+    pages: Page;
     people: Person;
     media: Media;
     'review-events': ReviewEvent;
@@ -88,6 +89,7 @@ export interface Config {
     'knowledge-entries': KnowledgeEntriesSelect<false> | KnowledgeEntriesSelect<true>;
     'knowledge-sources': KnowledgeSourcesSelect<false> | KnowledgeSourcesSelect<true>;
     offerings: OfferingsSelect<false> | OfferingsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'review-events': ReviewEventsSelect<false> | ReviewEventsSelect<true>;
@@ -147,7 +149,7 @@ export interface Article {
   id: number;
   title: string;
   /**
-   * Answers the headline, in 60 words at most.
+   * Answers the headline, in 60 words at most. Left empty, publishing takes it from the first paragraph.
    */
   standfirst?: string | null;
   cover?: (number | null) | Media;
@@ -231,7 +233,13 @@ export interface Article {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Left empty, publishing fills in “The editors”.
+   */
   authorTeam?: string | null;
+  /**
+   * Left empty, publishing fills in whoever wrote the text (or whoever publishes it).
+   */
   author?: (number | null) | Person;
   /**
    * Set by the clinical reviewer's approval, never typed in.
@@ -290,6 +298,8 @@ export interface Article {
 export interface Media {
   id: number;
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -494,6 +504,8 @@ export interface KnowledgeSource {
     | boolean
     | null;
   indexedFingerprint?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -542,6 +554,78 @@ export interface Offering {
     approvedHash?: string | null;
     notes?: string | null;
   };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The psizone.ro site's pages. A published page shows on the site within a minute, at its address.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  brand: 'psizone';
+  /**
+   * E.g. /aplicatia-aba or /metode/aba. The address of an existing page replaces its text.
+   */
+  path: string;
+  /**
+   * Empty: not in the menu (reached by its address, from Google or from links).
+   */
+  menu?: ('children' | 'teens_adults' | 'methods' | 'centre') | null;
+  /**
+   * Empty: the page's title.
+   */
+  menuLabel?: string | null;
+  /**
+   * Your pages come at the end of the group, lowest number first.
+   */
+  menuOrder?: number | null;
+  title: string;
+  lead?: string | null;
+  sections?:
+    | {
+        heading?: string | null;
+        /**
+         * A blank line between paragraphs.
+         */
+        text?: string | null;
+        /**
+         * One item per line (optional).
+         */
+        list?: string | null;
+        ordered?: boolean | null;
+        image?: (number | null) | Media;
+        photo?: {
+          src?: string | null;
+          width?: number | null;
+          height?: number | null;
+          alt?: string | null;
+        };
+        anchor?: string | null;
+        kind?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  faq?:
+    | {
+        question?: string | null;
+        answer?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  links?:
+    | {
+        label?: string | null;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  nextStep?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -666,6 +750,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'offerings';
         value: number | Offering;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
       } | null)
     | ({
         relationTo: 'people';
@@ -922,6 +1010,8 @@ export interface KnowledgeSourcesSelect<T extends boolean = true> {
   sections?: T;
   indexedIds?: T;
   indexedFingerprint?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -981,6 +1071,59 @@ export interface OfferingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  brand?: T;
+  path?: T;
+  menu?: T;
+  menuLabel?: T;
+  menuOrder?: T;
+  title?: T;
+  lead?: T;
+  sections?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        list?: T;
+        ordered?: T;
+        image?: T;
+        photo?:
+          | T
+          | {
+              src?: T;
+              width?: T;
+              height?: T;
+              alt?: T;
+            };
+        anchor?: T;
+        kind?: T;
+        id?: T;
+      };
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  links?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  nextStep?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "people_select".
  */
 export interface PeopleSelect<T extends boolean = true> {
@@ -996,6 +1139,8 @@ export interface PeopleSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

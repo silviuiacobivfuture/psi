@@ -1,0 +1,8 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"launch_whatsapp_label": "Scrie-ne pe WhatsApp",
+	"launch_whatsapp_text": "Bună ziua! Aș dori informații despre…",
+	"launch_facebook_follow": "Urmărește-ne pe Facebook",
+	"launch_og_image_alt": "Sigla Psizone",
+	"launch_old_page_gone": "Această pagină a site-ului vechi a fost ștearsă. Găsiți Centrul Psizone la {home}"
+}
