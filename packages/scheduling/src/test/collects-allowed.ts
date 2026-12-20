@@ -14,6 +14,8 @@ const WHY = {
 		"erasing or removing one client, one app or one fixture inside one mutation: it must read all of it to delete all of it, and that is one client's or one app's set-up",
 	fixture: "the DEMO seed and the test fixtures: internal, admin key only, synthetic tenants",
 	platform: "the estate's own apps (a handful of tenants), read by the daily retention job",
+	maintenance:
+		"a one-off internal maintenance tool run with the admin key from tools/ (the duplicate-client merge's census of one app's clients): never reached by a client, a site or a schedule",
 } as const;
 
 export type Why = keyof typeof WHY;
@@ -58,6 +60,9 @@ export const ALLOWED: Readonly<Record<string, { count: number; why: Why }>> = {
 	"calendar.ts#visitBusyOnColumn": { count: 1, why: "window" },
 	"callbacks.ts#dropFixture": { count: 1, why: "fixture" },
 	"catalog.ts#services": { count: 1, why: "catalogue" },
+	"clientMerge.ts#census": { count: 1, why: "maintenance" },
+	"clientMerge.ts#holdings": { count: 2, why: "relation" },
+	"clientMergeMove.ts#on": { count: 12, why: "relation" },
 	"clinicErase.ts#eraseClinicData": { count: 10, why: "erase" },
 	"clinicInspect.ts#slugs": { count: 4, why: "catalogue" },
 	"clinicKeys.ts#wrappedKeysOf": { count: 1, why: "catalogue" },
@@ -67,6 +72,7 @@ export const ALLOWED: Readonly<Record<string, { count: number; why: Why }>> = {
 	"seed.ts#demoRequests": { count: 1, why: "fixture" },
 	"seed.ts#dropFixture": { count: 10, why: "fixture" },
 	"seed.ts#replaceRules": { count: 1, why: "fixture" },
+	"staff.ts#calendar": { count: 1, why: "window" },
 	"staffBoard.ts#board": { count: 5, why: "window" },
 	"staffCatalog.ts#addRule": { count: 1, why: "relation" },
 	"staffCatalog.ts#availability": { count: 2, why: "relation" },
@@ -79,6 +85,5 @@ export const ALLOWED: Readonly<Record<string, { count: number; why: Why }>> = {
 	"staffSchedule.ts#setPeriod": { count: 1, why: "relation" },
 	"staffSetup.ts#addDaysOff": { count: 1, why: "relation" },
 	"staffSetup.ts#setDayRules": { count: 1, why: "relation" },
-	"staff.ts#calendar": { count: 1, why: "window" },
 	"visitConflicts.ts#busyOfVisitsInfo": { count: 4, why: "window" },
 };
