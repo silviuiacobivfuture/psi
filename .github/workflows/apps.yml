@@ -43,7 +43,7 @@ jobs:
     # dev only, a dispatch included: this workflow never writes another environment's overlays (production
     # is deployed by the promote workflow alone).
     if: github.ref == 'refs/heads/dev'
-    runs-on: k8s
+    runs-on: psi-ivfhq-shared # the shared office workers (max 10), not psi's own cluster
     timeout-minutes: 120
     steps:
       - name: The CI host's settings are all present

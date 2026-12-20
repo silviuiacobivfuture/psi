@@ -1,7 +1,9 @@
 # The estate's runners: SEB's ARC runner scale set on the cluster (pieces/arc-runners), and the
-# shared CI pool's workers on the pool "shared" (SEB docs/ci-pool), used by ci-pool-hello only.
+# shared CI pool's workers on the pool "shared" (SEB docs/ci-pool), used by ci-pool-hello only, and
+# the shared office workers (psi-ivfhq-shared, the office repository's seb-runners), where psi's CI runs.
 self-hosted-runner:
   labels:
     - k8s
+    - psi-ivfhq-shared
     - seb-ci-pool
     - seb-ci-pool-shared

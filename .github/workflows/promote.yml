@@ -28,7 +28,7 @@ permissions:
 jobs:
   promote:
     if: github.ref == 'refs/heads/dev'
-    runs-on: k8s
+    runs-on: psi-ivfhq-shared # the shared office workers (max 10), not psi's own cluster
     steps:
       - name: The CI host's settings are all present
         env:
