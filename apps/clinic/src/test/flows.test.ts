@@ -1,12 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Console, MEMBER, startConsole } from "./harness";
 
 let c: Console;
+// The fake clinic seeds its appointments around the console's today: both are pinned to the day the tests read.
 beforeEach(async () => {
-	c = await startConsole(MEMBER);
+	vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2026-11-16T10:00:00+02:00") });
+	c = await startConsole(MEMBER, { today: "2026-11-16" });
 	await c.signIn();
 });
-afterEach(() => c.close());
+afterEach(async () => {
+	await c.close();
+	vi.useRealTimers();
+});
 
 const datastar = { "content-type": "application/json", "datastar-request": "true" };
 

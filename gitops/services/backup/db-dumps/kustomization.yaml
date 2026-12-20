@@ -1,0 +1,6 @@
+# The off-site Postgres dumps (pgdump-cronjobs.yaml): one CronJob in each database's own namespace, so no namespace
+# here. Registered with Argo as `db-dumps` (gitops/apps/overlays/dev/apps/db-dumps.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - pgdump-cronjobs.yaml

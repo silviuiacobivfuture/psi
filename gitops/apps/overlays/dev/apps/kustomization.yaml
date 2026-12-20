@@ -16,6 +16,8 @@ resources:
   - openfga-access.yaml
   # Off-site backups of the appointments system, both environments (docs/backup.md).
   - backup.yaml
+  # Off-site pg_dumps of the databases without one, in their own namespaces (docs/backup.md).
+  - db-dumps.yaml
   # PRODUCTION of the appointments system, on this same cluster (docs/plans/clinic.md section 9).
   - account-db-prod.yaml
   - scheduling-backend-prod.yaml

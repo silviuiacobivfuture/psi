@@ -47,6 +47,20 @@
 			"NoncurrentVersionExpiration": { "NoncurrentDays": 2 }
 		},
 		{
+			"ID": "db-dumps-30",
+			"Filter": { "Prefix": "db-dumps/" },
+			"Status": "Enabled",
+			"Expiration": { "Days": 30 },
+			"NoncurrentVersionExpiration": { "NoncurrentDays": 1 }
+		},
+		{
+			"ID": "mail-backups-30",
+			"Filter": { "Prefix": "mail-backups/" },
+			"Status": "Enabled",
+			"Expiration": { "Days": 30 },
+			"NoncurrentVersionExpiration": { "NoncurrentDays": 1 }
+		},
+		{
 			"ID": "abandoned-uploads",
 			"Filter": { "Prefix": "" },
 			"Status": "Enabled",

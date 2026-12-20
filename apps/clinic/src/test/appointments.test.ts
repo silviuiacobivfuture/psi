@@ -224,7 +224,7 @@ describe("refusals: each says why, and nothing is written", () => {
 	it("an unknown service", () => nothing({ svc: "zz" }, "Alege serviciul"));
 	it.each([0, 4, 601, 1.5, Number.NaN])("a duration of %s", (dur) =>
 		nothing({ dur }, "Durata trebuie"));
-	it("a bad date", () => nothing({ date: "2027-13-45x" }, "Completează"));
+	it("a bad date", () => nothing({ date: "2027-13-45x" }, "Verifică: Data."));
 	it("an unreadable price", () => nothing({ price: "mult" }, "Valoarea nu poate fi citită"));
 	it.each([
 		{ rec: "count", recN: 1 },
@@ -236,11 +236,12 @@ describe("refusals: each says why, and nothing is written", () => {
 		const body = await (
 			await c.post("/calendar/editor/save", JSON.stringify({ ed: { id: 5 } }), SSE)
 		).text();
-		expect(body).toContain("Completează");
+		// Every field it lacks is named by its label, in the form's order.
+		expect(body).toContain("Verifică: Data, Ora, Calendar,");
 		expect(await day()).toEqual([]);
 	});
 	it("an unknown column, or a package that is not the client's", async () => {
-		await nothing({ col: "nope" }, "Completează");
+		await nothing({ col: "nope" }, "La „Calendar” alege un terapeut");
 		await nothing({ pkg: "k2" }, "Completează");
 	});
 });

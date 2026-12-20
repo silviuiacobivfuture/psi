@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAction } from "../actions/engine";
 import type { ActionCtx } from "../actions/types";
 import { planReasonText } from "../lib/availability-words";
@@ -13,8 +13,13 @@ import type { Console } from "./harness";
  * reason in Romanian with nothing written.
  */
 let c: Console;
+// The console reads the wall clock (the page lists only the days still ahead); it is the fake clinic's today here.
+beforeEach(() => {
+	vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2026-11-16T10:00:00+02:00") });
+});
 afterEach(async () => {
 	await c?.close();
+	vi.useRealTimers();
 });
 
 const ADD = "/settings/hours/p2/one-offs";

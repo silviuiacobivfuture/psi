@@ -47,6 +47,21 @@ spec:
                     psi-backups-prod|cnpg/scheduling-db-prod/scheduling-db/base/|26
                     psi-backups-prod|cnpg/account-db-prod/account-db/base/|26
                     psi-backups-prod|cnpg/scheduling-db-prod/scheduling-db/wals/|26
+                    psi-backups-prod|db-dumps/cms/|8
+                    psi-backups-prod|db-dumps/autorizare/|8
+                    psi-backups-prod|db-dumps/convex-psi-flows/|8
+                    psi-backups-prod|db-dumps/clinic/|8
+                    psi-backups-prod|db-dumps/account-db-prod/|8
+                    psi-backups-prod|db-dumps/scheduling-backend-prod/|8
+                    psi-backups-prod|db-dumps/plane/|8
+                    psi-backups-prod|db-dumps/n8n/|8
+                    psi-backups-prod|db-dumps/plunk/|8
+                    psi-backups-prod|db-dumps/affine/|8
+                    psi-backups-prod|db-dumps/authentik/|8
+                    psi-backups-prod|db-dumps/changelog/|8
+                    psi-backups-prod|db-dumps/harbor/|8
+                    psi-backups-prod|db-dumps/novu/|8
+                    psi-backups-prod|mail-backups/|26
               volumeMounts:
                 - { name: scripts, mountPath: /scripts, readOnly: true }
                 - { name: tmp, mountPath: /tmp }

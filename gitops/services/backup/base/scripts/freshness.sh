@@ -12,8 +12,11 @@ for check in $CHECKS; do
 	rest="${check#*|}"
 	prefix="${rest%%|*}"
 	hours="${rest##*|}"
+	# The CLI pages a long listing (a WAL folder holds thousands) and prints one newest per page, tab-separated: the
+	# newest of those is the answer.
 	newest="$(retry aws s3api list-objects-v2 --bucket "$bucket" --prefix "$prefix" --endpoint-url "$BACKUP_ENDPOINT" \
-		--query 'max_by(Contents || `[]`, &LastModified).LastModified' --output text 2>/dev/null || echo None)"
+		--query 'max_by(Contents || `[]`, &LastModified).LastModified' --output text 2>/dev/null |
+		tr '\t' '\n' | grep -v -e '^None$' -e '^null$' -e '^$' | sort | tail -n 1 || true)"
 	if [ -z "$newest" ] || [ "$newest" = "None" ] || [ "$newest" = "null" ]; then
 		echo "MISSING $bucket/$prefix: no object (wanted one younger than ${hours}h)"
 		failed=1

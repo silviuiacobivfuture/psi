@@ -12,6 +12,7 @@ resources:
   - bucket-setup.yaml
   - files-replica.yaml
   - openbao-offsite.yaml
+  - dumps-offsite.yaml
   - freshness.yaml
 configMapGenerator:
   - name: backup-scripts
@@ -21,4 +22,5 @@ configMapGenerator:
       - scripts/lifecycle.json
       - scripts/replicate-files.sh
       - scripts/offsite-openbao.sh
+      - scripts/dumps-offsite.sh
       - scripts/freshness.sh

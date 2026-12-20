@@ -88,6 +88,6 @@ describe("a session's sheet for the owner", () => {
 		const body = await sheet(olga, k.api.world.ids.a1);
 		expect(body).toContain("<dt>Bani</dt>");
 		expect(body).toContain("A lucrat atent; continuăm cu exercițiile.");
-		expect(body).toContain('data-action="session.feedback"');
+		expect(body).toContain('data-session-feedback-link="write"');
 	});
 });

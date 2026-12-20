@@ -1,0 +1,17 @@
+# A pg_dump of every Postgres database SEB's pieces leave without one, saved off-site (gitops/services/backup/db-dumps,
+# docs/backup.md "Database dumps"). Its CronJobs live in each database's own namespace, so no namespace is forced here.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: db-dumps
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:silviuiacobivfuture/psi.git
+    targetRevision: dev
+    path: gitops/services/backup/db-dumps
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
