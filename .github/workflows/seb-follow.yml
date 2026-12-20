@@ -38,7 +38,7 @@ permissions:
 jobs:
   follow:
     name: Take the newest SEB release
-    runs-on: k8s
+    runs-on: psi-ivfhq-shared # the shared office workers (max 10), not psi's own cluster
     # A take builds psi's nine SEB images (about 50 minutes on psi's one runner: estate/follow/images.sh),
     # then the bundle, and may wait out a whole backup window (90 minutes) before it lands: 150
     # minutes cut a take of 0.1.267 off inside the window, after everything was built.

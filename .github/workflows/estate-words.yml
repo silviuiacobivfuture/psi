@@ -33,7 +33,7 @@ permissions:
 
 jobs:
   words:
-    runs-on: k8s
+    runs-on: psi-ivfhq-shared # the shared office workers (max 10), not psi's own cluster
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: ./.github/actions/seb-bundle
@@ -43,6 +43,8 @@ jobs:
           openbao-audience: ${{ vars.OPENBAO_AUDIENCE }}
           openbao-role: ${{ vars.OPENBAO_ROLE_GATE }}
           pull-secret: ${{ vars.REGISTRY_PULL_SECRET }}
+          # This job never runs pnpm install: on a fresh office worker there is no store to save.
+          package-manager-cache: "false"
       - name: No other estate's words in psi's render
         run: |
           set -euo pipefail
