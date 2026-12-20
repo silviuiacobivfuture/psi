@@ -1,0 +1,40 @@
+# OpenBao's CI routes: what a CI runner OUTSIDE the cluster needs (the office workers, a CI pool
+# worker), which cannot pass the people's sign-in of openbao.yaml: GitHub's OIDC login on the
+# estate's jwt mount (github-actions, .github/ci/openbao.env), kv v2 reads and health. Nothing
+# else: no `/`, no other auth method, no sys/ beyond health (SEB's .github/scripts/tests/openbao-ci-door_test.sh).
+# Each request still needs OpenBao's own word: the login takes only a GitHub-signed token its role
+# binds (this repository, its refs and events), and a read takes the token that login returned.
+# The same host as openbao.yaml; Traefik routes these longer paths here and everything else there.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: openbao-ci
+  namespace: openbao
+  annotations:
+    # A machine endpoint (OpenBao's API for CI), not a screen: no tile (the keys stay for the policy).
+    gethomepage.dev/enabled: "false"
+    gethomepage.dev/name: "OpenBao (CI)"
+    gethomepage.dev/description: "OpenBao's API for CI runners"
+    gethomepage.dev/group: "Platform"
+    gethomepage.dev/icon: "si-openbao"
+    gethomepage.dev/pod-selector: "app.kubernetes.io/name=openbao,component=server"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [openbao.WLTAILNET]
+      secretName: openbao-ci-tls
+  rules:
+    - host: openbao.WLTAILNET
+      http:
+        paths:
+          - path: /v1/auth/github-actions/login
+            pathType: Exact
+            backend: { service: { name: openbao, port: { number: 8200 } } }
+          - path: /v1/secret/data/
+            pathType: Prefix
+            backend: { service: { name: openbao, port: { number: 8200 } } }
+          - path: /v1/sys/health
+            pathType: Exact
+            backend: { service: { name: openbao, port: { number: 8200 } } }
