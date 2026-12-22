@@ -3,10 +3,13 @@ import type { JSX } from "hono/jsx/jsx-runtime";
 import { cmsRich } from "../cms-page";
 import { HUBS } from "../content/hubs";
 import { METHODS, type Method } from "../content/methods";
+import { METHODS_SECTIONS } from "../content/own/pages";
 import { RICH_METHODS } from "../content/rich";
 import { at, base } from "../i18n";
+import { cardOf, methodsDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
 import { richJsonLd } from "../rich-seo";
+import { OtherBlocks } from "../sections/blocks";
 import { Closing } from "../sections/closing";
 import { RichBody } from "../sections/rich-body";
 import { PageShell, type ShellProps } from "./shell";
@@ -24,13 +27,18 @@ export function MethodsIndexPage(props: Props): JSX.Element {
 	const { locale } = props;
 	const o = at(locale);
 	const b = base(locale);
+	const doc = methodsDoc(locale);
+	const clinical = doc.block("metode-clinice");
+	const own = doc.block("proprii");
 	const card = (x: Method, i: number) => (
 		<HubCard
 			class="pz-rise"
 			hue={hue(i)}
-			eyebrow={x.own ? m.method_own_eyebrow({}, o) : m.method_eyebrow({}, o)}
-			title={x.name[locale]}
-			text={x.lead[locale]}
+			{...cardOf(x.path, locale, {
+				eyebrow: x.own ? m.method_own_eyebrow({}, o) : m.method_eyebrow({}, o),
+				title: x.name[locale],
+				text: x.lead[locale],
+			})}
 			href={`${b}${x.path}`}
 		/>
 	);
@@ -38,13 +46,15 @@ export function MethodsIndexPage(props: Props): JSX.Element {
 		<PageShell
 			{...props}
 			path="/metode"
-			eyebrow={m.methods_overline({}, o)}
-			title={m.methods_page_title({}, o)}
-			lead={m.methods_page_lead({}, o)}
+			eyebrow={doc.eyebrow}
+			title={doc.title}
+			lead={doc.lead}
+			seoTitle={doc.seoTitle}
+			description={doc.seoDescription}
 		>
 			<section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="metode-clinice">
 				<h2 id="metode-clinice" class="text-overline uppercase tracking-[0.14em] text-ink-muted">
-					{m.methods_clinical_overline({}, o)}
+					{clinical.heading}
 				</h2>
 				<div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 					{METHODS.filter((x) => !x.own).map(card)}
@@ -52,18 +62,17 @@ export function MethodsIndexPage(props: Props): JSX.Element {
 			</section>
 			<section id="proprii" class="border-y border-line bg-surface-1">
 				<div class="mx-auto max-w-6xl px-5 py-20">
-					<p class="text-overline uppercase tracking-[0.14em] text-ink-muted">
-						{m.methods_own_overline({}, o)}
-					</p>
-					<h2 class="display mt-4 max-w-3xl text-display-lg text-ink">
-						{m.methods_own_title({}, o)}
-					</h2>
-					<p class="mt-4 max-w-xl text-body-lg text-ink-muted">{m.methods_own_text({}, o)}</p>
+					<p class="text-overline uppercase tracking-[0.14em] text-ink-muted">{own.eyebrow}</p>
+					<h2 class="display mt-4 max-w-3xl text-display-lg text-ink">{own.heading}</h2>
+					{own.paras.map((p) => (
+						<p class="mt-4 max-w-xl text-body-lg text-ink-muted">{p}</p>
+					))}
 					<div class="mt-10 grid gap-5 sm:grid-cols-2">
 						{METHODS.filter((x) => x.own).map(card)}
 					</div>
 				</div>
 			</section>
+			<OtherBlocks blocks={doc.others(METHODS_SECTIONS)} />
 			<Closing locale={locale} />
 		</PageShell>
 	);
@@ -82,7 +91,7 @@ export function MethodPage(props: Props & { method: Method }): JSX.Element {
 			{...props}
 			path={method.path}
 			back={{ label: m.nav_all_methods({}, o), href: `${b}/metode` }}
-			eyebrow={method.own ? m.method_own_eyebrow({}, o) : m.method_eyebrow({}, o)}
+			eyebrow={cms?.eyebrow || (method.own ? m.method_own_eyebrow({}, o) : m.method_eyebrow({}, o))}
 			title={cms?.title ?? method.name[locale]}
 			lead={rich ? rich.lead[locale] : method.lead[locale]}
 			{...(rich
@@ -116,9 +125,11 @@ export function MethodPage(props: Props & { method: Method }): JSX.Element {
 								<HubCard
 									class="pz-rise"
 									hue={h.hue}
-									eyebrow={h.eyebrow(o)}
-									title={h.title(o)}
-									text={h.text(o)}
+									{...cardOf(h.path, locale, {
+										eyebrow: h.eyebrow(o),
+										title: h.title(o),
+										text: h.text(o),
+									})}
 									href={`${b}${h.path}`}
 								/>
 							))}

@@ -22,19 +22,21 @@ export function ContactExtras({
 	locale,
 	hours,
 	social,
+	titles,
 }: {
 	locale: Locale;
+	/** The two headings, from the contact page's text (page-doc.ts); the site's own by default. */
+	titles?: { hours: string; social: string };
 	hours: ReadonlyArray<OpeningHours>;
 	social: ReadonlyArray<SocialLink>;
 }): JSX.Element {
 	const o = at(locale);
+	const t = titles ?? { hours: m.contact_hours({}, o), social: m.contact_social({}, o) };
 	return (
 		<>
 			{hours.length === 0 ? null : (
 				<>
-					<p class="mt-12 text-overline uppercase tracking-[0.14em] text-ink-muted">
-						{m.contact_hours({}, o)}
-					</p>
+					<p class="mt-12 text-overline uppercase tracking-[0.14em] text-ink-muted">{t.hours}</p>
 					<dl class="mt-4 space-y-1 text-body text-ink">
 						{hours.map((h) => (
 							<div class="flex gap-3">
@@ -47,9 +49,7 @@ export function ContactExtras({
 			)}
 			{social.length === 0 ? null : (
 				<>
-					<p class="mt-12 text-overline uppercase tracking-[0.14em] text-ink-muted">
-						{m.contact_social({}, o)}
-					</p>
+					<p class="mt-12 text-overline uppercase tracking-[0.14em] text-ink-muted">{t.social}</p>
 					<ul class="mt-4 flex flex-wrap gap-4">
 						{social.map((s) => (
 							<li>

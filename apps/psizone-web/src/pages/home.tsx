@@ -1,7 +1,9 @@
 import type { JSX } from "hono/jsx/jsx-runtime";
-import { at, type Locale } from "../i18n";
+import { HOME_SECTIONS } from "../content/own/home";
+import type { Locale } from "../i18n";
 import { Layout } from "../layout";
-import { m } from "../paraglide/messages.js";
+import { homeDoc } from "../own-docs";
+import { OtherBlocks } from "../sections/blocks";
 import { FromTheBlog } from "../sections/blog";
 import { Closing, Footer } from "../sections/closing";
 import { Header } from "../sections/header";
@@ -22,30 +24,31 @@ export function HomePage({
 	theme: Theme;
 	origin: string;
 }): JSX.Element {
-	const o = at(locale);
+	const doc = homeDoc(locale);
 	const other: Locale = locale === "ro" ? "en" : "ro";
 	const otherHref = other === "ro" ? "/" : "/en";
 	return (
 		<Layout
 			locale={locale}
 			theme={theme}
-			title={m.meta_title({}, o)}
-			description={m.meta_description({}, o)}
+			title={doc.seoTitle}
+			description={doc.seoDescription}
 			alternate={{ locale: other, href: `${origin}${otherHref}` }}
 		>
 			<Header locale={locale} otherHref={otherHref} theme={theme} />
 			<main id="continut">
-				<Hero locale={locale} />
-				<GuideSection locale={locale} />
-				<Trust locale={locale} />
-				<Hubs locale={locale} />
-				<How locale={locale} />
-				<Methods locale={locale} />
-				<Programmes locale={locale} />
-				<PricesTeaser locale={locale} />
-				<Team locale={locale} />
-				<FaqTeaser locale={locale} />
-				<FromTheBlog locale={locale} />
+				<Hero locale={locale} doc={doc} />
+				<GuideSection locale={locale} doc={doc} />
+				<Trust locale={locale} doc={doc} />
+				<Hubs locale={locale} doc={doc} />
+				<How locale={locale} doc={doc} />
+				<Methods locale={locale} doc={doc} />
+				<Programmes locale={locale} doc={doc} />
+				<PricesTeaser locale={locale} doc={doc} />
+				<Team locale={locale} doc={doc} />
+				<FaqTeaser locale={locale} doc={doc} />
+				<FromTheBlog locale={locale} doc={doc} />
+				<OtherBlocks blocks={doc.others(HOME_SECTIONS)} />
 				<Closing locale={locale} />
 			</main>
 			<Footer locale={locale} />

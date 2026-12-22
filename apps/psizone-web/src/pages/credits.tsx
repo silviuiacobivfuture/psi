@@ -3,6 +3,7 @@ import type { JSX } from "hono/jsx/jsx-runtime";
 import { at, base, type Locale } from "../i18n";
 import { IMAGE_CREDITS } from "../images.generated";
 import { Layout } from "../layout";
+import { creditsDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
 import { Footer } from "../sections/closing";
 import { CREDITS_PATH } from "../sections/credits-path";
@@ -23,23 +24,26 @@ export function CreditsPage({
 	origin: string;
 }): JSX.Element {
 	const o = at(locale);
+	const doc = creditsDoc(locale);
 	const other: Locale = locale === "ro" ? "en" : "ro";
 	const otherHref = `${base(other)}${CREDITS_PATH}`;
 	return (
 		<Layout
 			locale={locale}
 			theme={theme}
-			title={`${m.credits_title({}, o)} — Psizone`}
-			description={m.credits_lead({}, o)}
+			title={`${doc.seoTitle} — Psizone`}
+			description={doc.seoDescription}
 			alternate={{ locale: other, href: `${origin}${otherHref}` }}
 		>
 			<Header locale={locale} otherHref={otherHref} theme={theme} />
 			<main id="continut">
 				<AmbientField intensity="low" class="pz-arc -mt-20">
 					<div class="mx-auto max-w-6xl px-5 pb-16 pt-44">
-						<h1 class="display max-w-4xl text-display-xl text-ink">{m.credits_title({}, o)}</h1>
-						<p class="mt-6 max-w-2xl text-body-lg text-ink-muted">{m.credits_lead({}, o)}</p>
-						<p class="mt-4 max-w-2xl text-body text-ink">{m.credits_note({}, o)}</p>
+						<h1 class="display max-w-4xl text-display-xl text-ink">{doc.title}</h1>
+						<p class="mt-6 max-w-2xl text-body-lg text-ink-muted">{doc.lead}</p>
+						{doc.block("nota").paras.map((p) => (
+							<p class="mt-4 max-w-2xl text-body text-ink">{p}</p>
+						))}
 					</div>
 				</AmbientField>
 				<section class="mx-auto max-w-6xl px-5 pb-28">

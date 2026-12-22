@@ -2,7 +2,1381 @@
 	"brand": "psizone",
 	"pages": [
 		{
+			"path": "/",
+			"eyebrow": {
+				"ro": "Centrul de neuropsihologie · Galați",
+				"en": "Neuropsychology centre · Galați"
+			},
+			"title": {
+				"ro": "Fiecare pas contează.",
+				"en": "Every step matters."
+			},
+			"lead": {
+				"ro": "Evaluare, terapie și neuroterapii pentru copii, adulți și seniori. O echipă de specialiști care lucrează împreună, ca o familie, pentru fiecare pas înainte.",
+				"en": "Evaluation, therapy and neurotherapies for children, adults and seniors. A team of specialists working together, like a family, for every step forward."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "Psizone — evaluare și intervenție psihologică în Galați",
+				"en": "Psizone — psychological evaluation and intervention in Galați"
+			},
+			"seoDescription": {
+				"ro": "Centru de neuropsihologie în Galați: evaluare psihologică, psihoterapie, ABA și logopedie pentru copii, adolescenți și adulți.",
+				"en": "A neuropsychology centre in Galați: psychological evaluation, psychotherapy, ABA and speech therapy for children, teens and adults."
+			},
+			"sections": [
+				{
+					"anchor": "inceput",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "de ani de experiență",
+						"en": "years of experience"
+					},
+					"text": {
+						"ro": "Primul centru terapeutic din Galați\n\nCRIIN, metodă proprie, brevetată",
+						"en": "The first therapy centre in Galați\n\nCRIIN, our own patented method"
+					},
+					"list": {
+						"ro": "Copii\nAdulți\nSeniori",
+						"en": "Children\nAdults\nSeniors"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "ghid",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Ghidul Psizone",
+						"en": "The Psizone guide"
+					},
+					"heading": {
+						"ro": "Întreabă ghidul Psizone",
+						"en": "Ask the Psizone guide"
+					},
+					"text": {
+						"ro": "Prima discuție e despre voi, nu despre diagnostic.",
+						"en": "The first conversation is about you, not about a diagnosis."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "repere",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Repere",
+						"en": "Milestones"
+					},
+					"heading": {
+						"ro": "Drumuri deschise în Galați.",
+						"en": "Paths opened in Galați."
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "Primul — centru terapeutic din Galați\nPrima — sală de integrare senzorială și polisenzorială din oraș\n2 — școli cu săli de integrare neurosenzorială la care am contribuit: „Paul Popescu Neveanu” și „Emil Gârleanu”\n2 — metode proprii, brevetate",
+						"en": "The first — therapy centre in Galați\nThe first — sensory and multisensory integration room in the city\n2 — schools whose neurosensory integration rooms we helped fit out: „Paul Popescu Neveanu” and „Emil Gârleanu”\n2 — own, patented methods"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "pentru-cine",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Pentru cine",
+						"en": "Who we help"
+					},
+					"heading": {
+						"ro": "Spune-ne ce te îngrijorează.",
+						"en": "Tell us what worries you."
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "cum-lucram",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Cum lucrăm",
+						"en": "How we work"
+					},
+					"heading": {
+						"ro": "Un plan. O echipă.",
+						"en": "One plan. One team."
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "Evaluăm — Discutăm și observăm.\nIntervenim — Un singur plan, cu specialiștii potriviți: psihoterapie, ABA, logopedie.\nÎți arătăm progresul — Măsurăm din nou și îți arătăm ce s-a schimbat, nu doar cum au mers ședințele.",
+						"en": "We evaluate — We talk and we observe.\nWe treat — One plan with the right specialists: psychotherapy, ABA, speech therapy.\nWe show you the progress — We measure again and show you what changed, not only how the sessions went."
+					},
+					"ordered": true
+				},
+				{
+					"anchor": "metode",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Metode",
+						"en": "Methods"
+					},
+					"heading": {
+						"ro": "Măsurăm, nu promitem.",
+						"en": "We measure, we don't promise."
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "programe",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Programe",
+						"en": "Programmes"
+					},
+					"heading": {
+						"ro": "Echilibrul emoțional e temelia performanței.",
+						"en": "Emotional balance is the foundation of performance."
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "preturi",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Prețuri",
+						"en": "Prices"
+					},
+					"heading": {
+						"ro": "Cât costă o ședință",
+						"en": "What a session costs"
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "echipa",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Echipa",
+						"en": "Team"
+					},
+					"heading": {
+						"ro": "Oamenii care te primesc.",
+						"en": "The people who welcome you."
+					},
+					"text": {
+						"ro": "PSIZONE a pornit de la Daniela și Adrian Turcu, psihologi și psihoterapeuți. Astăzi este o echipă care lucrează ca o familie.",
+						"en": "PSIZONE began with Daniela and Adrian Turcu, psychologists and psychotherapists. Today it is a team that works like a family."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "intrebari",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Întrebări frecvente",
+						"en": "Frequently asked questions"
+					},
+					"heading": {
+						"ro": "Înainte de primul telefon.",
+						"en": "Before the first call."
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "Ce se întâmplă la prima vizită?\nCât costă?\nCe date îmi cereți în formular?",
+						"en": "What happens at the first visit?\nHow much does it cost?\nWhat does the form ask for?"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "blog",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Din blog",
+						"en": "From the blog"
+					},
+					"heading": {
+						"ro": "Citește înainte să vii.",
+						"en": "Read before you come."
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "programare",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Primul pas e o discuție.",
+						"en": "The first step is a conversation."
+					},
+					"text": {
+						"ro": "Ne spui ce te îngrijorează, îți spunem ce urmează și cât costă.",
+						"en": "You tell us what worries you; we tell you what comes next and what it costs."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "subsol",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "",
+						"en": ""
+					},
+					"text": {
+						"ro": "Evaluăm, intervenim și îți arătăm progresul.",
+						"en": "We evaluate, we treat, and we show you the progress."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				}
+			],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/metode",
+			"eyebrow": {
+				"ro": "Metode",
+				"en": "Methods"
+			},
+			"title": {
+				"ro": "Metodele noastre.",
+				"en": "Our methods."
+			},
+			"lead": {
+				"ro": "Evaluare, terapii și neurotehnologii, într-un singur plan. Și două metode proprii, brevetate.",
+				"en": "Evaluation, therapies and neurotechnologies, in one plan. And two methods of our own, both patented."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "",
+				"en": ""
+			},
+			"seoDescription": {
+				"ro": "",
+				"en": ""
+			},
+			"sections": [
+				{
+					"anchor": "metode-clinice",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Evaluare și terapie",
+						"en": "Evaluation and therapy"
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "proprii",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Metode proprii",
+						"en": "Our own methods"
+					},
+					"heading": {
+						"ro": "Două metode proprii, brevetate.",
+						"en": "Two methods of our own, both patented."
+					},
+					"text": {
+						"ro": "S-au născut din experiența și cercetările noastre.",
+						"en": "They were born from our experience and research."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				}
+			],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/programe",
+			"eyebrow": {
+				"ro": "Programe",
+				"en": "Programmes"
+			},
+			"title": {
+				"ro": "Programe.",
+				"en": "Programmes."
+			},
+			"lead": {
+				"ro": "Psihologie sportivă și Race Me Up: echilibrul emoțional, de la antrenament la competiție.",
+				"en": "Sport psychology and Race Me Up: emotional balance, from training to competition."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "Psihologie sportivă și Race Me Up, Galați",
+				"en": "Sport psychology and Race Me Up, Galați"
+			},
+			"seoDescription": {
+				"ro": "Programele Psizone din Galați: psihologie sportivă pentru sportivi și părinți și Race Me Up, programul pentru copii care pornește de la pasiunea pentru mașini.",
+				"en": "Psizone's programmes in Galați: sport psychology for athletes and parents, and Race Me Up, the programme for children that starts from a love of cars."
+			},
+			"sections": [],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/prima-vizita",
+			"eyebrow": {
+				"ro": "Cum începem",
+				"en": "How we begin"
+			},
+			"title": {
+				"ro": "Prima vizită, pas cu pas.",
+				"en": "The first visit, step by step."
+			},
+			"lead": {
+				"ro": "Ce se întâmplă de la primul telefon până la reevaluare.",
+				"en": "What happens from the first call to the re-evaluation."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "Prima vizită la Psizone, Galați: pas cu pas",
+				"en": "The first visit to Psizone, Galați: step by step"
+			},
+			"seoDescription": {
+				"ro": "Prima vizită la Psizone, Galați: de la primul telefon la evaluare, un singur plan cu specialiștii potriviți și reevaluarea în care îți arătăm ce s-a schimbat.",
+				"en": "The first visit to Psizone, Galați: from the first call to the evaluation, one plan with the right specialists, and the re-evaluation that shows what has changed."
+			},
+			"sections": [
+				{
+					"anchor": "pasi",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "",
+						"en": ""
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "Ne scrii sau ne suni — Lași datele de contact în formular sau ne suni direct. În formular nu îți cerem detalii medicale.\nTe sunăm noi — La telefon ne spui ce te îngrijorează, iar noi îți spunem ce urmează și cât costă.\nPrima discuție — Prima discuție e despre voi, nu despre diagnostic. Ne cunoaștem și ascultăm.\nEvaluarea — Discutăm și observăm.\nUn singur plan — Facem un singur plan, cu specialiștii potriviți: psihoterapie, ABA, logopedie.\nReevaluarea — Măsurăm din nou și îți arătăm ce s-a schimbat, nu doar cum au mers ședințele.",
+						"en": "You write or call — Leave your contact details in the form, or call us directly. The form asks for no medical details.\nWe call you — On the phone you tell us what worries you, and we tell you what comes next and what it costs.\nThe first conversation — The first conversation is about you, not about a diagnosis. We get to know each other and we listen.\nThe evaluation — We talk and we observe.\nOne plan — We make one plan, with the right specialists: psychotherapy, ABA, speech therapy.\nRe-evaluation — We measure again and show you what has changed, not just how the sessions went."
+					},
+					"ordered": true
+				}
+			],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/servicii-si-preturi",
+			"eyebrow": {
+				"ro": "Prețuri",
+				"en": "Prices"
+			},
+			"title": {
+				"ro": "Servicii și prețuri",
+				"en": "Services and prices"
+			},
+			"lead": {
+				"ro": "Ce costă serviciile centrului, așa cum le-a publicat echipa Psizone. Când un preț se schimbă, îl vezi aici pe loc.",
+				"en": "What the centre's services cost, as the Psizone team published them. When a price changes, you see it here at once."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "",
+				"en": ""
+			},
+			"seoDescription": {
+				"ro": "Prețurile serviciilor centrului Psizone din Galați, așa cum le publică echipa, la zi.",
+				"en": "Prices of the Psizone centre's services in Galați, as the team publishes them, up to date."
+			},
+			"sections": [
+				{
+					"anchor": "lista-preturi",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Lista de prețuri",
+						"en": "Price list"
+					},
+					"text": {
+						"ro": "Prețurile sunt în lei. Dacă nu știi ce ți se potrivește, programează-te: îți spunem ce urmează și cât costă fiecare etapă.",
+						"en": "Prices are in lei. If you are not sure what suits you, book an appointment: we tell you what comes next and what each step costs."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				}
+			],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/povestea",
+			"eyebrow": {
+				"ro": "Despre noi",
+				"en": "About us"
+			},
+			"title": {
+				"ro": "Povestea noastră.",
+				"en": "Our story."
+			},
+			"lead": {
+				"ro": "Ani la rând, zilele noastre au avut câte 12 ore de terapie.",
+				"en": "For years, our days held twelve hours of therapy each."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "Povestea Psizone, centrul din Galați",
+				"en": "The Psizone story, a centre in Galați"
+			},
+			"seoDescription": {
+				"ro": "Povestea Psizone, spusă de Daniela și Adrian Turcu: am început cu copiii, apoi am crescut echipa pentru adulți și seniori, la Galați.",
+				"en": "The Psizone story, told by Daniela and Adrian Turcu: we started with children, then grew the team for adults and seniors, in Galați."
+			},
+			"sections": [
+				{
+					"anchor": "istoric",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Istoric",
+						"en": "History"
+					},
+					"heading": {
+						"ro": "Douăzeci și doi de ani, unsprezece capitole.",
+						"en": "Twenty-two years, eleven chapters."
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "inceput",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Începutul",
+						"en": "The beginning"
+					},
+					"heading": {
+						"ro": "Douăsprezece ore de terapie pe zi.",
+						"en": "Twelve hours of therapy a day."
+					},
+					"text": {
+						"ro": "Ani la rând, zilele noastre au avut câte 12 ore de terapie. Eram doar noi doi, Daniela și Adrian Turcu, psihologi și psihoterapeuți, și tot nu reușeam să ajungem la toți cei care ne căutau.",
+						"en": "For years, our days held twelve hours of therapy each. It was just the two of us, Daniela and Adrian Turcu, psychologists and psychotherapists, and we still could not reach everyone who came looking for us."
+					},
+					"list": {
+						"ro": "Daniela și Adrian Turcu",
+						"en": "Daniela and Adrian Turcu"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "psizone",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "PSIZONE",
+						"en": "PSIZONE"
+					},
+					"heading": {
+						"ro": "O echipă care duce mai departe.",
+						"en": "A team to carry it further."
+					},
+					"text": {
+						"ro": "Așa s-a născut PSIZONE: o echipă care să ducă mai departe ce făceam noi, întâi pentru copii, apoi pentru adulți și seniori.",
+						"en": "That is how PSIZONE was born: a team to carry on what we were doing, first for children, then for adults and seniors."
+					},
+					"list": {
+						"ro": "Copii\nAdulți\nSeniori",
+						"en": "Children\nAdults\nSeniors"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "invatare",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "22 de ani",
+						"en": "22 years"
+					},
+					"heading": {
+						"ro": "Când nu știam destul, am mers să învățăm.",
+						"en": "When we didn't know enough, we went to learn."
+					},
+					"text": {
+						"ro": "În 22 de ani de activitate, de fiecare dată când un caz ne arăta că nu știm destul, am mers să învățăm. Așa au venit formările și specializările, apoi metodele combinate, ca să îi vedem pe copii progresând mai repede, și neurotehnologiile.",
+						"en": "In twenty-two years of work, every time a case showed us we didn't know enough, we went to learn. That is how the trainings and specialisations came, then the combined methods, to see children progress faster, and the neurotechnologies."
+					},
+					"list": {
+						"ro": "Formări și specializări\nMetode combinate\nNeurotehnologii",
+						"en": "Trainings and specialisations\nCombined methods\nNeurotechnologies"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "metode",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Metode proprii",
+						"en": "Our own methods"
+					},
+					"heading": {
+						"ro": "CRIIN și EQ-Sync.",
+						"en": "CRIIN and EQ-Sync."
+					},
+					"text": {
+						"ro": "Din experiența și cercetările noastre s-au născut două metode proprii, brevetate: CRIIN și EQ-Sync.",
+						"en": "From our experience and research, two methods of our own were born, both patented: CRIIN and EQ-Sync."
+					},
+					"list": {
+						"ro": "CRIIN\nEQ-Sync",
+						"en": "CRIIN\nEQ-Sync"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "galati",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Galați",
+						"en": "Galați"
+					},
+					"heading": {
+						"ro": "Drumuri deschise în oraș.",
+						"en": "Paths opened in the city."
+					},
+					"text": {
+						"ro": "Am înființat primul centru terapeutic din oraș și, în cabinetul nostru, prima sală de integrare senzorială și polisenzorială. Apoi am contribuit la amenajarea sălilor de integrare neurosenzorială de la școlile „Paul Popescu Neveanu” și „Emil Gârleanu”.",
+						"en": "We founded the city's first therapy centre and, in our practice, its first sensory and multisensory integration room. Then we helped fit out the neurosensory integration rooms at the „Paul Popescu Neveanu” and „Emil Gârleanu” schools."
+					},
+					"list": {
+						"ro": "Primul centru terapeutic din Galați\nPrima sală de integrare senzorială\nȘcoala „Paul Popescu Neveanu”\nȘcoala „Emil Gârleanu”",
+						"en": "Galați's first therapy centre\nThe first sensory integration room\n„Paul Popescu Neveanu” school\n„Emil Gârleanu” school"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "acasa",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Acasă",
+						"en": "At home"
+					},
+					"heading": {
+						"ro": "Cea mai grea lecție a venit de acasă.",
+						"en": "The hardest lesson came from home."
+					},
+					"text": {
+						"ro": "Nico, băiatul nostru, a fost dintotdeauna un copil extraordinar de isteț, dar nu avea răbdare să ducă o sarcină până la capăt. Am început să aplicăm cu el programe de gestionare emoțională și comportamentală și am învățat în același timp din ambele roluri, de părinte și de psiholog.",
+						"en": "Nico, our son, was always an extraordinarily bright child, but he had no patience to see a task through. We began working with him on emotional and behavioural regulation, learning from both roles at once, as parents and as psychologists."
+					},
+					"list": {
+						"ro": "Părinte și psiholog",
+						"en": "Parent and psychologist"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "pista",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Pe pistă",
+						"en": "On the track"
+					},
+					"heading": {
+						"ro": "La 13 ani, automobilism.",
+						"en": "At 13, motor racing."
+					},
+					"text": {
+						"ro": "La 13 ani, Nico ne-a spus că vrea să facă automobilism. A condus din prima zi, doar cu experiența simulatorului de acasă, și curând a ajuns în competițiile naționale. De data aceasta nu s-a mai plictisit.",
+						"en": "At thirteen, Nico told us he wanted to race cars. He drove from the first day, with only the home simulator behind him, and soon reached the national championships. This time he did not get bored."
+					},
+					"list": {
+						"ro": "Competiții naționale",
+						"en": "National championships"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "sport",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Psihologie sportivă",
+						"en": "Sport psychology"
+					},
+					"heading": {
+						"ro": "Cealaltă față a performanței.",
+						"en": "The other side of performance."
+					},
+					"text": {
+						"ro": "Copiii-piloți aveau trac înaintea curselor. Ne-am specializat în psihologie sportivă și am lucrat cu Nico, apoi cu toată echipa lui, dar și cu campioni la taekwondo, tenis, karate, gimnastică și înot.",
+						"en": "The young drivers had stage fright before races. We specialised in sport psychology and worked with Nico, then with his whole team, and with champions in taekwondo, tennis, karate, gymnastics and swimming."
+					},
+					"list": {
+						"ro": "Taekwondo\nTenis\nKarate\nGimnastică\nÎnot",
+						"en": "Taekwondo\nTennis\nKarate\nGymnastics\nSwimming"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "hockenheim",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Hockenheimring",
+						"en": "Hockenheimring"
+					},
+					"heading": {
+						"ro": "1000 de kilometri, fără nicio greșeală.",
+						"en": "1000 kilometres, without a single mistake."
+					},
+					"text": {
+						"ro": "Colegii lui Nico au făcut progrese extraordinare, iar el a devenit campion național. Anul acesta a ajuns la prima lui cursă internațională de anduranță: 1000 de kilometri la Hockenheimring, în Germania. A condus calm, concentrat și fără nicio greșeală.",
+						"en": "Nico's teammates made extraordinary progress, and he became national champion. This year he reached his first international endurance race: 1000 kilometres at the Hockenheimring, in Germany. He drove calm, focused and without a single mistake."
+					},
+					"list": {
+						"ro": "Campion național\nPrima cursă internațională de anduranță",
+						"en": "National champion\nFirst international endurance race"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "race-me-up",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Race Me Up",
+						"en": "Race Me Up"
+					},
+					"heading": {
+						"ro": "Echilibrul emoțional e temelia performanței.",
+						"en": "Emotional balance is the foundation of performance."
+					},
+					"text": {
+						"ro": "Ce făcuserăm pentru Nico, ca părinți și ca specialiști, puteam face și pentru alți copii și pentru părinții lor. Programul pornește de la pasiunea copiilor pentru mașini și viteză și îi duce până la performanță.",
+						"en": "What we had done for Nico, as parents and as specialists, we could do for other children and their parents. The programme starts from children's passion for cars and speed and takes them all the way to performance."
+					},
+					"list": {
+						"ro": "Race Me Up",
+						"en": "Race Me Up"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "astazi",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Astăzi",
+						"en": "Today"
+					},
+					"heading": {
+						"ro": "O echipă care lucrează ca o familie.",
+						"en": "A team that works like a family."
+					},
+					"text": {
+						"ro": "Am fost și noi părinții care căutau cum să-și ajute copilul. Știm cât de mult contează să ai pe cineva alături, pas cu pas.",
+						"en": "We too were the parents searching for how to help their child. We know how much it matters to have someone beside you, step by step."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "povestea",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "Povestea, pe larg",
+						"en": "The story, in full"
+					},
+					"heading": {
+						"ro": "",
+						"en": ""
+					},
+					"text": {
+						"ro": "Ani la rând, zilele noastre au avut câte 12 ore de terapie. Eram doar noi doi, Daniela și Adrian Turcu, psihologi și psihoterapeuți, și tot nu reușeam să ajungem la toți cei care ne căutau. Așa s-a născut PSIZONE: o echipă care să ducă mai departe ce făceam noi, întâi pentru copii, apoi pentru adulți și seniori.\n\nÎn 22 de ani de activitate, de fiecare dată când un caz ne arăta că nu știm destul, am mers să învățăm. Așa au venit formările și specializările, apoi metodele combinate, ca să îi vedem pe copii progresând mai repede, și neurotehnologiile. Din experiența și cercetările noastre s-au născut două metode proprii, brevetate: CRIIN și EQ-Sync.\n\nTot așa am deschis drumuri în Galați. Am înființat primul centru terapeutic din oraș și, în cabinetul nostru, prima sală de integrare senzorială și polisenzorială. Apoi am contribuit la amenajarea sălilor de integrare neurosenzorială de la școlile „Paul Popescu Neveanu” și „Emil Gârleanu”.\n\nCea mai grea și mai importantă lecție a venit însă de acasă.\n\nNico, băiatul nostru, a fost dintotdeauna un copil extraordinar de isteț. Reținea ușor tot ce se preda la școală, dar nu avea răbdare să-și facă temele sau să ducă o sarcină până la capăt. Se plictisea des și, de multe ori, în clasă devenea greu de gestionat. La fel era și cu sportul: învăța repede orice sport, ajungea la performanță, apoi renunța.\n\nCa părinți, ne-a pus la încercare. Ca specialiști, am știut că nu ajunge să-l iubim și să-l încurajăm. Am început să aplicăm cu el programe de gestionare emoțională și comportamentală și am învățat în același timp din ambele roluri, de părinte și de psiholog. Atunci s-au pus, de fapt, bazele Race Me Up.\n\nLa 13 ani, Nico ne-a spus că vrea să facă automobilism. A condus din prima zi, doar cu experiența simulatorului de acasă, și curând a ajuns în competițiile naționale. De data aceasta nu s-a mai plictisit.\n\nDar pe pistă am descoperit cealaltă față a performanței. Copiii-piloți aveau trac înaintea curselor. Unii făceau atacuri de panică, tremurau și nu mai reușeau să aducă în competiție performanța de la antrenament. Nerăbdarea și dezorganizarea îi trădau tocmai când conta mai mult. Iar nici părinții, nici antrenorul nu știau cum să le gestioneze emoțiile.\n\nNe-am specializat în psihologie sportivă și am lucrat cu Nico, apoi cu toată echipa lui, dar și cu campioni la taekwondo, tenis, karate, gimnastică și înot. Peste tot am văzut același lucru: sub presiunea competiției, dezechilibrul emoțional îi trăgea în jos, iar stresul ajungea la cote alarmante.\n\nSchimbarea s-a văzut întâi pe pistă, iar ceilalți concurenți au observat-o. Colegii lui Nico au făcut progrese extraordinare, iar el a devenit campion național. Anul acesta a ajuns la prima lui cursă internațională de anduranță: 1000 de kilometri la Hockenheimring, în Germania. Pe o vreme în care cei mai mulți piloți au avut incidente, el a condus calm, concentrat și fără nicio greșeală.\n\nAtunci am înțeles: echilibrul emoțional nu e un bonus al performanței, ci temelia ei. Iar cu cât un copil îl învață mai devreme, cu atât trece mai ușor prin adolescență.\n\nCe făcuserăm pentru Nico, ca părinți și ca specialiști, puteam face și pentru alți copii și pentru părinții lor. Așa a apărut Race Me Up. Programul pornește de la pasiunea copiilor pentru mașini și viteză. Rolul lui este să descopere abilitățile fiecărui copil, de la orice nivel ar porni, și să le ducă până la performanță. Pe drum, copiii învață să-și stăpânească emoțiile și devin mai atenți, mai rapizi și mai răbdători.\n\nDe mai bine de un an, mulți copii au făcut prin Race Me Up progrese remarcabile. Nu o spunem doar noi: o spun părinții lor, în feedbackul pe care ni-l dau și în mărturiile lor.\n\nAstăzi PSIZONE este o echipă care lucrează ca o familie. Am fost și noi părinții care căutau cum să-și ajute copilul. Știm cât de mult contează să ai pe cineva alături, pas cu pas. Poate de aceea părinții spun că la noi se simt „în siguranță, înțeleși și susținuți” și că „progresele se văd la fiecare pas”. Pentru că fiecare mic progres contează.",
+						"en": "For years, our days held twelve hours of therapy each. It was just the two of us, Daniela and Adrian Turcu, psychologists and psychotherapists, and we still could not reach everyone who came looking for us. That is how PSIZONE was born: a team to carry on what we were doing, first for children, then for adults and seniors.\n\nIn twenty-two years of work, every time a case showed us we didn't know enough, we went to learn. That is how the trainings and specialisations came, then the combined methods, to see children progress faster, and the neurotechnologies. From our experience and research, two methods of our own were born, both patented: CRIIN and EQ-Sync.\n\nIn the same way, we opened paths in Galați. We founded the city's first therapy centre and, in our practice, its first sensory and multisensory integration room. Then we helped fit out the neurosensory integration rooms at the „Paul Popescu Neveanu” and „Emil Gârleanu” schools.\n\nThe hardest and most important lesson, though, came from home.\n\nNico, our son, was always an extraordinarily bright child. He took in everything taught at school with ease, but had no patience for homework or for seeing a task through. He was often bored and, many times, hard to manage in class. Sport was the same: he learned any sport quickly, reached a high level, then gave it up.\n\nAs parents, he tested us. As specialists, we knew that loving and encouraging him was not enough. We began working with him on emotional and behavioural regulation, learning from both roles at once, as parents and as psychologists. That, in fact, is when the foundations of Race Me Up were laid.\n\nAt thirteen, Nico told us he wanted to race cars. He drove from the first day, with only the home simulator behind him, and soon reached the national championships. This time he did not get bored.\n\nBut on the track we discovered the other side of performance. The young drivers had stage fright before races. Some had panic attacks, shook, and could no longer bring their training performance into the race. Impatience and disorganisation betrayed them exactly when it mattered most. And neither the parents nor the coach knew how to handle their emotions.\n\nWe specialised in sport psychology and worked with Nico, then with his whole team, and with champions in taekwondo, tennis, karate, gymnastics and swimming. Everywhere we saw the same thing: under the pressure of competition, emotional imbalance dragged them down, and stress reached alarming levels.\n\nThe change showed first on the track, and the other competitors noticed it. Nico's teammates made extraordinary progress, and he became national champion. This year he reached his first international endurance race: 1000 kilometres at the Hockenheimring, in Germany. In weather that left most drivers with incidents, he drove calm, focused and without a single mistake.\n\nThat is when we understood: emotional balance is not a bonus of performance, it is its foundation. And the earlier a child learns it, the more easily they pass through adolescence.\n\nWhat we had done for Nico, as parents and as specialists, we could do for other children and their parents. That is how Race Me Up came about. The programme starts from children's passion for cars and speed. Its role is to discover each child's abilities, from whatever level they start, and take them all the way to performance. Along the way, children learn to master their emotions and become more attentive, quicker and more patient.\n\nFor more than a year now, many children have made remarkable progress through Race Me Up. It isn't only us who say so: their parents say it, in the feedback they give us and in their testimonials.\n\nToday PSIZONE is a team that works like a family. We too were the parents searching for how to help their child. We know how much it matters to have someone beside you, step by step. Perhaps that is why parents say that with us they feel „safe, understood and supported” and that „progress shows at every step”. Because every small step forward matters."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "citat",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "",
+						"en": ""
+					},
+					"text": {
+						"ro": "Echilibrul emoțional nu e un bonus al performanței, ci temelia ei.",
+						"en": "Emotional balance is not a bonus of performance; it is its foundation."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				}
+			],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/echipa",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
+			"title": {
+				"ro": "Oamenii care te primesc.",
+				"en": "The people who welcome you."
+			},
+			"lead": {
+				"ro": "Psihologi, psihoterapeuți și terapeuți care lucrează împreună, pe un singur plan.",
+				"en": "Psychologists, psychotherapists and therapists working together, on one plan."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "Echipa Psizone: psihologi și terapeuți, Galați",
+				"en": "The Psizone team: psychologists, Galați"
+			},
+			"seoDescription": {
+				"ro": "Cunoaște echipa Psizone din Galați: psihologi, psihoterapeuți și terapeuți de recuperare, cu formările și rolurile lor, și cabinetele în care lucrează.",
+				"en": "Meet the Psizone team in Galați: psychologists, psychotherapists and recovery therapists, with their training and roles, and the rooms they work in."
+			},
+			"sections": [
+				{
+					"anchor": "daniela-turcu",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Daniela Turcu",
+						"en": "Daniela Turcu"
+					},
+					"text": {
+						"ro": "Psihoterapeut\n\nPsiholog specialist, acreditat de Colegiul Psihologilor din România, cu drept de liberă practică și peste 20 de ani de experiență în evaluare psihologică și intervenție pentru copii și adulți. Face cercetare doctorală despre recuperarea copiilor cu tulburări de neurodezvoltare, coordonează proiectele „Race Me Up” și „Senior Activ – Fizic și Mental” și este administratorul centrului.",
+						"en": "Psychotherapist\n\nA specialist psychologist accredited by the Romanian College of Psychologists, licensed to practise independently, with over 20 years of experience in psychological assessment and intervention for children and adults. She does doctoral research on the recovery of children with neurodevelopmental disorders, coordinates the “Race Me Up” and “Senior Activ – Fizic și Mental” projects, and is the centre's administrator."
+					},
+					"list": {
+						"ro": "Terapii cognitiv-comportamentale (TCC)\nHipnoză clinică\nTerapii de integrare neurosenzorială\nTerapie ABA, intervenții specializate pentru TSA\nPsihologie sportivă\nPsiho-oncologie\nTerapii asistate de animale (câini și cai)",
+						"en": "Cognitive-behavioural therapies (CBT)\nClinical hypnosis\nNeurosensory integration therapies\nABA therapy, specialised interventions for ASD\nSport psychology\nPsycho-oncology\nAnimal-assisted therapies (dogs and horses)"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "adrian-turcu",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Adrian Turcu",
+						"en": "Adrian Turcu"
+					},
+					"text": {
+						"ro": "Psiholog clinician, psihoterapeut\n\nPsiholog clinician și psihoterapeut, acreditat de Colegiul Psihologilor din România, cu drept de liberă practică. Se ocupă de diagnosticare și tratament psihoterapeutic la copii și adulți, are 20 de ani de activitate și este trainer. Face cercetare doctorală despre recuperarea copiilor cu autism și ADHD.",
+						"en": "Clinical psychologist, psychotherapist\n\nA clinical psychologist and psychotherapist accredited by the Romanian College of Psychologists, licensed to practise independently. He handles diagnosis and psychotherapeutic treatment for children and adults, has 20 years of practice and is a trainer. He does doctoral research on the recovery of children with autism and ADHD."
+					},
+					"list": {
+						"ro": "Terapii cognitiv-comportamentale\nHipnoză clinică\nTerapie sistemică de familie și cuplu\nTerapii de integrare neurosenzorială\nTerapii cognitiv-comportamentale, metoda ABA (monitor și trainer)\nPsiho-oncologie, formare continuă",
+						"en": "Cognitive-behavioural therapies\nClinical hypnosis\nSystemic family and couple therapy\nNeurosensory integration therapies\nCognitive-behavioural therapies, the ABA method (monitor and trainer)\nPsycho-oncology, continuing training"
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "iuliana-musat",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Iuliana Mușat",
+						"en": "Iuliana Mușat"
+					},
+					"text": {
+						"ro": "Asistent manager\n\nSe ocupă de organizarea programărilor și de buna desfășurare a activităților zilnice ale centrului și îi sprijină pe clienți și pe echipă.",
+						"en": "Assistant manager\n\nShe organises appointments and keeps the centre's daily activities running well, supporting clients and the team."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "nicoleta-nafureanu",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Nicoleta Năfureanu",
+						"en": "Nicoleta Năfureanu"
+					},
+					"text": {
+						"ro": "Terapie recuperatorie\n\nÎn terapia recuperatorie pune accent pe calm, răbdare și empatie, completate de organizare și perseverență, și susține progresul printr-o abordare clară, adaptată fiecărei persoane.",
+						"en": "Recovery therapy\n\nIn recovery therapy she puts the emphasis on calm, patience and empathy, backed by organisation and perseverance, and supports progress through a clear approach adapted to each person."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "marica-sirbu",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Marica Sîrbu",
+						"en": "Marica Sîrbu"
+					},
+					"text": {
+						"ro": "Terapeut de recuperare\n\nAplică programele de intervenție stabilite, adaptându-le nevoilor fiecărei persoane și susținând recuperarea pas cu pas, într-un cadru sigur și echilibrat.",
+						"en": "Recovery therapist\n\nShe applies the intervention programmes that have been set, adapting them to each person's needs and supporting recovery step by step, in a safe and balanced setting."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "georgiana-gheorghita",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Georgiana Gheorghiță",
+						"en": "Georgiana Gheorghiță"
+					},
+					"text": {
+						"ro": "Recuperare motrică și masaj\n\nLucrează în zona recuperării motrice: susține echilibrul, postura și coordonarea prin intervenții de suport și tehnici de masaj.",
+						"en": "Motor recovery and massage\n\nShe works in motor recovery: supporting balance, posture and coordination through supportive interventions and massage techniques."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "ecaterina-dragan",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Ecaterina Drăgan",
+						"en": "Ecaterina Drăgan"
+					},
+					"text": {
+						"ro": "Întreținerea spațiului\n\nSusține zilnic funcționarea centrului, păstrând un spațiu care oferă siguranță, ordine și confort tuturor beneficiarilor și specialiștilor.",
+						"en": "Care of the space\n\nShe keeps the centre running every day, maintaining a space that offers safety, order and comfort to every client and specialist."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "formare",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Formare și experiență",
+						"en": "Training and experience"
+					},
+					"text": {
+						"ro": "Informațiile sunt cele publicate de centru pe pagina echipei. Pentru acreditări sau responsabilități care nu sunt încă publicate, cere confirmare la programare.",
+						"en": "This is what the centre has published on its team page. For accreditations or responsibilities not yet published, ask for confirmation when you book."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "spatii",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Spațiile în care lucrăm",
+						"en": "The rooms we work in"
+					},
+					"text": {
+						"ro": "Centrul din Galați are cabinete amenajate pentru fiecare fel de lucru, ca fiecare copil și fiecare adult să fie în locul potrivit.",
+						"en": "The centre in Galați has rooms fitted out for each kind of work, so every child and every adult is in the right place."
+					},
+					"list": {
+						"ro": "Cabinete de psihoterapie\nCabinet de TMS (stimulare magnetică transcraniană)\nCabinete pentru terapia ABA\nCabinete de logopedie\nO sală pentru terapie de grup și workshopuri\nUn cabinet de integrare polisenzorială\nUn cabinet de reeducare fizică și masaj",
+						"en": "Psychotherapy rooms\nA TMS (transcranial magnetic stimulation) room\nRooms for ABA therapy\nSpeech therapy rooms\nA room for group therapy and workshops\nA multisensory integration room\nA physical re-education and massage room"
+					},
+					"ordered": false
+				}
+			],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/contact",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
+			"title": {
+				"ro": "Primul pas e o discuție.",
+				"en": "The first step is a conversation."
+			},
+			"lead": {
+				"ro": "Lasă-ne datele de contact și te sunăm noi. Nu îți cerem detalii medicale aici; despre ce te îngrijorează vorbim la telefon.",
+				"en": "Leave us your contact details and we'll call you. We don't ask for medical details here; we talk about what worries you on the phone."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "Programează evaluarea",
+				"en": "Book an evaluation"
+			},
+			"seoDescription": {
+				"ro": "",
+				"en": ""
+			},
+			"sections": [
+				{
+					"anchor": "telefon",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Sau sună-ne direct",
+						"en": "Or call us directly"
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "program",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Program",
+						"en": "Opening hours"
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "retele",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Ne găsiți și pe",
+						"en": "Find us on"
+					},
+					"text": {
+						"ro": "",
+						"en": ""
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "date-personale",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "",
+						"en": ""
+					},
+					"text": {
+						"ro": "Datele tale sunt folosite doar pentru programare. Detalii în politica de confidențialitate.",
+						"en": "Your details are used only for the appointment. Details in the privacy policy."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				}
+			],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/programare",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
+			"title": {
+				"ro": "Programează o ședință",
+				"en": "Book a session"
+			},
+			"lead": {
+				"ro": "Alege serviciul și o oră liberă. Cererea ta ajunge la echipă, iar noi ți-o confirmăm telefonic.",
+				"en": "Choose a service and a free time. Your request reaches the team, and we confirm it by phone."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "Programare online",
+				"en": "Online booking"
+			},
+			"seoDescription": {
+				"ro": "",
+				"en": ""
+			},
+			"sections": [],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/credite-foto",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
+			"title": {
+				"ro": "Credite foto",
+				"en": "Photo credits"
+			},
+			"lead": {
+				"ro": "Fotografiile de pe acest site sunt imagini libere, folosite cu licențele lor. Le-am decupat, redimensionat și ajustat ușor culorile, ca să se potrivească paginii.",
+				"en": "The photographs on this site are free images, used under their licences. We cropped, resized and slightly adjusted their colours to fit the page."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "",
+				"en": ""
+			},
+			"seoDescription": {
+				"ro": "",
+				"en": ""
+			},
+			"sections": [
+				{
+					"anchor": "nota",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "",
+						"en": ""
+					},
+					"text": {
+						"ro": "Sunt fotografii ilustrative, nu imagini din centrul nostru.",
+						"en": "They are illustrative photographs, not pictures of our centre."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				}
+			],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/metode/evaluare",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
+			"title": {
+				"ro": "Evaluare",
+				"en": "Evaluation"
+			},
+			"lead": {
+				"ro": "Primul pas: discutăm și observăm.",
+				"en": "The first step: we talk and we observe."
+			},
+			"summary": {
+				"ro": "Primul pas: discutăm și observăm.",
+				"en": "The first step: we talk and we observe."
+			},
+			"seoTitle": {
+				"ro": "Evaluare",
+				"en": "Evaluation"
+			},
+			"seoDescription": {
+				"ro": "Primul pas: discutăm și observăm.",
+				"en": "The first step: we talk and we observe."
+			},
+			"sections": [
+				{
+					"anchor": "ce-este",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Ce este",
+						"en": "What it is"
+					},
+					"text": {
+						"ro": "Evaluarea pornește de la o discuție și de la observație.",
+						"en": "The evaluation starts with a conversation and with observation."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "la-psizone",
+					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Cum o folosim",
+						"en": "How we use it"
+					},
+					"text": {
+						"ro": "Evaluarea este punctul de pornire al planului și reperul față de care măsurăm din nou, la reevaluare, ca să îți arătăm ce s-a schimbat.",
+						"en": "The evaluation is where the plan starts and the reference we measure against again at re-evaluation, to show you what has changed."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				}
+			],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
 			"path": "/metode/tms",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "TMS",
 				"en": "TMS"
@@ -10,6 +1384,10 @@
 			"lead": {
 				"ro": "TMS folosește impulsuri magnetice scurte, aplicate pe scalp deasupra unei zone a creierului. Nu începe niciodată dintr-o ședință: întâi evaluarea, apoi un protocol stabilit pentru tine. O ședință durează 20–30 de minute.",
 				"en": "TMS uses short magnetic pulses applied to the scalp above one area of the brain. It never starts from a first session: the evaluation comes first, then a protocol set for you. A session lasts 20 to 30 minutes."
+			},
+			"summary": {
+				"ro": "Stimularea magnetică transcraniană.",
+				"en": "Transcranial magnetic stimulation."
 			},
 			"seoTitle": {
 				"ro": "TMS în Galați: stimulare magnetică transcraniană",
@@ -23,6 +1401,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este TMS, pe înțeles?",
 						"en": "What is TMS, in plain words?"
@@ -40,6 +1422,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum decurge o ședință TMS?",
 						"en": "How does a TMS session go?"
@@ -57,6 +1443,10 @@
 				{
 					"anchor": "ce-masoara",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum urmărim progresul pe parcurs?",
 						"en": "How do we follow progress along the way?"
@@ -74,6 +1464,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine este TMS?",
 						"en": "Who is TMS for?"
@@ -91,6 +1485,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este TMS?",
 						"en": "Who is TMS not for?"
@@ -108,6 +1506,10 @@
 				{
 					"anchor": "durata",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează și câte ședințe sunt?",
 						"en": "How long does it take, and how many sessions are there?"
@@ -125,6 +1527,10 @@
 				{
 					"anchor": "evaluarea-inainte",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "De ce începe totul cu evaluarea?",
 						"en": "Why does everything start with the evaluation?"
@@ -142,6 +1548,10 @@
 				{
 					"anchor": "sprijin",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce rol are sprijinul din jurul tău?",
 						"en": "What role does the support around you play?"
@@ -159,6 +1569,10 @@
 				{
 					"anchor": "unde-o-folosim",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde folosim TMS la Psizone?",
 						"en": "Where do we use TMS at Psizone?"
@@ -273,6 +1687,10 @@
 		},
 		{
 			"path": "/metode/aba",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "ABA",
 				"en": "ABA"
@@ -280,6 +1698,10 @@
 			"lead": {
 				"ro": "ABA învață abilități noi în pași mici, cu obiective clare. La noi nu începe cu o ședință, ci cu o evaluare, iar planul se alege împreună cu tine.",
 				"en": "ABA teaches new skills in small steps with clear goals. With us it does not start with a session but with an evaluation, and the plan is chosen together with you."
+			},
+			"summary": {
+				"ro": "Analiza aplicată a comportamentului (Applied Behavior Analysis).",
+				"en": "Applied behaviour analysis."
 			},
 			"seoTitle": {
 				"ro": "Terapia ABA în Galați: ce este și cum decurge",
@@ -293,6 +1715,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este terapia ABA, pe înțelesul unui părinte?",
 						"en": "What is ABA therapy, in plain words?"
@@ -310,6 +1736,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum începe, pas cu pas, drumul spre ABA?",
 						"en": "How does the route to ABA begin, step by step?"
@@ -327,6 +1757,10 @@
 				{
 					"anchor": "in-sedinta",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată, în general, o ședință ABA?",
 						"en": "What does an ABA session generally look like?"
@@ -344,6 +1778,10 @@
 				{
 					"anchor": "progres",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce măsurăm și cum vezi progresul?",
 						"en": "What do we measure, and how do you see progress?"
@@ -361,6 +1799,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine poate fi potrivită?",
 						"en": "Who might it suit?"
@@ -378,6 +1820,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este potrivită sau nu este de ajuns?",
 						"en": "Who is it not for, or not enough for?"
@@ -395,6 +1841,10 @@
 				{
 					"anchor": "cat-dureaza",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează și cât de des?",
 						"en": "How long does it take, and how often?"
@@ -412,6 +1862,10 @@
 				{
 					"anchor": "unde",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde se întâmplă la Psizone?",
 						"en": "Where does it happen at Psizone?"
@@ -533,6 +1987,10 @@
 		},
 		{
 			"path": "/metode/logopedie",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Logopedie",
 				"en": "Speech therapy"
@@ -540,6 +1998,10 @@
 			"lead": {
 				"ro": "Logopedia lucrează cu limbajul și cu vorbirea. Începe cu o evaluare, iar obiectivele se pun pe nevoile copilului tău, nu pe o listă generală.",
 				"en": "Speech therapy works on language and speech. It begins with an evaluation, and the goals are set around your child's needs, not a general list."
+			},
+			"summary": {
+				"ro": "Terapia limbajului și a vorbirii.",
+				"en": "Language and speech therapy."
 			},
 			"seoTitle": {
 				"ro": "Logopedie în Galați: terapia limbajului și vorbirii",
@@ -553,6 +2015,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este logopedia și cu ce ajută?",
 						"en": "What is speech therapy, and what does it help with?"
@@ -570,6 +2036,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum decurge o evaluare logopedică, pas cu pas?",
 						"en": "How does a speech evaluation go, step by step?"
@@ -587,6 +2057,10 @@
 				{
 					"anchor": "in-sedinta",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Și după evaluare, cum arată terapia?",
 						"en": "And after the evaluation, what does therapy look like?"
@@ -604,6 +2078,10 @@
 				{
 					"anchor": "progres",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce măsurăm și cum vezi progresul?",
 						"en": "What do we measure, and how do you see progress?"
@@ -621,6 +2099,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine este logopedia?",
 						"en": "Who is speech therapy for?"
@@ -638,6 +2120,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este potrivită sau nu este de ajuns?",
 						"en": "Who is it not for, or not enough for?"
@@ -655,6 +2141,10 @@
 				{
 					"anchor": "cat-dureaza",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează și cât de des?",
 						"en": "How long does it take, and how often?"
@@ -672,6 +2162,10 @@
 				{
 					"anchor": "unde",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde și cum se leagă de restul planului?",
 						"en": "Where, and how does it connect to the rest of the plan?"
@@ -803,6 +2297,10 @@
 		},
 		{
 			"path": "/metode/psihoterapie",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Psihoterapie",
 				"en": "Psychotherapy"
@@ -810,6 +2308,10 @@
 			"lead": {
 				"ro": "Psihoterapia este terapie prin dialog. Începe cu o evaluare, are obiective pe care le alegi și tu și se măsoară în timp, nu din impresie.",
 				"en": "Psychotherapy is talking therapy. It begins with an evaluation, has goals you help choose, and is measured over time rather than by impression."
+			},
+			"summary": {
+				"ro": "Terapie prin dialog, pentru copii, adolescenți, adulți, cupluri și familii.",
+				"en": "Talking therapy for children, teenagers, adults, couples and families."
 			},
 			"seoTitle": {
 				"ro": "Psihoterapie în Galați: CBT, cuplu, familie, hipnoză",
@@ -823,6 +2325,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este psihoterapia și ce forme are la Psizone?",
 						"en": "What is psychotherapy, and which forms do we offer?"
@@ -840,6 +2346,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum decurge psihoterapia, pas cu pas?",
 						"en": "How does psychotherapy go, step by step?"
@@ -857,6 +2367,10 @@
 				{
 					"anchor": "forme",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată concret cuplul, familia și hipnoza?",
 						"en": "What do couples, family and hypnosis look like in practice?"
@@ -874,6 +2388,10 @@
 				{
 					"anchor": "progres",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce măsurăm și cum vezi progresul?",
 						"en": "What do we measure, and how do you see progress?"
@@ -891,6 +2409,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine poate fi potrivită psihoterapia?",
 						"en": "Who might psychotherapy suit?"
@@ -908,6 +2430,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este potrivită sau nu este de ajuns?",
 						"en": "Who is it not for, or not enough for?"
@@ -925,6 +2451,10 @@
 				{
 					"anchor": "cat-dureaza",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează o ședință și cât de des?",
 						"en": "How long is a session, and how often?"
@@ -942,6 +2472,10 @@
 				{
 					"anchor": "unde",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde se desfășoară și cu cine se leagă?",
 						"en": "Where does it take place, and what does it connect to?"
@@ -1063,6 +2597,10 @@
 		},
 		{
 			"path": "/metode/integrare-neurosenzoriala",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Integrare neurosenzorială",
 				"en": "Neurosensory integration"
@@ -1070,6 +2608,10 @@
 			"lead": {
 				"ro": "Integrarea neurosenzorială ajută creierul să facă ordine în ce primește prin simțuri. La noi se face într-o sală amenajată pentru asta, într-un plan stabilit în echipă.",
 				"en": "Neurosensory integration helps the brain make order of what it receives through the senses. With us it takes place in a room fitted out for the purpose, in a plan set by a team."
+			},
+			"summary": {
+				"ro": "Terapie prin mișcare și stimulare senzorială, într-o sală amenajată pentru asta.",
+				"en": "Therapy through movement and sensory stimulation, in a room fitted out for it."
 			},
 			"seoTitle": {
 				"ro": "Integrare neurosenzorială în Galați: ce este",
@@ -1083,6 +2625,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este integrarea neurosenzorială, pe înțelesul tuturor?",
 						"en": "What is neurosensory integration, in plain words?"
@@ -1100,6 +2646,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum începe și ce se lucrează în sala senzorială?",
 						"en": "How does it begin, and what is worked on in the sensory room?"
@@ -1117,6 +2667,10 @@
 				{
 					"anchor": "progres",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce măsurăm și cum vezi progresul?",
 						"en": "What do we measure, and how do you see progress?"
@@ -1134,6 +2688,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru ce copii poate fi potrivită?",
 						"en": "Which children might it suit?"
@@ -1151,6 +2709,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este potrivită sau nu este de ajuns?",
 						"en": "Who is it not for, or not enough for?"
@@ -1168,6 +2730,10 @@
 				{
 					"anchor": "cat-dureaza",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează și cât de des?",
 						"en": "How long does it take, and how often?"
@@ -1185,6 +2751,10 @@
 				{
 					"anchor": "unde",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde se desfășoară?",
 						"en": "Where does it take place?"
@@ -1305,7 +2875,45 @@
 			}
 		},
 		{
+			"path": "/metode/criin",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
+			"title": {
+				"ro": "CRIIN",
+				"en": "CRIIN"
+			},
+			"lead": {
+				"ro": "Una dintre cele două metode proprii, brevetate, născute din experiența și cercetările echipei.",
+				"en": "One of the team's two own, patented methods, born from its experience and research."
+			},
+			"summary": {
+				"ro": "Una dintre cele două metode proprii, brevetate, născute din experiența și cercetările echipei.",
+				"en": "One of the team's two own, patented methods, born from its experience and research."
+			},
+			"seoTitle": {
+				"ro": "CRIIN",
+				"en": "CRIIN"
+			},
+			"seoDescription": {
+				"ro": "Una dintre cele două metode proprii, brevetate, născute din experiența și cercetările echipei.",
+				"en": "One of the team's two own, patented methods, born from its experience and research."
+			},
+			"sections": [],
+			"faq": [],
+			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
 			"path": "/metode/eq-sync",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "EQ-Sync",
 				"en": "EQ-Sync"
@@ -1313,6 +2921,10 @@
 			"lead": {
 				"ro": "EQ-SYNC este metoda proprie, brevetată, a echipei Psizone: relaxare ghidată prin sunet, cu căști, în care stai liniștit și asculți. O ședință durează între 20 și 40 de minute. Este un program de bunăstare, nu un dispozitiv medical.",
 				"en": "EQ-SYNC is the Psizone team's own patented method: sound-guided relaxation, with headphones, in which you rest and listen. A session lasts between 20 and 40 minutes. It is a wellness programme, not a medical device."
+			},
+			"summary": {
+				"ro": "Una dintre cele două metode proprii, brevetate. Un program ghidat prin sunet.",
+				"en": "One of the team's two own, patented methods. A sound-guided programme."
 			},
 			"seoTitle": {
 				"ro": "EQ-SYNC la Psizone Galați: sunet pentru calm",
@@ -1326,6 +2938,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este EQ-SYNC, pe înțeles?",
 						"en": "What is EQ-SYNC, in plain words?"
@@ -1343,6 +2959,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum decurge o ședință EQ-SYNC?",
 						"en": "How does an EQ-SYNC session go?"
@@ -1360,6 +2980,10 @@
 				{
 					"anchor": "ce-masoara",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce se urmărește și cum arătăm progresul?",
 						"en": "What do we follow, and how do we show progress?"
@@ -1377,6 +3001,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine este EQ-SYNC?",
 						"en": "Who is EQ-SYNC for?"
@@ -1394,6 +3022,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este EQ-SYNC?",
 						"en": "Who is EQ-SYNC not for?"
@@ -1411,6 +3043,10 @@
 				{
 					"anchor": "durata",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează și cât de des se face?",
 						"en": "How long does it take, and how often is it done?"
@@ -1428,6 +3064,10 @@
 				{
 					"anchor": "cum-il-folosim",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum îl folosim, concret, în planurile noastre?",
 						"en": "How do we use it, concretely, in our plans?"
@@ -1445,6 +3085,10 @@
 				{
 					"anchor": "cum-ascult",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum ascult ca să mă simt bine?",
 						"en": "How should I listen to feel comfortable?"
@@ -1462,6 +3106,10 @@
 				{
 					"anchor": "unde-o-folosim",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde folosim EQ-SYNC la Psizone?",
 						"en": "Where do we use EQ-SYNC at Psizone?"
@@ -1569,6 +3217,10 @@
 		},
 		{
 			"path": "/copii/autism",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Autism și TSA",
 				"en": "Autism and ASD"
@@ -1576,6 +3228,10 @@
 			"lead": {
 				"ro": "Dacă ceva din felul în care se joacă, vorbește sau reacționează copilul tău te face să te întrebi, ai dreptate să întrebi. Începem cu o evaluare și cu un plan făcut pe măsura lui.",
 				"en": "If something in how your child plays, talks or reacts makes you wonder, you are right to ask. We start with an evaluation and a plan made to fit them."
+			},
+			"summary": {
+				"ro": "Primele semne, evaluarea și un plan ABA pe înțeles.",
+				"en": "First signs, the evaluation, and an ABA plan in plain words."
 			},
 			"seoTitle": {
 				"ro": "Autism la copii: evaluare și terapie în Galați",
@@ -1589,6 +3245,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce înseamnă autism (TSA)?",
 						"en": "What does autism (ASD) mean?"
@@ -1606,6 +3266,10 @@
 				{
 					"anchor": "semne",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce semne îi fac pe părinți să ceară o evaluare?",
 						"en": "Which signs lead parents to ask for an evaluation?"
@@ -1623,6 +3287,10 @@
 				{
 					"anchor": "evaluare",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată evaluarea inițială?",
 						"en": "What does the first evaluation look like?"
@@ -1640,6 +3308,10 @@
 				{
 					"anchor": "interventie",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce fel de intervenție poate urma?",
 						"en": "What kind of intervention can follow?"
@@ -1657,6 +3329,10 @@
 				{
 					"anchor": "sedinta",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată, în linii mari, o ședință?",
 						"en": "What does a session look like, in broad strokes?"
@@ -1674,6 +3350,10 @@
 				{
 					"anchor": "parinti",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum te implici tu, părintele?",
 						"en": "How are you involved as a parent?"
@@ -1691,6 +3371,10 @@
 				{
 					"anchor": "limite",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce nu face și ce nu promite evaluarea noastră?",
 						"en": "What does our evaluation not do, and not promise?"
@@ -1805,6 +3489,10 @@
 		},
 		{
 			"path": "/copii/adhd",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "ADHD",
 				"en": "ADHD"
@@ -1812,6 +3500,10 @@
 			"lead": {
 				"ro": "Un copil care nu stă locului nu are neapărat ADHD, dar unul care se chinuie zilnic să se adune merită o evaluare, nu o etichetă. Aici vezi cum facem diferența și ce urmează.",
 				"en": "A child who cannot sit still does not necessarily have ADHD, but one who struggles every day to pull themselves together deserves an evaluation, not a label. Here is how we tell the difference and what comes next."
+			},
+			"summary": {
+				"ro": "Atenție, energie, școală: ce e normal și ce ajută.",
+				"en": "Attention, energy, school: what is normal and what helps."
 			},
 			"seoTitle": {
 				"ro": "ADHD la copii și adolescenți: evaluare în Galați",
@@ -1825,6 +3517,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este ADHD?",
 						"en": "What is ADHD?"
@@ -1842,6 +3538,10 @@
 				{
 					"anchor": "semne",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "ADHD sau doar energie? Unde e linia dintre normal și o discuție?",
 						"en": "ADHD or just energy? Where is the line between normal and worth a conversation?"
@@ -1859,6 +3559,10 @@
 				{
 					"anchor": "evaluare",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum evaluăm?",
 						"en": "How do we evaluate?"
@@ -1876,6 +3580,10 @@
 				{
 					"anchor": "interventie",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce intervenții pot urma?",
 						"en": "Which interventions can follow?"
@@ -1893,6 +3601,10 @@
 				{
 					"anchor": "sedinta",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată o ședință și cum vedem progresul?",
 						"en": "What does a session look like, and how do we see progress?"
@@ -1910,6 +3622,10 @@
 				{
 					"anchor": "acasa-scoala",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce poți face tu acasă și la școală?",
 						"en": "What can you do at home and at school?"
@@ -1927,6 +3643,10 @@
 				{
 					"anchor": "scoala",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum putem lucra cu școala?",
 						"en": "How can we work with the school?"
@@ -1944,6 +3664,10 @@
 				{
 					"anchor": "limite",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce nu putem face și ce nu promitem?",
 						"en": "What can we not do, and what do we not promise?"
@@ -2041,6 +3765,10 @@
 		},
 		{
 			"path": "/copii/integrare-senzoriala",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Integrare senzorială",
 				"en": "Sensory integration"
@@ -2048,6 +3776,10 @@
 			"lead": {
 				"ro": "Dacă strigătul uscătorului de mâini îl face pe copilul tău să-și acopere urechile sau, dimpotrivă, nu pare să simtă nimic, poate fi vorba despre cum își procesează creierul simțurile. Te ajutăm să înțelegi.",
 				"en": "If a hand dryer makes your child cover their ears, or, on the contrary, they seem to feel nothing at all, it may be about how their brain processes the senses. We help you understand."
+			},
+			"summary": {
+				"ro": "Când sunetele, atingerile sau mișcarea devin prea mult.",
+				"en": "When sounds, touch or movement become too much."
 			},
 			"seoTitle": {
 				"ro": "Integrare senzorială pentru copii, în Galați",
@@ -2061,6 +3793,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este integrarea senzorială?",
 						"en": "What is sensory integration?"
@@ -2078,6 +3814,10 @@
 				{
 					"anchor": "semne",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum știu dacă e vorba despre procesarea senzorială?",
 						"en": "How do I know whether it is about sensory processing?"
@@ -2104,6 +3844,10 @@
 				{
 					"anchor": "cui-se-adreseaza",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cui i se potrivește?",
 						"en": "Who is it suited to?"
@@ -2121,6 +3865,10 @@
 				{
 					"anchor": "evaluare",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum evaluăm?",
 						"en": "How do we assess?"
@@ -2138,6 +3886,10 @@
 				{
 					"anchor": "sala",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată sala senzorială?",
 						"en": "What does the sensory room look like?"
@@ -2164,6 +3916,10 @@
 				{
 					"anchor": "sedinta",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată o ședință?",
 						"en": "What does a session look like?"
@@ -2181,6 +3937,10 @@
 				{
 					"anchor": "acasa",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce poți observa și încerca acasă?",
 						"en": "What can you notice and try at home?"
@@ -2198,6 +3958,10 @@
 				{
 					"anchor": "aglomerat",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce faci când copilul se prăbușește într-un loc aglomerat?",
 						"en": "What do you do when your child falls apart in a crowded place?"
@@ -2215,6 +3979,10 @@
 				{
 					"anchor": "limite",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce nu este integrarea senzorială?",
 						"en": "What sensory integration is not"
@@ -2332,6 +4100,10 @@
 		},
 		{
 			"path": "/copii/logopedie",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Logopedie",
 				"en": "Speech therapy"
@@ -2339,6 +4111,10 @@
 			"lead": {
 				"ro": "Copilul tău nu vorbește încă, vorbește greu sau nu-l înțelege nimeni în afară de tine? Începem cu o evaluare, iar obiectivele terapiei le stabilim după ea, pe nevoile lui.",
 				"en": "Your child is not talking yet, talks with difficulty or is understood by nobody but you? We start with an evaluation, and set therapy goals after it, on their needs."
+			},
+			"summary": {
+				"ro": "Când să te îngrijoreze că cel mic nu vorbește încă.",
+				"en": "When to worry that your little one isn't talking yet."
 			},
 			"seoTitle": {
 				"ro": "Logopedie pentru copii în Galați: evaluare",
@@ -2352,6 +4128,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este logopedia?",
 						"en": "What is speech therapy?"
@@ -2369,6 +4149,10 @@
 				{
 					"anchor": "cand-sa-te-ingrijoreze",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Când să te îngrijoreze că cel mic nu vorbește?",
 						"en": "When should you worry that your little one is not talking?"
@@ -2386,6 +4170,10 @@
 				{
 					"anchor": "evaluare",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum decurge evaluarea?",
 						"en": "How does the evaluation go?"
@@ -2403,6 +4191,10 @@
 				{
 					"anchor": "terapie",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum stabilim obiectivele terapiei?",
 						"en": "How do we set therapy goals?"
@@ -2420,6 +4212,10 @@
 				{
 					"anchor": "sedinta",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată o ședință?",
 						"en": "What does a session look like?"
@@ -2437,6 +4233,10 @@
 				{
 					"anchor": "acasa",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce poți face acasă, de azi?",
 						"en": "What can you do at home, starting today?"
@@ -2454,6 +4254,10 @@
 				{
 					"anchor": "cine-ajuta",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cine mai contează în poveste?",
 						"en": "Who else matters in the story?"
@@ -2471,6 +4275,10 @@
 				{
 					"anchor": "limite",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce nu face logopedia și ce nu promitem?",
 						"en": "What speech therapy does not do, and what we do not promise"
@@ -2578,6 +4386,10 @@
 		},
 		{
 			"path": "/adolescenti",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Adolescență",
 				"en": "Adolescence"
@@ -2585,6 +4397,10 @@
 			"lead": {
 				"ro": "Un adolescent care nu mai vorbește cu tine nu te respinge, e în plin proces de a deveni el însuși. Vezi când e doar vârsta și când merită un sprijin din afară.",
 				"en": "A teenager who has stopped talking to you is not rejecting you, they are in the middle of becoming themselves. See when it is just the age and when outside support is worth it."
+			},
+			"summary": {
+				"ro": "Ecrane, anxietate școlară, un copil care nu mai vorbește cu tine.",
+				"en": "Screens, school anxiety, a teen who has stopped talking to you."
 			},
 			"seoTitle": {
 				"ro": "Psihoterapie pentru adolescenți în Galați",
@@ -2598,6 +4414,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "De ce contează sprijinul la adolescență?",
 						"en": "Why does support matter in adolescence?"
@@ -2615,6 +4435,10 @@
 				{
 					"anchor": "semne",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce e normal și ce merită o discuție?",
 						"en": "What is normal, and what is worth a conversation?"
@@ -2632,6 +4456,10 @@
 				{
 					"anchor": "evaluare",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum începem: evaluarea și planul",
 						"en": "How we begin: the evaluation and the plan"
@@ -2649,6 +4477,10 @@
 				{
 					"anchor": "metode",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce metode folosim?",
 						"en": "Which methods do we use?"
@@ -2666,6 +4498,10 @@
 				{
 					"anchor": "ecrane",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce facem când e vorba despre ecrane?",
 						"en": "What do we do when it is about screens?"
@@ -2683,6 +4519,10 @@
 				{
 					"anchor": "atelier",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Există un atelier de grup pentru adolescenți?",
 						"en": "Is there a group workshop for teenagers?"
@@ -2700,6 +4540,10 @@
 				{
 					"anchor": "acasa",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum vorbești cu un adolescent care tace?",
 						"en": "How do you talk to a teenager who has gone quiet?"
@@ -2717,6 +4561,10 @@
 				{
 					"anchor": "limite",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce nu putem face și ce nu promitem?",
 						"en": "What can we not do, and what do we not promise?"
@@ -2841,6 +4689,10 @@
 		},
 		{
 			"path": "/adulti/anxietate-depresie",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Anxietate și depresie",
 				"en": "Anxiety and depression"
@@ -2848,6 +4700,10 @@
 			"lead": {
 				"ro": "Dacă ai ajuns să te întrebi „oare mai fac față?”, nu ești slab, ești obosit. Terapia individuală e un loc în care vorbești cu un psiholog, fără grabă și fără judecată.",
 				"en": "If you have come to ask yourself “can I still cope?”, you are not weak, you are tired. Individual therapy is a place where you talk to a psychologist, without hurry and without judgement."
+			},
+			"summary": {
+				"ro": "Atacuri de panică, burnout, prima ședință de terapie.",
+				"en": "Panic attacks, burnout, the first therapy session."
 			},
 			"seoTitle": {
 				"ro": "Terapie pentru anxietate și depresie, Galați",
@@ -2861,6 +4717,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este terapia individuală?",
 						"en": "What is individual therapy?"
@@ -2878,6 +4738,10 @@
 				{
 					"anchor": "cand",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Când merită să ceri ajutor?",
 						"en": "When is it worth asking for help?"
@@ -2895,6 +4759,10 @@
 				{
 					"anchor": "panica",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este un atac de panică?",
 						"en": "What is a panic attack?"
@@ -2912,6 +4780,10 @@
 				{
 					"anchor": "cum-lucram",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum lucrăm?",
 						"en": "How do we work?"
@@ -2929,6 +4801,10 @@
 				{
 					"anchor": "metode",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce metode folosim?",
 						"en": "Which methods do we use?"
@@ -2946,6 +4822,10 @@
 				{
 					"anchor": "complementare",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Când se adaugă TMS?",
 						"en": "When is TMS added?"
@@ -2963,6 +4843,10 @@
 				{
 					"anchor": "sedinta",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată o ședință?",
 						"en": "What does a session look like?"
@@ -2980,6 +4864,10 @@
 				{
 					"anchor": "forme",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Individual, în cuplu, în grup sau online?",
 						"en": "Individual, as a couple, in a group or online?"
@@ -2997,6 +4885,10 @@
 				{
 					"anchor": "limite",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce nu poate face terapia și ce nu promitem?",
 						"en": "What can therapy not do, and what do we not promise?"
@@ -3114,6 +5006,10 @@
 		},
 		{
 			"path": "/adulti/cuplu-familie",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Cuplu și familie",
 				"en": "Couples and family"
@@ -3121,6 +5017,10 @@
 			"lead": {
 				"ro": "Certuri care se repetă, distanță între voi sau un copil care are nevoie de tot sprijinul familiei: lucrăm cu cuplul sau cu toată familia, ca să puteți vorbi din nou unii cu alții.",
 				"en": "Arguments that keep coming back, distance between you, or a child who needs the whole family behind them: we work with the couple or the whole family, so you can talk to each other again."
+			},
+			"summary": {
+				"ro": "Certuri care se repetă, distanță, un copil în terapie: lucrăm cu cuplul sau cu toată familia.",
+				"en": "Arguments that keep coming back, distance, a child in therapy: we work with the couple or the whole family."
 			},
 			"seoTitle": {
 				"ro": "Terapie de cuplu și familie în Galați",
@@ -3134,6 +5034,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Când ajută terapia de cuplu și de familie?",
 						"en": "When does couples and family therapy help?"
@@ -3151,6 +5055,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată o ședință de terapie de cuplu sau de familie?",
 						"en": "What does a couples or family session look like?"
@@ -3168,6 +5076,10 @@
 				{
 					"anchor": "progres",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum știm dacă ne ajută terapia?",
 						"en": "How do we know whether therapy is helping?"
@@ -3185,6 +5097,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine este terapia de cuplu și de familie?",
 						"en": "Who is couples and family therapy for?"
@@ -3202,6 +5118,10 @@
 				{
 					"anchor": "metode",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce metode folosim în terapia de cuplu și de familie?",
 						"en": "Which methods do we use in couples and family therapy?"
@@ -3219,6 +5139,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este potrivită terapia de cuplu și de familie?",
 						"en": "Who is couples and family therapy not for?"
@@ -3236,6 +5160,10 @@
 				{
 					"anchor": "durata",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează o ședință și cât de des ne vedem?",
 						"en": "How long is a session and how often do we meet?"
@@ -3253,6 +5181,10 @@
 				{
 					"anchor": "unde",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde are loc terapia de cuplu și de familie în Galați?",
 						"en": "Where does couples and family therapy take place in Galați?"
@@ -3381,6 +5313,10 @@
 		},
 		{
 			"path": "/adulti/post-avc",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "După un AVC",
 				"en": "After a stroke"
@@ -3388,6 +5324,10 @@
 			"lead": {
 				"ro": "După un AVC se schimbă corpul, dar adesea și felul în care gândești, simți și te raportezi la cei din jur. Lucrăm psihologic și cognitiv, ca un complement al recuperării medicale, și avem grijă și de familie.",
 				"en": "After a stroke the body changes, and often so do the way you think, feel and relate to the people around you. We work psychologically and cognitively, alongside medical recovery, and we look after the family too."
+			},
+			"summary": {
+				"ro": "Schimbările emoționale de după un AVC și sprijinul pentru familie.",
+				"en": "The emotional changes after a stroke, and support for the family."
 			},
 			"seoTitle": {
 				"ro": "Sprijin psihologic după AVC, Galați",
@@ -3401,6 +5341,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce se poate schimba emoțional și cognitiv după un AVC?",
 						"en": "What can change emotionally and cognitively after a stroke?"
@@ -3418,6 +5362,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum decurge un program după AVC, pas cu pas?",
 						"en": "How does a post-stroke programme go, step by step?"
@@ -3435,6 +5383,10 @@
 				{
 					"anchor": "progres",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum vedem ce s-a schimbat?",
 						"en": "How do we see what has changed?"
@@ -3452,6 +5404,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine este programul după AVC?",
 						"en": "Who is the post-stroke programme for?"
@@ -3469,6 +5425,10 @@
 				{
 					"anchor": "metode",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce metode folosim după un AVC?",
 						"en": "Which methods do we use after a stroke?"
@@ -3486,6 +5446,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este potrivit programul după AVC?",
 						"en": "Who is the post-stroke programme not for?"
@@ -3503,6 +5467,10 @@
 				{
 					"anchor": "durata",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează programul și cât de des venim?",
 						"en": "How long does the programme last and how often do we meet?"
@@ -3520,6 +5488,10 @@
 				{
 					"anchor": "unde",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde are loc programul după AVC în Galați?",
 						"en": "Where does the post-stroke programme take place in Galați?"
@@ -3638,6 +5610,10 @@
 		},
 		{
 			"path": "/adulti/psiho-oncologie",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Psiho-oncologie",
 				"en": "Psycho-oncology"
@@ -3645,6 +5621,10 @@
 			"lead": {
 				"ro": "Un diagnostic de cancer schimbă viața pacientului și a celor apropiați. Oferim sprijin psihologic, alături de tratamentul medical, pentru cel bolnav, pentru familie și pentru cei aflați în remisie.",
 				"en": "A cancer diagnosis changes the life of the patient and of the people close to them. We offer psychological support alongside medical treatment, for the person who is ill, for the family and for those in remission."
+			},
+			"summary": {
+				"ro": "Sprijin psihologic la un diagnostic de cancer, pentru pacient și pentru cei apropiați.",
+				"en": "Psychological support with a cancer diagnosis, for the patient and those close to them."
 			},
 			"seoTitle": {
 				"ro": "Psiho-oncologie în Galați",
@@ -3658,6 +5638,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este psiho-oncologia și când ajută?",
 						"en": "What is psycho-oncology and when does it help?"
@@ -3675,6 +5659,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum decurge sprijinul psiho-oncologic, pas cu pas?",
 						"en": "How does psycho-oncological support go, step by step?"
@@ -3692,6 +5680,10 @@
 				{
 					"anchor": "progres",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum urmărim progresul în psiho-oncologie?",
 						"en": "How do we follow progress in psycho-oncology?"
@@ -3709,6 +5701,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine este sprijinul psiho-oncologic?",
 						"en": "Who is psycho-oncological support for?"
@@ -3726,6 +5722,10 @@
 				{
 					"anchor": "metode",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce metode folosim în psiho-oncologie?",
 						"en": "Which methods do we use in psycho-oncology?"
@@ -3743,6 +5743,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este potrivită psiho-oncologia?",
 						"en": "Who is psycho-oncology not for?"
@@ -3760,6 +5764,10 @@
 				{
 					"anchor": "durata",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează și cât de des ne vedem?",
 						"en": "How long does it last and how often do we meet?"
@@ -3777,6 +5785,10 @@
 				{
 					"anchor": "unde",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde are loc sprijinul psiho-oncologic în Galați?",
 						"en": "Where does psycho-oncological support take place in Galați?"
@@ -3905,6 +5917,10 @@
 		},
 		{
 			"path": "/programe/sport",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Psihologie sportivă",
 				"en": "Sport psychology"
@@ -3912,6 +5928,10 @@
 			"lead": {
 				"ro": "Tracul dinaintea competiției, concentrarea care se pierde, presiunea după o greșeală: lucrăm cu sportivi, piloți, părinți și antrenori la partea mentală a performanței.",
 				"en": "Nerves before a competition, focus that slips away, pressure after a mistake: we work with athletes, racing drivers, parents and coaches on the mental side of performance."
+			},
+			"summary": {
+				"ro": "Tracul dinaintea competiției, concentrarea, presiunea: partea mentală a performanței.",
+				"en": "Pre-competition nerves, focus, pressure: the mental side of performance."
 			},
 			"seoTitle": {
 				"ro": "Psihologie sportivă în Galați",
@@ -3925,6 +5945,10 @@
 				{
 					"anchor": "ce-este",
 					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce este psihologia sportivă și când ajută?",
 						"en": "What is sport psychology and when does it help?"
@@ -3942,6 +5966,10 @@
 				{
 					"anchor": "cum-decurge",
 					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum arată o întâlnire de psihologie sportivă, pas cu pas?",
 						"en": "What does a sport psychology meeting look like, step by step?"
@@ -3959,6 +5987,10 @@
 				{
 					"anchor": "progres",
 					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cum urmărim progresul în psihologia sportivă?",
 						"en": "How do we follow progress in sport psychology?"
@@ -3976,6 +6008,10 @@
 				{
 					"anchor": "pentru-cine",
 					"kind": "for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine este psihologia sportivă?",
 						"en": "Who is sport psychology for?"
@@ -3993,6 +6029,10 @@
 				{
 					"anchor": "metode",
 					"kind": "more",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Ce metode folosim în psihologia sportivă?",
 						"en": "Which methods do we use in sport psychology?"
@@ -4010,6 +6050,10 @@
 				{
 					"anchor": "pentru-cine-nu",
 					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Pentru cine nu este potrivită psihologia sportivă?",
 						"en": "Who is sport psychology not for?"
@@ -4027,6 +6071,10 @@
 				{
 					"anchor": "durata",
 					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Cât durează și cât de des ne vedem?",
 						"en": "How long does it last and how often do we meet?"
@@ -4044,6 +6092,10 @@
 				{
 					"anchor": "unde",
 					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
 					"heading": {
 						"ro": "Unde are loc pregătirea mentală în Galați?",
 						"en": "Where does mental preparation take place in Galați?"
@@ -4155,6 +6207,10 @@
 		},
 		{
 			"path": "/intrebari-frecvente",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
 			"title": {
 				"ro": "Întrebări frecvente.",
 				"en": "Frequently asked questions."
@@ -4162,6 +6218,10 @@
 			"lead": {
 				"ro": "Răspunsuri scurte la ce vrei să știi înainte să ne suni.",
 				"en": "Short answers to what you may want to know before you call."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
 			},
 			"seoTitle": {
 				"ro": "Întrebări frecvente: evaluare și terapie, Galați",
@@ -4305,6 +6365,175 @@
 				}
 			],
 			"links": [],
+			"nextStep": {
+				"ro": "",
+				"en": ""
+			}
+		},
+		{
+			"path": "/confidentialitate",
+			"eyebrow": {
+				"ro": "",
+				"en": ""
+			},
+			"title": {
+				"ro": "Confidențialitate",
+				"en": "Privacy"
+			},
+			"lead": {
+				"ro": "Păstrăm doar ce ne trebuie ca să te programăm și să-ți răspundem. Nu vindem date, nu folosim publicitate și nu urmărim vizitatorii.",
+				"en": "We keep only what we need to book you in and answer you. We sell no data, show no advertising and do not track visitors."
+			},
+			"summary": {
+				"ro": "",
+				"en": ""
+			},
+			"seoTitle": {
+				"ro": "Politica de confidențialitate",
+				"en": "Privacy policy"
+			},
+			"seoDescription": {
+				"ro": "Ce date păstrează Psizone despre tine când ceri o programare, folosești ghidul sau îți faci cont, de ce, cât timp și cum le poți vedea sau șterge.",
+				"en": "What Psizone keeps about you when you request an appointment, use the guide or open an account, why, for how long, and how to see or delete it."
+			},
+			"sections": [
+				{
+					"anchor": "cine-suntem",
+					"kind": "what",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Cine răspunde de datele tale",
+						"en": "Who is responsible for your data"
+					},
+					"text": {
+						"ro": "Operatorul datelor este Psizone (Centrul PsiZone Galați), CUI 39469941, Str. General Alexandru Cernat nr. 126, Galați. Pentru orice întrebare despre datele tale ne scrii la contact@psizone.ro sau ne suni la 0748 017 752.",
+						"en": "The data controller is Psizone (Centrul PsiZone Galați), tax ID 39469941, Str. General Alexandru Cernat nr. 126, Galați. For any question about your data, write to contact@psizone.ro or call 0748 017 752."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "ce-pastram",
+					"kind": "session",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Ce date păstrăm și de ce",
+						"en": "What we keep and why"
+					},
+					"text": {
+						"ro": "Păstrăm doar ce ne dai tu, pentru scopul pentru care ni-l dai:",
+						"en": "We keep only what you give us, for the purpose you give it for:"
+					},
+					"list": {
+						"ro": "Cererea de programare: numele, telefonul, adresa de e-mail, ora aleasă, mesajul tău și de unde ai aflat de noi. Le folosim ca să te sunăm, să confirmăm programarea și să-ți trimitem confirmarea și reamintirea.\nGhidul de pe site: dacă nu ai cont, nu păstrăm nimic din ce întrebi, doar numărăm câte întrebări primim pe zi. Dacă ai cont, păstrăm conversațiile numai dacă îți dai acordul.\nContul Psi: numele, adresa de e-mail, acordurile date, programările și articolele salvate. Niciun dosar clinic și niciun diagnostic nu stau în cont.",
+						"en": "An appointment request: your name, phone, e-mail address, the time you chose, your message and how you heard of us. We use them to call you, confirm the appointment and send you the confirmation and the reminder.\nThe guide on the site: without an account we keep nothing you ask; we only count how many questions arrive each day. With an account, we keep conversations only if you agree.\nThe Psi account: your name, e-mail address, the consents you gave, your appointments and saved articles. No clinical file and no diagnosis is kept in the account."
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "cookie",
+					"kind": "measured",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Cookie-uri",
+						"en": "Cookies"
+					},
+					"text": {
+						"ro": "Site-ul folosește doar două cookie-uri: unul care ține minte dacă ai ales tema luminoasă sau întunecată și unul de sesiune, cât timp ești în cont. Nu folosim cookie-uri de publicitate, de urmărire sau de analiză de la alte firme.",
+						"en": "The site uses only two cookies: one that remembers whether you chose the light or dark theme, and a session cookie while you are signed in. We use no advertising, tracking or third-party analytics cookies."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "unde",
+					"kind": "where",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Unde stau datele și cine le vede",
+						"en": "Where the data lives and who sees it"
+					},
+					"text": {
+						"ro": "Datele stau pe serverele noastre din Germania (Uniunea Europeană). Le văd doar persoanele din echipa Psizone care au nevoie de ele ca să te programeze și să lucreze cu tine. Nu le vindem și nu le dăm altor firme pentru marketing.",
+						"en": "The data lives on our servers in Germany (European Union). Only the Psizone team members who need it to book and work with you see it. We do not sell it or give it to other companies for marketing."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "cat-timp",
+					"kind": "duration",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Cât timp le păstrăm",
+						"en": "How long we keep it"
+					},
+					"text": {
+						"ro": "Păstrăm datele cât timp lucrăm împreună și cât ne obligă legea pentru evidența serviciilor. O cerere de programare care nu devine programare o ștergem la cerere. Când îți retragi un acord din cont, ștergem pe loc ce am păstrat pentru el.",
+						"en": "We keep data while we work together and for as long as the law requires us to keep service records. An appointment request that does not become an appointment is deleted on request. When you withdraw a consent in your account, we delete at once what we kept for it."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				},
+				{
+					"anchor": "drepturi",
+					"kind": "not-for",
+					"eyebrow": {
+						"ro": "",
+						"en": ""
+					},
+					"heading": {
+						"ro": "Drepturile tale",
+						"en": "Your rights"
+					},
+					"text": {
+						"ro": "Poți cere oricând să vezi ce date avem despre tine, să le corectezi, să le ștergi, să le primești într-un fișier sau să ne oprești să le folosim. Din cont poți descărca singur datele sau îți poți șterge contul. Pentru orice altă cerere scrie-ne la contact@psizone.ro și îți răspundem în cel mult o lună.\n\nDacă crezi că nu ți-am respectat drepturile, poți depune o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (www.dataprotection.ro).",
+						"en": "You can ask at any time to see the data we hold about you, correct it, delete it, receive it in a file or stop us using it. From your account you can download your data yourself or delete the account. For anything else, write to contact@psizone.ro and we answer within one month.\n\nIf you believe we did not respect your rights, you can complain to the Romanian data protection authority, ANSPDCP (www.dataprotection.ro)."
+					},
+					"list": {
+						"ro": "",
+						"en": ""
+					},
+					"ordered": false
+				}
+			],
+			"faq": [],
+			"links": [
+				{
+					"label": {
+						"ro": "Contact",
+						"en": "Contact"
+					},
+					"href": "/contact"
+				}
+			],
 			"nextStep": {
 				"ro": "",
 				"en": ""

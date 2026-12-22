@@ -1,15 +1,16 @@
-import { AmbientField, Button, Picture, Prose, StatusBadge } from "@psi/ui";
+import { AmbientField, Picture, Prose } from "@psi/ui";
 import type { Child } from "hono/jsx";
 import type { JSX } from "hono/jsx/jsx-runtime";
-import { ROOM_PHOTOS, ROOMS } from "../content/rooms";
-import { TEAM } from "../content/team";
+import { TEAM_SECTIONS } from "../content/own/story-team";
+import { ROOM_PHOTOS } from "../content/rooms";
 import { at, base, type Locale } from "../i18n";
 import { oldSitePicture, teamPicture } from "../imagery";
 import { Layout } from "../layout";
+import { teamDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
 import { Closing, Footer } from "../sections/closing";
 import { Header } from "../sections/header";
-import { MemberCard } from "../sections/member-card";
+import { MemberCard, memberOf } from "../sections/member-card";
 import type { Theme } from "../theme";
 
 interface PageProps {
@@ -66,21 +67,25 @@ function Shell({
 export function TeamPage(props: PageProps): JSX.Element {
 	const { locale } = props;
 	const o = at(locale);
-	const withBio = TEAM.filter((p) => p.bio !== undefined);
+	const doc = teamDoc(locale);
+	const team = doc.others(TEAM_SECTIONS).map(memberOf);
+	const withBio = team.filter((p) => p.bio.length > 0 || p.trainings.length > 0);
+	const bios = doc.block("formare");
+	const rooms = doc.block("spatii");
 	return (
 		<Shell
 			{...props}
-			title={m.team_title({}, o)}
-			lead={m.team_page_lead({}, o)}
-			seoTitle={m.team_seo_title({}, o)}
-			description={m.team_seo_description({}, o)}
+			title={doc.title}
+			lead={doc.lead}
+			seoTitle={doc.seoTitle}
+			description={doc.seoDescription}
 		>
 			<section class="mx-auto max-w-6xl px-5 py-20">
 				<figure class="pz-photo pz-rise mb-12 aspect-[3/2] sm:aspect-[2/1]">
 					<Picture {...teamPicture(locale)} />
 				</figure>
 				<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-					{TEAM.map((p) => (
+					{team.map((p) => (
 						<MemberCard member={p} locale={locale} />
 					))}
 				</div>
@@ -88,21 +93,23 @@ export function TeamPage(props: PageProps): JSX.Element {
 			<section class="border-t border-line bg-surface-1" aria-labelledby="formare">
 				<div class="mx-auto max-w-6xl px-5 py-20">
 					<h2 id="formare" class="display text-display-md text-ink">
-						{m.team_bios_title({}, o)}
+						{bios.heading}
 					</h2>
 					<div class="mt-10 grid gap-12 lg:grid-cols-2">
 						{withBio.map((p) => (
 							<article>
 								<h3 class="text-title text-ink">{p.name}</h3>
-								<p class="text-body-sm text-ink-muted">{p.role(o)}</p>
+								<p class="text-body-sm text-ink-muted">{p.role}</p>
 								<Prose class="mt-4">
-									<p>{p.bio?.[locale]}</p>
-									{p.trainings === undefined ? null : (
+									{p.bio.map((x) => (
+										<p>{x}</p>
+									))}
+									{p.trainings.length === 0 ? null : (
 										<>
 											<p class="text-body-sm text-ink-muted">{m.team_trainings({}, o)}</p>
 											<ul>
 												{p.trainings.map((t) => (
-													<li>{t[locale]}</li>
+													<li>{t}</li>
 												))}
 											</ul>
 										</>
@@ -111,18 +118,22 @@ export function TeamPage(props: PageProps): JSX.Element {
 							</article>
 						))}
 					</div>
-					<p class="mt-10 max-w-3xl text-body-sm text-ink-faint">{m.team_bios_note({}, o)}</p>
+					{bios.paras.map((p) => (
+						<p class="mt-10 max-w-3xl text-body-sm text-ink-faint">{p}</p>
+					))}
 				</div>
 			</section>
 			<section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="spatii">
 				<h2 id="spatii" class="display text-display-md text-ink">
-					{m.team_spaces_title({}, o)}
+					{rooms.heading}
 				</h2>
-				<p class="mt-4 max-w-2xl text-body-lg text-ink-muted">{m.team_spaces_lead({}, o)}</p>
+				{rooms.paras.map((p) => (
+					<p class="mt-4 max-w-2xl text-body-lg text-ink-muted">{p}</p>
+				))}
 				<div class="mt-10 grid gap-10 lg:grid-cols-2">
 					<ul class="space-y-3 text-body-lg text-ink">
-						{ROOMS.map((r) => (
-							<li class="border-l-2 border-line-control pl-4">{r[locale]}</li>
+						{rooms.list.map((r) => (
+							<li class="border-l-2 border-line-control pl-4">{r}</li>
 						))}
 					</ul>
 					<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">

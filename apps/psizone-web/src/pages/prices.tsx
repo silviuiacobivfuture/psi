@@ -2,7 +2,9 @@ import { Button, OfferingPrices } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { prices } from "../cms";
 import { at, base } from "../i18n";
+import { pricesDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
+import { OtherBlocks } from "../sections/blocks";
 import { Closing } from "../sections/closing";
 import { PRICES_PATH } from "../sections/prices";
 import { PageShell, type ShellProps } from "./shell";
@@ -18,23 +20,28 @@ export function PricesPage(props: Props): JSX.Element {
 	const { locale } = props;
 	const o = at(locale);
 	const items = prices(locale);
+	const doc = pricesDoc(locale);
+	const list = doc.block("lista-preturi");
 	return (
 		<PageShell
 			{...props}
 			path={PRICES_PATH}
-			eyebrow={m.prices_overline({}, o)}
-			title={m.prices_title({}, o)}
-			lead={m.prices_lead({}, o)}
-			description={m.prices_seo_description({}, o)}
+			eyebrow={doc.eyebrow}
+			title={doc.title}
+			lead={doc.lead}
+			seoTitle={doc.seoTitle}
+			description={doc.seoDescription}
 		>
 			<section class="mx-auto max-w-4xl px-5 py-20" aria-labelledby="lista-preturi">
 				<h2 id="lista-preturi" class="text-title text-ink">
-					{m.prices_list_title({}, o)}
+					{list.heading}
 				</h2>
 				{items.length > 0 ? (
 					<>
 						<OfferingPrices class="mt-8" items={items} />
-						<p class="mt-8 max-w-2xl text-body text-ink-muted">{m.prices_note({}, o)}</p>
+						{list.paras.map((p) => (
+							<p class="mt-8 max-w-2xl text-body text-ink-muted">{p}</p>
+						))}
 					</>
 				) : (
 					<p class="mt-8 max-w-2xl text-body text-ink-muted">{m.prices_empty({}, o)}</p>
@@ -45,6 +52,7 @@ export function PricesPage(props: Props): JSX.Element {
 					</Button>
 				</div>
 			</section>
+			<OtherBlocks blocks={doc.others(["lista-preturi"])} />
 			<Closing locale={locale} />
 		</PageShell>
 	);

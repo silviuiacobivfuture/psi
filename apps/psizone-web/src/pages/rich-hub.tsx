@@ -4,6 +4,7 @@ import type { Hub } from "../content/hubs";
 import { methodsForHub } from "../content/methods";
 import type { RichPage } from "../content/rich/types";
 import { at, base } from "../i18n";
+import { cardOf } from "../own-docs";
 import { m } from "../paraglide/messages.js";
 import { richJsonLd } from "../rich-seo";
 import { Closing } from "../sections/closing";
@@ -14,7 +15,13 @@ const METHODS_TITLE = { ro: "Metodele folosite aici", en: "The methods we use he
 
 /** A hub with a full page: its text and questions, then the methods used for it. */
 export function RichHubPage(
-	props: Omit<ShellProps, "path"> & { hub: Hub; page: RichPage; title?: string },
+	props: Omit<ShellProps, "path"> & {
+		hub: Hub;
+		page: RichPage;
+		title?: string;
+		/** The CMS page's line above the title ("" keeps the hub's own). */
+		eyebrow?: string;
+	},
 ): JSX.Element {
 	const { locale, hub, page } = props;
 	const o = at(locale);
@@ -26,7 +33,7 @@ export function RichHubPage(
 			{...props}
 			path={hub.path}
 			back={{ label: m.hub_back({}, o), href: `${b}/#pentru-cine` }}
-			eyebrow={hub.eyebrow(o)}
+			eyebrow={props.eyebrow || hub.eyebrow(o)}
 			title={title}
 			lead={page.lead[locale]}
 			seoTitle={page.seoTitle[locale]}
@@ -49,9 +56,11 @@ export function RichHubPage(
 								<HubCard
 									class="pz-rise"
 									hue={([1, 2, 3] as const)[i % 3] ?? 1}
-									eyebrow={m.method_eyebrow({}, o)}
-									title={x.name[locale]}
-									text={x.lead[locale]}
+									{...cardOf(x.path, locale, {
+										eyebrow: m.method_eyebrow({}, o),
+										title: x.name[locale],
+										text: x.lead[locale],
+									})}
 									href={`${b}${x.path}`}
 								/>
 							))}

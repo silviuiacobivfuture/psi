@@ -1,10 +1,12 @@
 import { faqPageJsonLd, OfferingPrices } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { prices } from "../cms";
-import { FAQ } from "../content/faq";
-import { VISIT_STEPS } from "../content/visit";
+import { faqEntries } from "../faq-doc";
 import { at, base } from "../i18n";
+import { visitDoc } from "../own-docs";
+import { pairOf } from "../page-doc";
 import { m } from "../paraglide/messages.js";
+import { OtherBlocks } from "../sections/blocks";
 import { Closing } from "../sections/closing";
 import { FaqList } from "../sections/faq-list";
 import { PageShell, type ShellProps } from "./shell";
@@ -16,26 +18,28 @@ export function FirstVisitPage(props: Props): JSX.Element {
 	const { locale } = props;
 	const o = at(locale);
 	const b = base(locale);
+	const doc = visitDoc(locale);
+	const steps = doc.block("pasi");
 	return (
 		<PageShell
 			{...props}
 			path="/prima-vizita"
-			eyebrow={m.visit_overline({}, o)}
-			title={m.visit_title({}, o)}
-			lead={m.visit_lead({}, o)}
-			seoTitle={m.visit_seo_title({}, o)}
-			description={m.visit_seo_description({}, o)}
+			eyebrow={doc.eyebrow}
+			title={doc.title}
+			lead={doc.lead}
+			seoTitle={doc.seoTitle}
+			description={doc.seoDescription}
 		>
 			<section class="mx-auto grid max-w-6xl gap-14 px-5 py-20 lg:grid-cols-[1.3fr_1fr]">
 				<ol class="space-y-10">
-					{VISIT_STEPS.map((s, i) => (
+					{steps.list.map(pairOf).map((s, i) => (
 						<li class="pz-rise grid grid-cols-[3.5rem_1fr] gap-4">
 							<span class="font-mono text-body-sm text-glow-1">
 								{String(i + 1).padStart(2, "0")}
 							</span>
 							<div>
-								<h2 class="text-title text-ink">{s.title[locale]}</h2>
-								<p class="mt-2 text-body text-ink-muted">{s.text[locale]}</p>
+								<h2 class="text-title text-ink">{s.title}</h2>
+								{s.text === "" ? null : <p class="mt-2 text-body text-ink-muted">{s.text}</p>}
 							</div>
 						</li>
 					))}
@@ -52,6 +56,7 @@ export function FirstVisitPage(props: Props): JSX.Element {
 					</p>
 				</div>
 			</section>
+			<OtherBlocks blocks={doc.others(["pasi"])} />
 			<Closing locale={locale} />
 		</PageShell>
 	);
@@ -69,11 +74,16 @@ export function FaqPage(props: Props): JSX.Element {
 			seoTitle={m.faq_seo_title({}, o)}
 			description={m.faq_seo_description({}, o)}
 			jsonLd={[
-				faqPageJsonLd(FAQ.map((e) => ({ question: e.q[props.locale], answer: e.a[props.locale] }))),
+				faqPageJsonLd(
+					faqEntries(props.locale).map((e) => ({
+						question: e.q[props.locale],
+						answer: e.a[props.locale],
+					})),
+				),
 			]}
 		>
 			<section class="mx-auto max-w-4xl px-5 py-20">
-				<FaqList locale={props.locale} entries={FAQ} />
+				<FaqList locale={props.locale} entries={faqEntries(props.locale)} />
 			</section>
 			<Closing locale={props.locale} />
 		</PageShell>

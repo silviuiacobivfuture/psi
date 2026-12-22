@@ -16,7 +16,7 @@ import { decode } from "./test-flow";
  *   CP3  a page at a method's address replaces its text and title, and keeps the method's layout
  *   CP4  a page at a hub's address replaces its text, and keeps the hub's methods
  *   CP5  a page at the FAQ's address replaces the coded FAQ
- *   CP6  a page never replaces the contact page or a route under /en from the Romanian side
+ *   CP6  a page at the contact's address gives it its words and keeps the form
  *   CP8  a page put in a menu group shows in the site's menu on every page; one not put there does not
  *   CP7  the seed is the site's own text: every rich method and hub reads back exactly as coded
  */
@@ -124,11 +124,12 @@ describe("pages from the CMS on psizone.ro", () => {
 		expect(p.body).not.toContain("Cu cine lucrați?");
 	});
 
-	it("CP6 never replaces the contact page, nor an English route from the Romanian side", async () => {
-		await show([{ path: "/contact", title: t("Fals"), lead: t("Fals.") }]);
+	it("CP6 gives the contact page its words from a page at its address, and keeps the form", async () => {
+		await show([{ path: "/contact", title: t("Scrie-ne"), lead: t("Te sunăm noi.") }]);
 		const p = await get("/contact");
 		expect(p.status).toBe(200);
-		expect(p.body).not.toContain("Fals.");
+		expect(p.body).toContain("Te sunăm noi.");
+		expect(p.body).toContain("<form");
 		await show([]);
 	});
 

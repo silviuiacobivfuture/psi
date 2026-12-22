@@ -4,7 +4,7 @@ import { prices } from "../cms";
 import type { FaqEntry } from "../content/faq";
 import { at, base, type Locale } from "../i18n";
 import { m } from "../paraglide/messages.js";
-import { PRICES_PATH } from "./prices";
+import { PRICES_PATH } from "./prices-path";
 
 /**
  * Questions as native `<details>`: no JS, keyboard and screen-reader friendly. A placeholder answer

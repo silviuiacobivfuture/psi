@@ -5,7 +5,9 @@ import { HUBS } from "../content/hubs";
 import { RACE_ME_UP } from "../content/race-me-up";
 import { at, base } from "../i18n";
 import { oldSitePicture } from "../imagery";
+import { programmesDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
+import { OtherBlocks } from "../sections/blocks";
 import { Closing } from "../sections/closing";
 import { ProgrammeCards } from "../sections/programme-cards";
 import { PageShell, type ShellProps } from "./shell";
@@ -14,20 +16,21 @@ type Props = Omit<ShellProps, "path">;
 
 /** `/programe`: the two programmes. */
 export function ProgrammesIndexPage(props: Props): JSX.Element {
-	const o = at(props.locale);
+	const doc = programmesDoc(props.locale);
 	return (
 		<PageShell
 			{...props}
 			path="/programe"
-			eyebrow={m.nav_programmes({}, o)}
-			title={m.programmes_title({}, o)}
-			lead={m.programmes_lead({}, o)}
-			seoTitle={m.programmes_seo_title({}, o)}
-			description={m.programmes_seo_description({}, o)}
+			eyebrow={doc.eyebrow}
+			title={doc.title}
+			lead={doc.lead}
+			seoTitle={doc.seoTitle}
+			description={doc.seoDescription}
 		>
 			<section class="mx-auto max-w-6xl px-5 py-20">
 				<ProgrammeCards locale={props.locale} />
 			</section>
+			<OtherBlocks blocks={doc.others([])} />
 			<Closing locale={props.locale} />
 		</PageShell>
 	);

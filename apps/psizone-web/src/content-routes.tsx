@@ -33,8 +33,8 @@ interface PageContext {
 /**
  * Hubs, methods, programmes, services and prices, the first visit and the FAQ, under one locale's
  * prefix. A page the CMS publishes at a method's or a hub's address replaces its text in its own
- * layout; one at the first visit's or the FAQ's replaces that page whole (cms-page.tsx). The
- * index, programme and price pages are built from data and stay as they are.
+ * layout; one at the FAQ's replaces that page whole (cms-page.tsx). The index, programme, first
+ * visit and price pages keep their layout and read their words from their CMS page (page-doc.ts).
  */
 export function registerContentPages(app: Hono, locale: Locale, prefix: string): void {
 	const render =
@@ -47,7 +47,7 @@ export function registerContentPages(app: Hono, locale: Locale, prefix: string):
 					origin: new URL(c.req.url).origin,
 				}),
 			);
-	/** The first visit and the FAQ: a CMS page at their address replaces them whole. */
+	/** The FAQ: a CMS page at its address replaces it whole. */
 	const editable =
 		(path: string, draw: (p: PageContext) => JSX.Element) =>
 		(c: Context): Response | Promise<Response> =>
@@ -61,7 +61,12 @@ export function registerContentPages(app: Hono, locale: Locale, prefix: string):
 				return rich === undefined ? (
 					<HubPage {...p} hub={hub} />
 				) : (
-					<RichHubPage {...p} hub={hub} page={rich} {...(cms ? { title: cms.title } : {})} />
+					<RichHubPage
+						{...p}
+						hub={hub}
+						page={rich}
+						{...(cms ? { title: cms.title, eyebrow: cms.eyebrow } : {})}
+					/>
 				);
 			}),
 		);
@@ -89,7 +94,7 @@ export function registerContentPages(app: Hono, locale: Locale, prefix: string):
 	);
 	app.get(
 		`${prefix}/prima-vizita`,
-		editable("/prima-vizita", (p) => <FirstVisitPage {...p} />),
+		render((p) => <FirstVisitPage {...p} />),
 	);
 	app.get(
 		`${prefix}${PRICES_PATH}`,

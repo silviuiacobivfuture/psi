@@ -9,6 +9,7 @@ import { PAGE_FILES, PagesFile, pageData, pagesToImport } from "./pages";
  *   PI2  each language gets its own text; the English write keeps the Romanian rows (by id)
  *   PI3  the committed file parses and has no address twice
  *   PI4  a page without the line above its title or a card summary reads both as empty
+ *   PI5  the committed file holds every page the site lays out itself, the home included
  *   PA   an address: accepted and refused shapes, /en refused
  */
 const L = (ro: string, en = `${ro} (en)`) => ({ ro, en });
@@ -103,6 +104,27 @@ describe("pages import", () => {
 		});
 		const ro = pageData(parsed.pages[0] ?? page("/never"), "psizone", "ro");
 		expect(ro).toMatchObject({ eyebrow: "", summary: "", sections: [{ eyebrow: "" }] });
+	});
+
+	it("PI5 the committed file holds every page the site lays out itself, the home included", () => {
+		const paths = new Set(PAGE_FILES.flatMap((f) => f.pages.map((p) => p.path)));
+		for (const p of [
+			"/",
+			"/metode",
+			"/metode/evaluare",
+			"/metode/criin",
+			"/programe",
+			"/prima-vizita",
+			"/servicii-si-preturi",
+			"/povestea",
+			"/echipa",
+			"/contact",
+			"/programare",
+			"/credite-foto",
+			"/confidentialitate",
+			"/intrebari-frecvente",
+		])
+			expect(paths.has(p), p).toBe(true);
 	});
 
 	it.each([

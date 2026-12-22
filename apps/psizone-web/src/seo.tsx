@@ -108,6 +108,6 @@ export function SiteHead({
  */
 export async function sitemap(app: Hono): Promise<string> {
 	// The CMS's new pages too, in both languages (the coded ones are among the routes already).
-	const cms = cmsPagePaths().flatMap((p) => [p, `/en${p}`]);
+	const cms = cmsPagePaths().flatMap((p) => [p, p === "/" ? "/en" : `/en${p}`]);
 	return sitemapXml(await servedEntries(app, [...new Set([...pagePaths(app), ...cms])]));
 }

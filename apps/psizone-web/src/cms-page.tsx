@@ -59,9 +59,12 @@ export function richOf(p: SitePage): RichPage {
 }
 
 /** The CMS's page at this address as the rich layout reads it, if one is published. */
-export function cmsRich(path: string, locale: Locale): { title: string; page: RichPage } | null {
+export function cmsRich(
+	path: string,
+	locale: Locale,
+): { title: string; eyebrow: string; page: RichPage } | null {
 	const p = cmsPage(path, locale);
-	return p === null ? null : { title: p.title, page: richOf(p) };
+	return p === null ? null : { title: p.title, eyebrow: p.eyebrow, page: richOf(p) };
 }
 
 export function CmsPageView(props: {

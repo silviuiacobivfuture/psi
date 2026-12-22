@@ -4,17 +4,22 @@ import type { JSX } from "hono/jsx/jsx-runtime";
 import { cmsPage } from "../cms";
 import { estateRow } from "../estate";
 import { at, base, type Locale } from "../i18n";
+import { homeDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
-import { PRICES_PATH } from "./prices";
+import { PRICES_PATH } from "./prices-path";
 
+/** The band before the footer, on every page: the home page's `programare` section. */
 export function Closing({ locale }: { locale: Locale }): JSX.Element {
 	const o = at(locale);
+	const t = homeDoc(locale).block("programare");
 	return (
 		<section id="programare" class="px-5 pb-24">
 			<div class="gold-band mx-auto max-w-6xl rounded-xl">
 				<div class="flex flex-col items-start gap-8 px-8 py-20 md:px-16 md:py-28">
-					<h2 class="display max-w-3xl text-display-lg">{m.cta_title({}, o)}</h2>
-					<p class="max-w-xl text-body-lg">{m.cta_text({}, o)}</p>
+					<h2 class="display max-w-3xl text-display-lg">{t.heading}</h2>
+					{t.paras.map((p) => (
+						<p class="max-w-xl text-body-lg">{p}</p>
+					))}
 					<Button size="lg" arrow href={`${base(locale)}/contact`}>
 						{m.cta_book({}, o)}
 					</Button>
@@ -38,7 +43,11 @@ export function Footer({ locale }: { locale: Locale }): JSX.Element {
 					<a class="brand-lockup" href={`${b}/`}>
 						<span class="sr-only">{BRAND_NAME}</span>
 					</a>
-					<p class="max-w-sm text-body-sm text-ink-muted">{m.footer_tagline({}, o)}</p>
+					{homeDoc(locale)
+						.block("subsol")
+						.paras.map((p) => (
+							<p class="max-w-sm text-body-sm text-ink-muted">{p}</p>
+						))}
 				</div>
 				<nav class="flex flex-wrap gap-6 text-body-sm text-ink-muted" aria-label="Footer">
 					<a class="hover:text-ink" href={`${b}/povestea`}>

@@ -18,10 +18,11 @@ import { estateGroup } from "../estate";
 import { guideCopy } from "../guide-copy";
 import { at, base, type Locale } from "../i18n";
 import { psizoneInvite } from "../invite";
+import { cardOf } from "../own-docs";
 import { m } from "../paraglide/messages.js";
 import { SitePwaTools } from "../pwa/site";
 import { THEMES, type Theme } from "../theme";
-import { PRICES_PATH } from "./prices";
+import { PRICES_PATH } from "./prices-path";
 
 /**
  * No navbar: the brand sits quietly in the corner, and everything else is the compass at the foot
@@ -51,7 +52,9 @@ export function Header({
 			}));
 	const hubItem = (id: string) => {
 		const h = hub(id);
-		return h ? [{ label: h.title(o), href: `${b}${h.path}`, hint: h.text(o) }] : [];
+		if (h === undefined) return [];
+		const card = cardOf(h.path, locale, { eyebrow: "", title: h.title(o), text: h.text(o) });
+		return [{ label: card.title, href: `${b}${h.path}`, hint: card.text }];
 	};
 	const groups: ReadonlyArray<CompassGroup> = [
 		{

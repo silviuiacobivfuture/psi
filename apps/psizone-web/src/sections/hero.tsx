@@ -3,6 +3,7 @@ import type { JSX } from "hono/jsx/jsx-runtime";
 import { guideCopy } from "../guide-copy";
 import { at, base, type Locale } from "../i18n";
 import { heroPicture } from "../imagery";
+import type { PageDoc } from "../page-doc";
 import { m } from "../paraglide/messages.js";
 import { heroYears, mainPhone } from "../site-settings";
 
@@ -11,24 +12,21 @@ import { heroYears, mainPhone } from "../site-settings";
  * around an arched photo slot, the years counting up on a gold box. Under both, the documented
  * facts rise in sequence. Flat; motion lives in styles.css and stops under reduced motion.
  */
-export function Hero({ locale }: { locale: Locale }): JSX.Element {
+export function Hero({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.Element {
 	const o = at(locale);
 	const b = base(locale);
 	// The owners' figure from the CMS, or the number in today's copy.
 	const years = heroYears(Number.parseInt(m.hero_stat_value({}, o), 10));
 	const phone = mainPhone();
-	const words = m.hero_title({}, o).split(" ");
-	const audience = [
-		m.hero_audience_children({}, o),
-		m.hero_audience_adults({}, o),
-		m.hero_audience_seniors({}, o),
-	];
+	const words = doc.title.split(" ").filter((w) => w !== "");
+	const facts = doc.block("inceput");
+	const audience = facts.list;
 	return (
 		<section class="hero -mt-20 overflow-hidden">
 			<div class="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-44 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
 				<div>
 					<p class="hero-in text-overline uppercase tracking-[0.14em] text-ink-muted" style="--i:0">
-						{m.hero_overline({}, o)}
+						{doc.eyebrow}
 					</p>
 					<h1 class="display mt-6 text-display-xl text-ink">
 						{words.map((w, i) => (
@@ -43,7 +41,7 @@ export function Hero({ locale }: { locale: Locale }): JSX.Element {
 						class="hero-in mt-8 max-w-xl text-body-lg text-ink-muted"
 						style={`--i:${words.length + 1}`}
 					>
-						{m.hero_lead({}, o)}
+						{doc.lead}
 					</p>
 					<div
 						class="hero-in mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center"
@@ -84,7 +82,7 @@ export function Hero({ locale }: { locale: Locale }): JSX.Element {
 								<span class="sr-only">{years}</span>
 								<span class="hero-visual__count" aria-hidden="true" />
 							</span>
-							<span class="hero-visual__label">{m.hero_stat_label({}, o)}</span>
+							<span class="hero-visual__label">{facts.heading}</span>
 						</p>
 					</div>
 				</div>
@@ -97,12 +95,14 @@ export function Hero({ locale }: { locale: Locale }): JSX.Element {
 						))}
 					</ul>
 					<ul class="hero-facts__group">
-						<li class="hero-fact" style="--i:3">
-							{m.hero_fact_first({}, o)}
-						</li>
-						<li class="hero-fact hero-fact--teal" style="--i:4">
-							{m.hero_fact_method({}, o)}
-						</li>
+						{facts.paras.map((fact, i) => (
+							<li
+								class={i % 2 === 1 ? "hero-fact hero-fact--teal" : "hero-fact"}
+								style={`--i:${audience.length + i}`}
+							>
+								{fact}
+							</li>
+						))}
 					</ul>
 				</div>
 			</div>
@@ -111,15 +111,14 @@ export function Hero({ locale }: { locale: Locale }): JSX.Element {
 }
 
 /** The guide, the page's second door, right under the hero. */
-export function GuideSection({ locale }: { locale: Locale }): JSX.Element {
+export function GuideSection({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.Element {
 	const o = at(locale);
+	const t = doc.block("ghid");
 	return (
 		<section class="border-y border-line bg-surface-1">
 			<div class="mx-auto max-w-3xl px-5 py-20">
-				<p class="text-overline uppercase tracking-[0.14em] text-ink-muted">
-					{m.guide_section_overline({}, o)}
-				</p>
-				<h2 class="display mt-4 text-display-md text-ink">{m.ask_label({}, o)}</h2>
+				<p class="text-overline uppercase tracking-[0.14em] text-ink-muted">{t.eyebrow}</p>
+				<h2 class="display mt-4 text-display-md text-ink">{t.heading}</h2>
 				<div class="mt-8">
 					<AskBar
 						action={`${base(locale)}/ghid`}
@@ -133,7 +132,9 @@ export function GuideSection({ locale }: { locale: Locale }): JSX.Element {
 						<GuideMessage>{guideCopy(locale).welcome}</GuideMessage>
 					</div>
 				</div>
-				<p class="mt-6 text-body-sm text-ink-muted">{m.hero_reassure({}, o)}</p>
+				{t.paras.map((p) => (
+					<p class="mt-6 text-body-sm text-ink-muted">{p}</p>
+				))}
 			</div>
 		</section>
 	);
