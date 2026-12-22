@@ -12,6 +12,16 @@ const config: NextConfig = {
 	distDir: process.env.NEXT_DIST_DIR ?? ".next",
 	outputFileTracingRoot: join(here, "../.."),
 	poweredByHeader: false,
+	// The image is built on workers with about 4 GB: with source maps, scope hoisting and the type check
+	// in the same process the build needs 7 GB and is killed. The Dockerfile runs the type check first.
+	typescript: { ignoreBuildErrors: true },
+	experimental: {
+		turbopackSourceMaps: false,
+		turbopackInputSourceMaps: false,
+		serverSourceMaps: false,
+		turbopackScopeHoisting: false,
+		cpus: 1,
+	},
 	// Next 16 writes an AGENTS.md into the app on `next dev`; psi keeps its agent rules in CLAUDE.md.
 	agentRules: false,
 	// psi's workspace packages ship TypeScript source; the guide's vector store stays a runtime dependency.

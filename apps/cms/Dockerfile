@@ -9,6 +9,9 @@ WORKDIR /repo
 RUN corepack enable
 COPY . .
 RUN pnpm install --frozen-lockfile --filter "@psi/cms..."
+# Two cores: each more compiles more at once and takes more memory.
+# The type check, on its own: `next build` skips it (next.config.ts), to stay within the worker's memory.
+RUN cd apps/cms && pnpm exec tsc --noEmit
 # `next build` loads the Payload config, which parses the environment: these placeholders exist
 # only in this build stage, so the build has a shape to check. Nothing here reaches the runtime
 # image, which reads the real values from its Secret (and refuses to start without them).
@@ -20,7 +23,7 @@ RUN cd apps/cms && \
     S3_ACCESS_KEY_ID=build S3_SECRET_ACCESS_KEY=build \
     OIDC_ISSUER=https://build.invalid/application/o/cms/ OIDC_CLIENT_ID=build OIDC_CLIENT_SECRET=build \
     BREAKGLASS_EMAIL=build@build.invalid BREAKGLASS_PASSWORD=build-stage-placeholder \
-    NEXT_TELEMETRY_DISABLED=1 pnpm exec next build && \
+    NEXT_TELEMETRY_DISABLED=1 TOKIO_WORKER_THREADS=2 taskset -c 0,1 pnpm exec next build && \
     cp -r .next/static .next/standalone/apps/cms/.next/static
 
 FROM ${REGISTRY_HOST}/${REGISTRY_PROJECT_MIRROR}/docker.io/library/node:24-alpine
