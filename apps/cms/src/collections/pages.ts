@@ -42,7 +42,7 @@ const HasPhoto = z.object({ photo: z.object({ src: z.string().min(1) }) });
 
 export function validPagePath(value: unknown): true | string {
 	if (typeof value !== "string" || !PAGE_PATH.test(value))
-		return "Adresa începe cu / și are doar litere mici, cifre și cratime, de ex. /aplicatia-aba";
+		return "Adresa începe cu / și are doar litere mici, cifre și cratime, de ex. /aplicatia-aba (prima pagină: /)";
 	if (value === "/en" || value.startsWith("/en/"))
 		return "Adresa nu poate începe cu /en: aceeași adresă servește și varianta în engleză.";
 	return true;
@@ -87,7 +87,7 @@ export const Pages: CollectionConfig = {
 			admin: {
 				position: "sidebar",
 				description: {
-					ro: "De ex. /aplicatia-aba sau /metode/aba. Aceeași adresă ca o pagină existentă îi înlocuiește textul.",
+					ro: "De ex. /aplicatia-aba sau /metode/aba; prima pagină este /. Aceeași adresă ca o pagină existentă îi înlocuiește textul.",
 					en: "E.g. /aplicatia-aba or /metode/aba. The address of an existing page replaces its text.",
 				},
 			},
@@ -130,8 +130,21 @@ export const Pages: CollectionConfig = {
 				},
 			},
 		},
+		{
+			...text("eyebrow", "Supratitlu (opțional)", "Eyebrow (optional)"),
+			admin: {
+				description: {
+					ro: "Rândul mic de deasupra titlului, de ex. „Cum începem”.",
+					en: "The small line above the title.",
+				},
+			},
+		},
 		text("title", "Titlu", "Title", true),
 		area("lead", "Introducere", "Lead"),
+		area("summary", "Rezumat pe carduri (opțional)", "Card summary (optional)", {
+			ro: "Textul scurt de pe cardurile care duc la pagină (de ex. pe prima pagină). Gol: textul de acum.",
+			en: "The short text on the cards that lead to the page. Empty: today's text.",
+		}),
 		{
 			name: "sections",
 			type: "array",
@@ -142,14 +155,15 @@ export const Pages: CollectionConfig = {
 			},
 			admin: { initCollapsed: true },
 			fields: [
+				text("eyebrow", "Supratitlu (opțional)", "Eyebrow (optional)"),
 				text("heading", "Subtitlu", "Heading"),
 				area("text", "Text", "Text", {
 					ro: "Un rând liber între paragrafe.",
 					en: "A blank line between paragraphs.",
 				}),
 				area("list", "Listă", "List", {
-					ro: "Câte un punct pe rând (opțional).",
-					en: "One item per line (optional).",
+					ro: "Câte un punct pe rând (opțional). Un titlu cu text: „Titlu — text”.",
+					en: "One item per line (optional). A title with text: „Title — text”.",
 				}),
 				{
 					name: "ordered",

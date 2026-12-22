@@ -13,6 +13,8 @@ import { createPagesClient, PAGE_PATH, slugOf } from "./pages";
  *   PG7  the client: published only, by brand and address; a bad page skipped, the rest kept
  *   PG8  the client keeps the last good list when the CMS fails, and re-reads after the TTL
  *   PG9  menu pages: ordered by position, named by menu label or title; an unknown group is none
+ *   PG10 the line above a title (page and section) and the card summary, per language; absent is ""
+ *   PG11 the home page lives at "/"
  */
 const both = (ro: string, en?: string) => (en === undefined ? { ro } : { ro, en });
 const raw = (patch: Record<string, unknown> = {}) => ({
@@ -145,7 +147,8 @@ describe("pages: the CMS → site contract", () => {
 		["/aba", true],
 		["/metode/aba", true],
 		["/a-b/c1", true],
-		["/", false],
+		["/", true],
+		["//", false],
 		["aba", false],
 		["/aba/", false],
 		["/Aba", false],
@@ -228,6 +231,43 @@ describe("pages: the CMS → site contract", () => {
 		);
 		expect(c.pageAt("psizone", "/c", "ro")?.menu).toBeNull();
 		expect(c.menuItems("eqsync", "ro")).toEqual([]);
+	});
+
+	it("PG10 reads the line above a title and the card summary per language; absent is empty", async () => {
+		const c = createPagesClient({
+			cmsUrl: "http://cms",
+			fetch: async () =>
+				Response.json({
+					docs: [
+						raw({
+							path: "/cu",
+							eyebrow: both("Cum începem", "How we start"),
+							summary: both("Pe card."),
+							sections: [{ eyebrow: both("Mic"), heading: both("Mare") }],
+						}),
+						raw({ path: "/fara" }),
+					],
+				}),
+		});
+		await c.refresh();
+		const en = c.pageAt("psizone", "/cu", "en");
+		expect([en?.eyebrow, en?.summary, en?.sections[0]?.eyebrow]).toEqual([
+			"How we start",
+			"Pe card.",
+			"Mic",
+		]);
+		const bare = c.pageAt("psizone", "/fara", "ro");
+		expect([bare?.eyebrow, bare?.summary, bare?.sections[0]?.eyebrow]).toEqual(["", "", ""]);
+	});
+
+	it("PG11 serves the home page at /", async () => {
+		const c = createPagesClient({
+			cmsUrl: "http://cms",
+			fetch: async () => Response.json({ docs: [raw({ path: "/", title: both("Acasă") })] }),
+		});
+		await c.refresh();
+		expect(c.pageAt("psizone", "/", "ro")?.title).toBe("Acasă");
+		expect(c.paths("psizone")).toEqual(["/"]);
 	});
 
 	it("slugOf strips Romanian marks", () => {

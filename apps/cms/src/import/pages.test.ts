@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validPagePath } from "../collections/pages";
-import { PAGE_FILES, type PagesFile, pageData, pagesToImport } from "./pages";
+import { PAGE_FILES, PagesFile, pageData, pagesToImport } from "./pages";
 
 /**
  * The "Pagini" import and the address rule.
@@ -8,19 +8,23 @@ import { PAGE_FILES, type PagesFile, pageData, pagesToImport } from "./pages";
  *   PI1  only pages neither imported before nor already in the CMS are written
  *   PI2  each language gets its own text; the English write keeps the Romanian rows (by id)
  *   PI3  the committed file parses and has no address twice
+ *   PI4  a page without the line above its title or a card summary reads both as empty
  *   PA   an address: accepted and refused shapes, /en refused
  */
 const L = (ro: string, en = `${ro} (en)`) => ({ ro, en });
 const page = (path: string) => ({
 	path,
+	eyebrow: L("E"),
 	title: L("T"),
 	lead: L("L"),
+	summary: L("Sum"),
 	seoTitle: L("S"),
 	seoDescription: L("D"),
 	sections: [
 		{
 			anchor: "a",
 			kind: "what",
+			eyebrow: L("SE"),
 			heading: L("H"),
 			text: L("P1\n\nP2"),
 			list: L("x\ny"),
@@ -52,10 +56,13 @@ describe("pages import", () => {
 		expect(pageData(p, "psizone", "ro")).toMatchObject({
 			brand: "psizone",
 			path: "/a",
+			eyebrow: "E",
 			title: "T",
+			summary: "Sum",
 			_status: "published",
 			sections: [
 				{
+					eyebrow: "SE",
 					heading: "H",
 					text: "P1\n\nP2",
 					list: "x\ny",
@@ -69,7 +76,9 @@ describe("pages import", () => {
 		const en = pageData(p, "psizone", "en", { sections: ["s1"], faq: ["f1"], links: ["l1"] });
 		expect(en).toMatchObject({
 			title: "T (en)",
-			sections: [{ id: "s1", heading: "H (en)", photo: { alt: "alt (en)" } }],
+			eyebrow: "E (en)",
+			summary: "Sum (en)",
+			sections: [{ id: "s1", eyebrow: "SE (en)", heading: "H (en)", photo: { alt: "alt (en)" } }],
 			faq: [{ id: "f1", question: "Q (en)" }],
 			links: [{ id: "l1", label: "Link (en)" }],
 		});
@@ -86,10 +95,21 @@ describe("pages import", () => {
 		}
 	});
 
+	it("PI4 a page without the line above its title or a card summary reads both as empty", () => {
+		const { eyebrow: _e, summary: _s, ...bare } = page("/x");
+		const parsed = PagesFile.parse({
+			brand: "psizone",
+			pages: [{ ...bare, sections: bare.sections.map(({ eyebrow: _x, ...s }) => s) }],
+		});
+		const ro = pageData(parsed.pages[0] ?? page("/never"), "psizone", "ro");
+		expect(ro).toMatchObject({ eyebrow: "", summary: "", sections: [{ eyebrow: "" }] });
+	});
+
 	it.each([
 		["/aplicatia-aba", true],
 		["/metode/aba", true],
-		["/", false],
+		["/", true],
+		["//", false],
 		["aplicatia-aba", false],
 		["/Aplicatia", false],
 		["/aplicatia/", false],

@@ -583,17 +583,26 @@ export interface Page {
    * Your pages come at the end of the group, lowest number first.
    */
   menuOrder?: number | null;
+  /**
+   * The small line above the title.
+   */
+  eyebrow?: string | null;
   title: string;
   lead?: string | null;
+  /**
+   * The short text on the cards that lead to the page. Empty: today's text.
+   */
+  summary?: string | null;
   sections?:
     | {
+        eyebrow?: string | null;
         heading?: string | null;
         /**
          * A blank line between paragraphs.
          */
         text?: string | null;
         /**
-         * One item per line (optional).
+         * One item per line (optional). A title with text: „Title — text”.
          */
         list?: string | null;
         ordered?: boolean | null;

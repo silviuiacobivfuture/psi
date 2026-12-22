@@ -10,9 +10,12 @@ import type { Page } from "../payload-types.generated";
 import PSIZONE from "./pages/psizone.json";
 
 const L = z.object({ ro: z.string(), en: z.string() });
+const NONE = { ro: "", en: "" };
 const SeedPage = z.object({
 	path: z.string(),
+	eyebrow: L.default(NONE),
 	title: L,
+	summary: L.default(NONE),
 	lead: L,
 	seoTitle: L,
 	seoDescription: L,
@@ -20,6 +23,7 @@ const SeedPage = z.object({
 		z.object({
 			anchor: z.string(),
 			kind: z.string(),
+			eyebrow: L.default(NONE),
 			heading: L,
 			text: L,
 			list: L,
@@ -62,7 +66,9 @@ export function pageData(
 	return {
 		brand,
 		path: p.path,
+		eyebrow: p.eyebrow[locale],
 		title: p.title[locale],
+		summary: p.summary[locale],
 		lead: p.lead[locale],
 		seoTitle: p.seoTitle[locale],
 		seoDescription: p.seoDescription[locale],
@@ -71,6 +77,7 @@ export function pageData(
 			...id(rows?.sections, i),
 			anchor: s.anchor,
 			kind: s.kind,
+			eyebrow: s.eyebrow[locale],
 			heading: s.heading[locale],
 			text: s.text[locale],
 			list: s.list[locale],

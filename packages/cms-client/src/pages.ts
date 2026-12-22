@@ -17,12 +17,13 @@ const Text = z
 	.transform((t) => ({ ro: t?.ro?.trim() ?? "", en: t?.en?.trim() ?? "" }));
 type Text = z.infer<typeof Text>;
 
-/** A site address: `/`-led, lowercase letters, digits and dashes, no trailing slash. */
-export const PAGE_PATH = /^(\/[a-z0-9]+(-[a-z0-9]+)*)+$/;
+/** A site address: `/`-led, lowercase letters, digits and dashes, no trailing slash; `/` is the home. */
+export const PAGE_PATH = /^(\/|(\/[a-z0-9]+(-[a-z0-9]+)*)+)$/;
 
 const Section = z.object({
 	anchor: z.string().nullish(),
 	kind: z.string().nullish(),
+	eyebrow: Text,
 	heading: Text,
 	text: Text,
 	list: Text,
@@ -61,7 +62,9 @@ const PayloadPage = z.object({
 	menuLabel: Text,
 	menuOrder: z.number().nullish(),
 	brand: z.string(),
+	eyebrow: Text,
 	title: Text,
+	summary: Text,
 	seoTitle: Text,
 	seoDescription: Text,
 	lead: Text,
@@ -75,6 +78,8 @@ type PayloadPage = z.infer<typeof PayloadPage>;
 export interface PageSection {
 	anchor: string;
 	kind: string;
+	/** The small line above the heading ("" for none). */
+	eyebrow: string;
 	heading: string;
 	paras: ReadonlyArray<string>;
 	list: ReadonlyArray<string>;
@@ -87,7 +92,11 @@ export interface SitePage {
 	path: string;
 	/** The menu group it is listed in, with its label there, or null. */
 	menu: { group: MenuGroup; label: string; order: number } | null;
+	/** The small line above the title ("" for none). */
+	eyebrow: string;
 	title: string;
+	/** The short text on the cards that lead here ("" keeps the site's own). */
+	summary: string;
 	seoTitle: string;
 	seoDescription: string;
 	lead: string;
@@ -123,6 +132,7 @@ export function pageIn(p: PayloadPage, locale: PageLocale): SitePage {
 		return {
 			anchor,
 			kind: s.kind ?? "more",
+			eyebrow: pick(s.eyebrow, locale),
 			heading,
 			paras: paragraphs(pick(s.text, locale)),
 			list: lines(pick(s.list, locale)),
@@ -144,7 +154,9 @@ export function pageIn(p: PayloadPage, locale: PageLocale): SitePage {
 						label: pick(p.menuLabel, locale) || pick(p.title, locale),
 						order: p.menuOrder ?? 0,
 					},
+		eyebrow: pick(p.eyebrow, locale),
 		title: pick(p.title, locale),
+		summary: pick(p.summary, locale),
 		seoTitle: pick(p.seoTitle, locale) || pick(p.title, locale),
 		seoDescription: pick(p.seoDescription, locale) || pick(p.lead, locale),
 		lead: pick(p.lead, locale),
