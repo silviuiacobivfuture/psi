@@ -1,4 +1,4 @@
-import { Button, GlassCard, ProgressSignal } from "@psi/ui";
+import { Button } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { at, base, type Locale } from "../i18n";
 import { m } from "../paraglide/messages.js";
@@ -12,7 +12,7 @@ export function How({ locale }: { locale: Locale }): JSX.Element {
 	];
 	return (
 		<section class="border-y border-line bg-surface-1">
-			<div class="mx-auto grid max-w-6xl gap-16 px-5 py-24 md:py-36 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+			<div class="mx-auto max-w-6xl px-5 py-24 md:py-36">
 				<div>
 					<p class="text-overline uppercase text-ink-muted">{m.how_overline({}, o)}</p>
 					<h2 class="display pz-rise mt-4 text-display-lg text-ink">{m.how_title({}, o)}</h2>
@@ -33,14 +33,6 @@ export function How({ locale }: { locale: Locale }): JSX.Element {
 						</Button>
 					</div>
 				</div>
-				<GlassCard class="pz-edge pz-rise p-8">
-					<ProgressSignal
-						label={m.signal_label({}, o)}
-						startLabel={m.signal_start({}, o)}
-						endLabel={m.signal_end({}, o)}
-						caption={m.signal_caption({}, o)}
-					/>
-				</GlassCard>
 			</div>
 		</section>
 	);

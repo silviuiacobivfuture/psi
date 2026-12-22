@@ -13,10 +13,13 @@ spec:
   info:
     - name: seb-bundle
       value: registry.psizone.ro/seb/bundle@sha256:ad24df9949490e64761e7ffa5aa84a69bbdec8b78cda8550b5bae14ce1975c5c
+  # HOTFIX (2026-12-20): the locked bundle's pieces/platform-rbac less one RoleBinding (test-reports is retired)
+  # (gitops/hotfix/platform-rbac/kustomization.yaml says why). The next take regenerates this file from the
+  # bundle; then delete gitops/hotfix/platform-rbac.
   source:
-    repoURL: oci://registry.psizone.ro/seb/bundle
-    targetRevision: sha256:ad24df9949490e64761e7ffa5aa84a69bbdec8b78cda8550b5bae14ce1975c5c
-    path: pieces/platform-rbac
+    repoURL: git@github.com:silviuiacobivfuture/psi.git
+    targetRevision: dev
+    path: gitops/hotfix/platform-rbac
   destination:
     server: https://kubernetes.default.svc
     namespace: default

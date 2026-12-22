@@ -45,7 +45,7 @@ export interface RichFaq {
 
 /**
  * DRAFT — a method or hub page written by an AI from the old psizone.ro pages (read 2026-11-12)
- * and the repo's brand docs; clinical review pending (shown by the review badge). Each content file
+ * and the repo's brand docs, since replaced or edited by the centre in the CMS. Each content file
  * states its sources in a header comment.
  */
 export interface RichPage {

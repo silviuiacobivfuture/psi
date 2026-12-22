@@ -31,7 +31,7 @@ permissions:
 jobs:
   images:
     name: Build, sign & pin psi's SEB images
-    runs-on: k8s
+    runs-on: psi-ivfhq-shared # the shared office workers (max 10), not psi's own cluster
     timeout-minutes: 120
     permissions:
       contents: read

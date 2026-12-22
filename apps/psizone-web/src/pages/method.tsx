@@ -9,7 +9,6 @@ import { m } from "../paraglide/messages.js";
 import { richJsonLd } from "../rich-seo";
 import { Closing } from "../sections/closing";
 import { RichBody } from "../sections/rich-body";
-import { TodoBlock } from "../sections/todo";
 import { PageShell, type ShellProps } from "./shell";
 
 type Props = Omit<ShellProps, "path">;
@@ -42,7 +41,6 @@ export function MethodsIndexPage(props: Props): JSX.Element {
 			eyebrow={m.methods_overline({}, o)}
 			title={m.methods_page_title({}, o)}
 			lead={m.methods_page_lead({}, o)}
-			badge={m.hub_review_badge({}, o)}
 		>
 			<section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="metode-clinice">
 				<h2 id="metode-clinice" class="text-overline uppercase tracking-[0.14em] text-ink-muted">
@@ -87,7 +85,6 @@ export function MethodPage(props: Props & { method: Method }): JSX.Element {
 			eyebrow={method.own ? m.method_own_eyebrow({}, o) : m.method_eyebrow({}, o)}
 			title={cms?.title ?? method.name[locale]}
 			lead={rich ? rich.lead[locale] : method.lead[locale]}
-			badge={method.own ? m.draft_badge({}, o) : m.hub_review_badge({}, o)}
 			{...(rich
 				? {
 						seoTitle: rich.seoTitle[locale],
@@ -162,7 +159,6 @@ function MethodDraft(props: Props & { method: Method }): JSX.Element {
 					</div>
 				) : null}
 			</div>
-			<TodoBlock locale={locale} items={method.todo} class="self-start" />
 		</section>
 	);
 }

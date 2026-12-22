@@ -1,6 +1,7 @@
 import { PSIZONE_FACEBOOK } from "@psi/content";
 import { Button, EstateRow } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
+import { cmsPage } from "../cms";
 import { estateRow } from "../estate";
 import { at, base, type Locale } from "../i18n";
 import { m } from "../paraglide/messages.js";
@@ -49,9 +50,11 @@ export function Footer({ locale }: { locale: Locale }): JSX.Element {
 					<a class="hover:text-ink" href={`${b}/confidentialitate`}>
 						{m.footer_privacy({}, o)}
 					</a>
-					<a class="hover:text-ink" href={`${b}/politica-editoriala`}>
-						{m.footer_editorial({}, o)}
-					</a>
+					{cmsPage("/politica-editoriala", locale) ? (
+						<a class="hover:text-ink" href={`${b}/politica-editoriala`}>
+							{m.footer_editorial({}, o)}
+						</a>
+					) : null}
 					<a class="hover:text-ink" href={PSIZONE_FACEBOOK} rel="me noopener">
 						{m.launch_facebook_follow({}, o)}
 					</a>

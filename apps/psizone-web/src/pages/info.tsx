@@ -1,13 +1,12 @@
 import { faqPageJsonLd, OfferingPrices } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
-import { prices, withoutPriceTodo } from "../cms";
+import { prices } from "../cms";
 import { FAQ } from "../content/faq";
-import { VISIT_STEPS, VISIT_TODO } from "../content/visit";
+import { VISIT_STEPS } from "../content/visit";
 import { at, base } from "../i18n";
 import { m } from "../paraglide/messages.js";
 import { Closing } from "../sections/closing";
 import { FaqList } from "../sections/faq-list";
-import { TodoBlock } from "../sections/todo";
 import { PageShell, type ShellProps } from "./shell";
 
 type Props = Omit<ShellProps, "path">;
@@ -24,7 +23,6 @@ export function FirstVisitPage(props: Props): JSX.Element {
 			eyebrow={m.visit_overline({}, o)}
 			title={m.visit_title({}, o)}
 			lead={m.visit_lead({}, o)}
-			badge={m.draft_badge({}, o)}
 			seoTitle={m.visit_seo_title({}, o)}
 			description={m.visit_seo_description({}, o)}
 		>
@@ -44,10 +42,6 @@ export function FirstVisitPage(props: Props): JSX.Element {
 				</ol>
 				<div class="space-y-8 self-start">
 					<OfferingPrices items={prices(locale, ["prima-vizita"])} />
-					<TodoBlock
-						locale={locale}
-						items={withoutPriceTodo(VISIT_TODO, prices(locale, ["prima-vizita"]).length > 0)}
-					/>
 					<p class="text-body text-ink-muted">
 						<a
 							class="pz-tap font-semibold text-glow-1 hover:underline"
@@ -72,7 +66,6 @@ export function FaqPage(props: Props): JSX.Element {
 			path="/intrebari-frecvente"
 			title={m.faq_title({}, o)}
 			lead={m.faq_lead({}, o)}
-			badge={m.draft_badge({}, o)}
 			seoTitle={m.faq_seo_title({}, o)}
 			description={m.faq_seo_description({}, o)}
 			jsonLd={[

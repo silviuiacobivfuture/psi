@@ -1,0 +1,22 @@
+# HOTFIX (owner's go, 2026-12-20): the locked bundle's pieces/platform-rbac binds the developer role
+# in namespace test-reports, which psi retired on 2026-12-02 (estate/seb-pieces.dev says why), so
+# every sync failed ("namespaces test-reports not found") and Argo held platform-rbac OutOfSync.
+# rendered.yaml is the locked bundle's (SEB 0.1.280-psi.1) byte for byte; only that one RoleBinding
+# is left out. The next take regenerates seb-platform-rbac.yaml from the bundle: then delete this
+# directory (and check the new release no longer binds a role in a namespace psi does not run).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - rendered.yaml
+patches:
+  - target:
+      kind: RoleBinding
+      name: developer
+      namespace: test-reports
+    patch: |
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: developer
+        namespace: test-reports

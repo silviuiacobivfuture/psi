@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   gates:
-    runs-on: k8s
+    runs-on: psi-ivfhq-shared # the shared office workers (max 10), not psi's own cluster
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -31,20 +31,34 @@ jobs:
           openbao-audience: ${{ vars.OPENBAO_AUDIENCE }}
           openbao-role: ${{ vars.OPENBAO_ROLE_GATE }}
           pull-secret: ${{ vars.REGISTRY_PULL_SECRET }}
-      # The estate's Nx remote cache (piece nx-cache: in-cluster ClusterIP, no ingress; the gate role reads
-      # its bearer). Every lint/type-check/test/build already run on the same inputs, by any earlier run
-      # (a cancelled one included: 42 of 94 gate runs on 2026-11-13/14 were superseded mid-way), is read
-      # back instead of rerun. Before this the cache logged "no requests since start".
-      - name: OIDC → OpenBao (Nx remote cache bearer)
+      # SEB's Nx remote cache (cache.runwell.ro, SEB's release host): psi uses SEB's caches instead of
+      # its own. A push to dev writes (role ci-cache-write-psi in SEB's OpenBao); every other run only
+      # reads (ci-cache-read-psi). A cached result is believed by every later build, so only dev writes.
+      # Neither login fails the job: without a token Nx runs on its local cache.
+      - name: Nx cache write token (SEB's OpenBao; a push to dev)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        continue-on-error: true
         uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
         with:
-          url: ${{ vars.OPENBAO_ADDR }}
+          url: ${{ vars.SEB_CACHE_OPENBAO_ADDR }}
           method: jwt
-          path: ${{ vars.OPENBAO_JWT_MOUNT }}
-          role: ${{ vars.OPENBAO_ROLE_GATE }}
+          path: github-actions
+          role: ${{ vars.SEB_CACHE_ROLE_WRITE }}
           jwtGithubAudience: ${{ vars.OPENBAO_AUDIENCE }}
           secrets: |
-            secret/data/platform/nx-cache/token token | NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN
+            secret/data/platform/nx-cache/write token | NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN
+      - name: Nx cache read token (SEB's OpenBao)
+        if: github.event_name != 'push' || github.ref != 'refs/heads/dev'
+        continue-on-error: true
+        uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
+        with:
+          url: ${{ vars.SEB_CACHE_OPENBAO_ADDR }}
+          method: jwt
+          path: github-actions
+          role: ${{ vars.SEB_CACHE_ROLE_READ }}
+          jwtGithubAudience: ${{ vars.OPENBAO_AUDIENCE }}
+          secrets: |
+            secret/data/platform/nx-cache/read token | NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN
       - name: Install
         run: |
           corepack enable
@@ -85,7 +99,7 @@ jobs:
       - name: Affected projects
         env:
           NX_DAEMON: "false"
-          NX_SELF_HOSTED_REMOTE_CACHE_SERVER: http://nx-cache.nx-cache.svc.cluster.local
+          NX_SELF_HOSTED_REMOTE_CACHE_SERVER: ${{ vars.SEB_CACHE_URL }}
           # Tests never spend money or reach a provider: no key in the environment (a blank key counts as unset),
           # and the suites that build a model client only ever talk to the in-process fake.
           OPENROUTER_API_KEY: ""
