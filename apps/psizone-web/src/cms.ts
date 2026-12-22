@@ -151,11 +151,3 @@ export function registerCmsRevalidate(app: Hono): void {
 		}),
 	);
 }
-
-/** A todo list without its price item once the CMS has published that price. */
-export function withoutPriceTodo<T extends { en: string }>(
-	items: ReadonlyArray<T>,
-	priced: boolean,
-): ReadonlyArray<T> {
-	return priced ? items.filter((x) => !/\bprice\b/i.test(x.en)) : items;
-}

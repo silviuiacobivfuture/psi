@@ -29,7 +29,6 @@ export function RichHubPage(
 			eyebrow={hub.eyebrow(o)}
 			title={title}
 			lead={page.lead[locale]}
-			badge={m.hub_review_badge({}, o)}
 			seoTitle={page.seoTitle[locale]}
 			description={page.seoDescription[locale]}
 			jsonLd={richJsonLd(

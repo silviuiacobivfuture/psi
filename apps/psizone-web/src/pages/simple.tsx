@@ -146,20 +146,3 @@ export function TeamPage(props: PageProps): JSX.Element {
 		</Shell>
 	);
 }
-
-/** A page whose text must come from the owner's specialists: said plainly, never invented. */
-export function PreparingPage(props: PageProps & { title: string }): JSX.Element {
-	const o = at(props.locale);
-	return (
-		<Shell {...props} title={props.title} lead={m.prep_text({}, o)}>
-			<section class="mx-auto max-w-6xl space-y-8 px-5 pb-28">
-				<StatusBadge tone="info">{m.prep_overline({}, o)}</StatusBadge>
-				<div>
-					<Button variant="glass" href={`${base(props.locale)}/`}>
-						{m.prep_back({}, o)}
-					</Button>
-				</div>
-			</section>
-		</Shell>
-	);
-}

@@ -18,7 +18,8 @@ import { bookingAccount, guideForRequest } from "./booking-account";
 import { registerBookingRoutes } from "./booking-routes";
 import { bookingDeps } from "./booking-store";
 import { registerCmsRevalidate } from "./cms";
-import { registerCmsPages } from "./cms-page";
+import { cmsResponse, registerCmsPages } from "./cms-page";
+import { PRIVACY_PATH } from "./content/privacy";
 import { registerContentPages } from "./content-routes";
 import { mountControl } from "./control";
 import { ESTATE, SITE } from "./estate";
@@ -29,7 +30,8 @@ import { registerOldSite } from "./old-site";
 import { pageRegistry, pageResolver } from "./page-context";
 import { ContactPage } from "./pages/contact";
 import { HomePage } from "./pages/home";
-import { PreparingPage, TeamPage } from "./pages/simple";
+import { PrivacyPage } from "./pages/privacy";
+import { TeamPage } from "./pages/simple";
 import { StoryPage } from "./pages/story";
 import { m } from "./paraglide/messages.js";
 import { registerPwa } from "./pwa/routes";
@@ -97,22 +99,18 @@ for (const [locale, prefix] of [
 			/>,
 		),
 	);
-	for (const [path, title] of [
-		["/confidentialitate", m.privacy_title({}, at(locale))],
-		["/politica-editoriala", m.editorial_title({}, at(locale))],
-	] as const) {
-		app.get(`${prefix}${path}`, (c) =>
-			c.html(
-				<PreparingPage
-					locale={locale}
-					theme={themeFrom(getCookie(c, "theme"))}
-					origin={new URL(c.req.url).origin}
-					path={path}
-					title={title}
-				/>,
-			),
-		);
-	}
+	// The privacy page: the CMS's page at this address when one is published, else the site's own.
+	// /politica-editoriala is only a CMS page (registerCmsPages); the footer links it once it exists.
+	app.get(`${prefix}${PRIVACY_PATH}`, (c) =>
+		cmsResponse(c, locale, PRIVACY_PATH) ??
+		c.html(
+			<PrivacyPage
+				locale={locale}
+				theme={themeFrom(getCookie(c, "theme"))}
+				origin={new URL(c.req.url).origin}
+			/>,
+		),
+	);
 	registerBookingRoutes(app, locale, prefix);
 	app.get(`${prefix}/contact`, async (c) => {
 		const origin = new URL(c.req.url).origin;

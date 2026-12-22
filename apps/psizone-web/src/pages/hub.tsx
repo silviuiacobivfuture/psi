@@ -1,4 +1,4 @@
-import { AmbientField, ArticleCard, AskBar, GuideMessage, StatusBadge } from "@psi/ui";
+import { AmbientField, ArticleCard, AskBar, GuideMessage } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import type { Hub } from "../content/hubs";
 import { guideCopy } from "../guide-copy";
@@ -48,9 +48,6 @@ export function HubPage({
 						<h1 class="display mt-4 max-w-4xl text-display-xl text-ink">{title}</h1>
 						<p class="mt-6 max-w-xl text-body-lg text-ink-muted">{hub.text(o)}</p>
 						{hub.note ? <p class="mt-4 max-w-xl text-body text-ink">{hub.note(o)}</p> : null}
-						<div class="mt-6">
-							<StatusBadge tone="info">{m.hub_review_badge({}, o)}</StatusBadge>
-						</div>
 						<div class="pz-edge mt-12 max-w-3xl rounded-xl p-4 backdrop-blur-2xl md:p-6">
 							<AskBar
 								action={`${b}/ghid`}

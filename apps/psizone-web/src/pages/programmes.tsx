@@ -1,6 +1,6 @@
 import { Button, OfferingPrices, Picture, Prose } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
-import { prices, withoutPriceTodo } from "../cms";
+import { prices } from "../cms";
 import { HUBS } from "../content/hubs";
 import { RACE_ME_UP } from "../content/race-me-up";
 import { at, base } from "../i18n";
@@ -8,7 +8,6 @@ import { oldSitePicture } from "../imagery";
 import { m } from "../paraglide/messages.js";
 import { Closing } from "../sections/closing";
 import { ProgrammeCards } from "../sections/programme-cards";
-import { TodoBlock } from "../sections/todo";
 import { PageShell, type ShellProps } from "./shell";
 
 type Props = Omit<ShellProps, "path">;
@@ -50,7 +49,6 @@ export function RaceMeUpPage(props: Props): JSX.Element {
 			lead={RACE_ME_UP.lead[locale]}
 			seoTitle={RACE_ME_UP.seo.title[locale]}
 			description={RACE_ME_UP.seo.description[locale]}
-			badge={m.draft_badge({}, o)}
 		>
 			<section class="mx-auto grid max-w-6xl gap-14 px-5 py-20 lg:grid-cols-[1.2fr_1fr]">
 				<div>
@@ -104,10 +102,6 @@ export function RaceMeUpPage(props: Props): JSX.Element {
 				<p class="display text-display-md text-glow-1">{m.programmes_section_title({}, o)}</p>
 				<div class="space-y-8">
 					<OfferingPrices items={prices(locale, ["race-me-up"])} />
-					<TodoBlock
-						locale={locale}
-						items={withoutPriceTodo(RACE_ME_UP.todo, prices(locale, ["race-me-up"]).length > 0)}
-					/>
 				</div>
 			</section>
 			<Closing locale={locale} />
