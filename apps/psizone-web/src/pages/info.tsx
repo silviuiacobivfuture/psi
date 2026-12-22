@@ -6,7 +6,7 @@ import { at, base } from "../i18n";
 import { visitDoc } from "../own-docs";
 import { pairOf } from "../page-doc";
 import { m } from "../paraglide/messages.js";
-import { OtherBlocks } from "../sections/blocks";
+import { OtherBlocks, Rest } from "../sections/blocks";
 import { Closing } from "../sections/closing";
 import { FaqList } from "../sections/faq-list";
 import { PageShell, type ShellProps } from "./shell";
@@ -56,6 +56,7 @@ export function FirstVisitPage(props: Props): JSX.Element {
 					</p>
 				</div>
 			</section>
+			<Rest block={steps} shown={["list"]} />
 			<OtherBlocks blocks={doc.others(["pasi"])} />
 			<Closing locale={locale} />
 		</PageShell>

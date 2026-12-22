@@ -4,6 +4,7 @@ import { prices } from "../cms";
 import { at, base, type Locale } from "../i18n";
 import type { PageDoc } from "../page-doc";
 import { m } from "../paraglide/messages.js";
+import { Rest } from "./blocks";
 import { PRICES_PATH } from "./prices-path";
 
 export { PRICES_PATH };
@@ -43,6 +44,7 @@ export function PricesTeaser({
 				</div>
 				<OfferingPrices items={items} />
 			</div>
+			<Rest bare block={t} shown={["eyebrow", "heading"]} />
 		</section>
 	);
 }

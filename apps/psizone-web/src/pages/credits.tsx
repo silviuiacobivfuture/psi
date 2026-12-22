@@ -5,6 +5,7 @@ import { IMAGE_CREDITS } from "../images.generated";
 import { Layout } from "../layout";
 import { creditsDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
+import { Rest } from "../sections/blocks";
 import { Footer } from "../sections/closing";
 import { CREDITS_PATH } from "../sections/credits-path";
 import { Header } from "../sections/header";
@@ -39,6 +40,11 @@ export function CreditsPage({
 			<main id="continut">
 				<AmbientField intensity="low" class="pz-arc -mt-20">
 					<div class="mx-auto max-w-6xl px-5 pb-16 pt-44">
+						{doc.eyebrow === "" ? null : (
+							<p class="mb-4 text-overline uppercase tracking-[0.14em] text-ink-muted">
+								{doc.eyebrow}
+							</p>
+						)}
 						<h1 class="display max-w-4xl text-display-xl text-ink">{doc.title}</h1>
 						<p class="mt-6 max-w-2xl text-body-lg text-ink-muted">{doc.lead}</p>
 						{doc.block("nota").paras.map((p) => (
@@ -56,6 +62,7 @@ export function CreditsPage({
 							source: m.credits_source({}, o),
 						}}
 					/>
+					<Rest bare block={doc.block("nota")} shown={["paras"]} />
 				</section>
 			</main>
 			<Footer locale={locale} />

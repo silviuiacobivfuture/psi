@@ -6,6 +6,7 @@ import { heroPicture } from "../imagery";
 import type { PageDoc } from "../page-doc";
 import { m } from "../paraglide/messages.js";
 import { heroYears, mainPhone } from "../site-settings";
+import { Rest } from "./blocks";
 
 /**
  * The hero: the promise, two actions, the phone; beside it a stage of rings and solid discs
@@ -106,6 +107,7 @@ export function Hero({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.Ele
 					</ul>
 				</div>
 			</div>
+			<Rest block={facts} shown={["heading", "paras", "list"]} />
 		</section>
 	);
 }
@@ -136,6 +138,7 @@ export function GuideSection({ locale, doc }: { locale: Locale; doc: PageDoc }):
 					<p class="mt-6 text-body-sm text-ink-muted">{p}</p>
 				))}
 			</div>
+			<Rest block={t} shown={["eyebrow", "heading", "paras"]} />
 		</section>
 	);
 }

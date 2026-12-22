@@ -5,6 +5,7 @@ import { latestArticles } from "../cms";
 import { at, type Locale } from "../i18n";
 import type { PageDoc } from "../page-doc";
 import { m } from "../paraglide/messages.js";
+import { Rest } from "./blocks";
 
 /**
  * "From the blog": Psizone's newest articles, and only Psizone's, each linking to the blog. Nothing
@@ -38,6 +39,7 @@ export function FromTheBlog({ locale, doc }: { locale: Locale; doc: PageDoc }): 
 						m.blog_meta({ date: longDate(a.date, locale), minutes: String(a.readingMinutes) }, o),
 				}}
 			/>
+			<Rest bare block={t} shown={["eyebrow", "heading"]} />
 		</section>
 	);
 }

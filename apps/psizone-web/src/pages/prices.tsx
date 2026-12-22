@@ -4,7 +4,7 @@ import { prices } from "../cms";
 import { at, base } from "../i18n";
 import { pricesDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
-import { OtherBlocks } from "../sections/blocks";
+import { OtherBlocks, Rest } from "../sections/blocks";
 import { Closing } from "../sections/closing";
 import { PRICES_PATH } from "../sections/prices";
 import { PageShell, type ShellProps } from "./shell";
@@ -51,6 +51,7 @@ export function PricesPage(props: Props): JSX.Element {
 						{m.prices_book({}, o)}
 					</Button>
 				</div>
+				<Rest bare block={list} shown={["heading", "paras"]} />
 			</section>
 			<OtherBlocks blocks={doc.others(["lista-preturi"])} />
 			<Closing locale={locale} />

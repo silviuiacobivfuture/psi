@@ -4,6 +4,7 @@ import { faqEntries } from "../faq-doc";
 import { at, base, type Locale } from "../i18n";
 import { type PageDoc, pairOf } from "../page-doc";
 import { m } from "../paraglide/messages.js";
+import { Rest } from "./blocks";
 import { FaqList } from "./faq-list";
 import { ProgrammeCards } from "./programme-cards";
 
@@ -34,6 +35,7 @@ export function Trust({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.El
 					))}
 				</ul>
 			</div>
+			<Rest block={t} shown={["eyebrow", "heading", "list"]} />
 		</section>
 	);
 }
@@ -50,6 +52,7 @@ export function Programmes({ locale, doc }: { locale: Locale; doc: PageDoc }): J
 					<ProgrammeCards locale={locale} />
 				</div>
 			</div>
+			<Rest block={t} shown={["eyebrow", "heading"]} />
 		</section>
 	);
 }
@@ -60,7 +63,12 @@ export function FaqTeaser({ locale, doc }: { locale: Locale; doc: PageDoc }): JS
 	const t = doc.block("intrebari");
 	// The questions the clinic named here, as the FAQ page words them (the CMS's or the site's).
 	const all = faqEntries(locale);
-	const entries = t.list.flatMap((q) => all.filter((e) => e.q[locale].trim() === q.trim()));
+	const named = t.list.flatMap((q) => all.filter((e) => e.q[locale].trim() === q.trim()));
+	// A question since reworded on the FAQ page matches nothing: the page's next ones take its place.
+	const entries = [...named, ...all.filter((e) => !named.includes(e))].slice(
+		0,
+		Math.max(named.length, t.list.length),
+	);
 	return (
 		<section class="mx-auto max-w-6xl px-5 pb-24 md:pb-32">
 			<div class="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
@@ -75,6 +83,7 @@ export function FaqTeaser({ locale, doc }: { locale: Locale; doc: PageDoc }): JS
 				</div>
 				<FaqList locale={locale} entries={entries} />
 			</div>
+			<Rest bare block={t} shown={["eyebrow", "heading", "list"]} />
 		</section>
 	);
 }

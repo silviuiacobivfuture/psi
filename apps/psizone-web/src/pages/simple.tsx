@@ -8,6 +8,7 @@ import { oldSitePicture, teamPicture } from "../imagery";
 import { Layout } from "../layout";
 import { teamDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
+import { Rest } from "../sections/blocks";
 import { Closing, Footer } from "../sections/closing";
 import { Header } from "../sections/header";
 import { MemberCard, memberOf } from "../sections/member-card";
@@ -27,12 +28,15 @@ function Shell({
 	path,
 	title,
 	lead,
+	eyebrow,
 	seoTitle,
 	description,
 	children,
 }: PageProps & {
 	title: string;
 	lead: string;
+	/** The small line above the title, when there is one. */
+	eyebrow?: string;
 	/** `<title>` text when it should differ from the h1. */
 	seoTitle?: string;
 	/** Meta description when it should differ from the lead. */
@@ -53,6 +57,9 @@ function Shell({
 			<main id="continut">
 				<AmbientField intensity="low" class="pz-arc -mt-20">
 					<div class="mx-auto max-w-6xl px-5 pb-24 pt-44">
+						{eyebrow ? (
+							<p class="mb-4 text-overline uppercase tracking-[0.14em] text-ink-muted">{eyebrow}</p>
+						) : null}
 						<h1 class="display max-w-4xl text-display-xl text-ink">{title}</h1>
 						<p class="mt-6 max-w-xl text-body-lg text-ink-muted">{lead}</p>
 					</div>
@@ -77,6 +84,7 @@ export function TeamPage(props: PageProps): JSX.Element {
 			{...props}
 			title={doc.title}
 			lead={doc.lead}
+			eyebrow={doc.eyebrow}
 			seoTitle={doc.seoTitle}
 			description={doc.seoDescription}
 		>
@@ -122,6 +130,7 @@ export function TeamPage(props: PageProps): JSX.Element {
 						<p class="mt-10 max-w-3xl text-body-sm text-ink-faint">{p}</p>
 					))}
 				</div>
+				<Rest block={bios} shown={["heading", "paras"]} />
 			</section>
 			<section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="spatii">
 				<h2 id="spatii" class="display text-display-md text-ink">
@@ -152,6 +161,7 @@ export function TeamPage(props: PageProps): JSX.Element {
 						))}
 					</div>
 				</div>
+				<Rest bare block={rooms} shown={["heading", "paras", "list"]} />
 			</section>
 			<Closing locale={locale} />
 		</Shell>

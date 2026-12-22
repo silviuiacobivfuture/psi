@@ -3,6 +3,7 @@ import type { JSX } from "hono/jsx/jsx-runtime";
 import { at, base, type Locale } from "../i18n";
 import { type PageDoc, pairOf } from "../page-doc";
 import { m } from "../paraglide/messages.js";
+import { Rest } from "./blocks";
 
 export function How({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.Element {
 	const o = at(locale);
@@ -32,6 +33,7 @@ export function How({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.Elem
 					</div>
 				</div>
 			</div>
+			<Rest block={t} shown={["eyebrow", "heading", "list"]} />
 		</section>
 	);
 }

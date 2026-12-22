@@ -19,6 +19,11 @@ export function RichBody({ locale, page }: { locale: Locale; page: RichPage }): 
 				const items = s.list?.map((x) => <li>{x[locale]}</li>);
 				return (
 					<div id={s.id} class="max-w-3xl scroll-mt-28">
+						{s.eyebrow === undefined ? null : (
+							<p class="mb-4 text-overline uppercase tracking-[0.14em] text-ink-muted">
+								{s.eyebrow[locale]}
+							</p>
+						)}
 						<h2 class="display text-display-md text-ink">{s.h2[locale]}</h2>
 						<Prose class="mt-6">
 							{s.paras.map((p) => (

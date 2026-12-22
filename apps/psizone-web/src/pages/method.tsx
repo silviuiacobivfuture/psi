@@ -9,7 +9,7 @@ import { at, base } from "../i18n";
 import { cardOf, methodsDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
 import { richJsonLd } from "../rich-seo";
-import { OtherBlocks } from "../sections/blocks";
+import { OtherBlocks, Rest } from "../sections/blocks";
 import { Closing } from "../sections/closing";
 import { RichBody } from "../sections/rich-body";
 import { PageShell, type ShellProps } from "./shell";
@@ -59,6 +59,7 @@ export function MethodsIndexPage(props: Props): JSX.Element {
 				<div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 					{METHODS.filter((x) => !x.own).map(card)}
 				</div>
+				<Rest bare block={clinical} shown={["heading"]} />
 			</section>
 			<section id="proprii" class="border-y border-line bg-surface-1">
 				<div class="mx-auto max-w-6xl px-5 py-20">
@@ -71,6 +72,7 @@ export function MethodsIndexPage(props: Props): JSX.Element {
 						{METHODS.filter((x) => x.own).map(card)}
 					</div>
 				</div>
+				<Rest block={own} shown={["eyebrow", "heading", "paras"]} />
 			</section>
 			<OtherBlocks blocks={doc.others(METHODS_SECTIONS)} />
 			<Closing locale={locale} />

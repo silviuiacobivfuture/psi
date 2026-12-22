@@ -5,6 +5,7 @@ import { at, base, type Locale } from "../i18n";
 import { Layout } from "../layout";
 import { storyDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
+import { Rest } from "../sections/blocks";
 import { Closing, Footer } from "../sections/closing";
 import { Header } from "../sections/header";
 import { StoryPhoto } from "../sections/story-photo";
@@ -64,6 +65,10 @@ export function StoryPage({
 						{timeline.heading}
 					</h2>
 					<Timeline class="mt-20" label={m.story_timeline_label({}, o)} chapters={chapters} />
+					{doc.others(STORY_SECTIONS).map((c) => (
+						<Rest bare block={c} shown={["eyebrow", "heading", "paras", "list"]} />
+					))}
+					<Rest bare block={timeline} shown={["eyebrow", "heading"]} />
 				</section>
 
 				<section class="border-t border-line bg-surface-1" aria-labelledby="povestea">
@@ -87,6 +92,8 @@ export function StoryPage({
 							))}
 						</Prose>
 					</div>
+					<Rest block={full} shown={["eyebrow", "heading", "paras"]} />
+					<Rest block={doc.block("citat")} shown={["paras"]} />
 				</section>
 				<Closing locale={locale} />
 			</main>

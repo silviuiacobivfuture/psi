@@ -38,6 +38,7 @@ export function richOf(p: SitePage): RichPage {
 		sections: p.sections.map((s) => ({
 			kind: isKind(s.kind) ? s.kind : "more",
 			id: s.anchor,
+			...(s.eyebrow === "" ? {} : { eyebrow: same(s.eyebrow) }),
 			h2: same(s.heading),
 			paras: s.paras.map(same),
 			...(s.list.length > 0 ? { list: s.list.map(same), ordered: s.ordered } : {}),
@@ -80,6 +81,7 @@ export function CmsPageView(props: {
 			{...props}
 			path={page.path}
 			title={page.title}
+			eyebrow={page.eyebrow}
 			lead={page.lead}
 			seoTitle={page.seoTitle}
 			description={page.seoDescription}

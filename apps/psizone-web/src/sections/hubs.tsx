@@ -5,6 +5,7 @@ import { at, base, type Locale } from "../i18n";
 import { cardOf } from "../own-docs";
 import type { PageDoc } from "../page-doc";
 import { m } from "../paraglide/messages.js";
+import { Rest } from "./blocks";
 import { GroupPhotoTile } from "./group-photo";
 
 /**
@@ -43,6 +44,7 @@ export function Hubs({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.Ele
 					</div>
 				</div>
 			))}
+			<Rest bare block={t} shown={["eyebrow", "heading"]} />
 		</section>
 	);
 }

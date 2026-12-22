@@ -40,6 +40,11 @@ export function BookingPage({
 			<main id="continut">
 				<AmbientField intensity="low" class="-mt-20">
 					<div class="mx-auto max-w-3xl px-5 pb-28 pt-48">
+						{doc.eyebrow === "" ? null : (
+							<p class="mb-4 text-overline uppercase tracking-[0.14em] text-ink-muted">
+								{doc.eyebrow}
+							</p>
+						)}
 						<h1 class="display text-display-lg text-ink">{doc.title}</h1>
 						<p class="mt-5 max-w-xl text-body-lg text-ink-muted">{doc.lead}</p>
 						<div class="pz-edge mt-10 rounded-xl p-5 backdrop-blur-2xl sm:p-8">

@@ -25,6 +25,8 @@ export interface RichSection {
 	kind: RichKind;
 	/** Anchor id, Romanian-ASCII, unique on the page. */
 	id: string;
+	/** The small line above the h2, when the CMS page has one. */
+	eyebrow?: Localised;
 	/** The h2; question-phrased where natural. */
 	h2: Localised;
 	/** Plain-text paragraphs (2–5 sentences each). No HTML, no markdown. */

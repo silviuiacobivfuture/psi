@@ -4,7 +4,7 @@ import { bookingEnv } from "../booking-site";
 import { base, type Locale } from "../i18n";
 import { Layout } from "../layout";
 import { contactDoc } from "../own-docs";
-import { OtherBlocks } from "../sections/blocks";
+import { OtherBlocks, Rest } from "../sections/blocks";
 import { Footer } from "../sections/closing";
 import { Header } from "../sections/header";
 import { openingHours, phones, socialLinks } from "../site-settings";
@@ -44,6 +44,11 @@ export function ContactPage({
 				<AmbientField intensity="low" class="-mt-20">
 					<div class="mx-auto grid max-w-6xl gap-16 px-5 pb-28 pt-44 lg:grid-cols-[1fr_1.1fr]">
 						<div>
+							{doc.eyebrow === "" ? null : (
+								<p class="mb-4 text-overline uppercase tracking-[0.14em] text-ink-muted">
+									{doc.eyebrow}
+								</p>
+							)}
 							<h1 class="display text-display-lg text-ink">{doc.title}</h1>
 							<p class="mt-6 max-w-md text-body-lg text-ink-muted">{doc.lead}</p>
 							<p class="mt-12 text-overline uppercase tracking-[0.14em] text-ink-muted">
@@ -86,6 +91,10 @@ export function ContactPage({
 						</div>
 					</div>
 				</AmbientField>
+				<Rest block={doc.block("telefon")} shown={["heading"]} />
+				<Rest block={doc.block("program")} shown={["heading"]} />
+				<Rest block={doc.block("retele")} shown={["heading"]} />
+				<Rest block={doc.block("date-personale")} shown={["paras"]} />
 				<OtherBlocks blocks={doc.others(CONTACT_SECTIONS)} />
 			</main>
 			<Footer locale={locale} />

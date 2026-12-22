@@ -6,6 +6,7 @@ import { at, base, type Locale } from "../i18n";
 import { cardOf, methodsDoc, teamDoc } from "../own-docs";
 import type { PageDoc } from "../page-doc";
 import { m } from "../paraglide/messages.js";
+import { Rest } from "./blocks";
 import { MemberCard, memberOf } from "./member-card";
 
 /** The clinical methods as doors to their pages; the own methods named only on `/metode`. */
@@ -41,6 +42,7 @@ export function Methods({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.
 					{m.nav_all_methods({}, o)}
 				</Button>
 			</div>
+			<Rest bare block={t} shown={["eyebrow", "heading"]} />
 		</section>
 	);
 }
@@ -67,6 +69,7 @@ export function Team({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.Ele
 					<MemberCard member={p} locale={locale} />
 				))}
 			</div>
+			<Rest bare block={t} shown={["eyebrow", "heading", "paras"]} />
 		</section>
 	);
 }

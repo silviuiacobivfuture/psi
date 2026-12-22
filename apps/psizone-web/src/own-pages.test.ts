@@ -17,6 +17,9 @@ import { decode } from "./test-flow";
  *   OP8  a section the clinic adds to such a page is shown after the page's own
  *   OP9  a card that leads to a page takes its title and short text from that page's CMS entry
  *   OP10 a section the CMS page lacks keeps the site's own words; a draft changes nothing
+ *   OP11 Race Me Up takes its words from the CMS page and keeps its photographs
+ *   OP12 an image or text put in a section whose layout has no place for it is still shown
+ *   OP13 a home question reworded on the FAQ page leaves no gap in the home's questions
  */
 vi.hoisted(() => {
 	process.env.SITE_ENV = "production";
@@ -268,6 +271,74 @@ describe("the site's own pages from the CMS", () => {
 		expect((await get("/")).body).toContain("Un plan. O echipă.");
 		await show([{ ...home, title: t("Ciornă."), status: "draft" }]);
 		expect((await get("/")).body).not.toContain("Ciornă.");
+		await show([]);
+	});
+
+	it("OP11 gives Race Me Up its CMS page's words and keeps its photographs", async () => {
+		const coded = (await get("/programe/race-me-up")).body;
+		const photos = coded.match(/\/images\/old-site\/[\w-]+\.webp/g) ?? [];
+		expect(photos.length).toBeGreaterThan(0);
+		await show([
+			{
+				path: "/programe/race-me-up",
+				title: t("Race Me Up, scris de noi"),
+				lead: t("Intro nou."),
+				sections: [{ eyebrow: t("Sus"), heading: t("Ce facem"), text: t("Pilotăm.") }],
+			},
+		]);
+		const body = (await get("/programe/race-me-up")).body;
+		for (const x of [
+			"Race Me Up, scris de noi",
+			"Intro nou.",
+			"Sus",
+			"Ce facem",
+			"<p>Pilotăm.</p>",
+		])
+			expect(body).toContain(x);
+		for (const p of photos) expect(body).toContain(p);
+		await show([]);
+	});
+
+	it.each([
+		[
+			"/",
+			[
+				"inceput",
+				"ghid",
+				"repere",
+				"pentru-cine",
+				"cum-lucram",
+				"metode",
+				"programe",
+				"echipa",
+				"intrebari",
+			],
+		],
+		["/metode", ["metode-clinice", "proprii"]],
+		["/prima-vizita", ["pasi"]],
+		["/servicii-si-preturi", ["lista-preturi"]],
+		["/povestea", ["istoric", "inceput", "povestea", "citat"]],
+		["/echipa", ["formare", "spatii"]],
+		["/contact", ["telefon", "program", "retele", "date-personale"]],
+		["/credite-foto", ["nota"]],
+	])("OP12 shows an image put in any section of %s", async (path, anchors) => {
+		for (const anchor of anchors) {
+			const image = { url: "/poza-noua.webp", width: 40, height: 30, alt: t("Poza nouă") };
+			await show([withSection(path, anchor, { image })]);
+			expect((await get(path)).body, anchor).toContain('src="/poza-noua.webp"');
+		}
+		await show([]);
+	});
+
+	it("OP13 fills the home's questions when one was reworded on the FAQ page", async () => {
+		const faq = ["Întâi?", "Apoi?", "La final?", "În plus?"].map((q) => ({
+			question: t(q),
+			answer: t("Da."),
+		}));
+		await show([{ path: "/intrebari-frecvente", title: t("Întrebări"), faq }]);
+		const body = (await get("/")).body;
+		for (const q of ["Întâi?", "Apoi?", "La final?"]) expect(body).toContain(q);
+		expect(body).not.toContain("În plus?");
 		await show([]);
 	});
 });

@@ -90,7 +90,7 @@ export function registerContentPages(app: Hono, locale: Locale, prefix: string):
 	);
 	app.get(
 		`${prefix}${RACE_ME_UP.path}`,
-		render((p) => <RaceMeUpPage {...p} />),
+		render((p) => <RaceMeUpPage {...p} cms={cmsRich(RACE_ME_UP.path, locale)} />),
 	);
 	app.get(
 		`${prefix}/prima-vizita`,
