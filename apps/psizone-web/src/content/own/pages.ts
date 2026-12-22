@@ -2,6 +2,7 @@ import { at, type Locale } from "../../i18n";
 import { type PageDefaults, pairLine } from "../../page-doc";
 import { m } from "../../paraglide/messages.js";
 import { VISIT_STEPS } from "../visit";
+import { methodsDifference } from "./methods-difference";
 
 /** The other pages the site lays out itself, with their own text (page-doc.ts). */
 export const METHODS_PATH = "/metode";
@@ -27,6 +28,7 @@ export function methodsDefaults(locale: Locale): PageDefaults {
 				heading: m.methods_own_title({}, o),
 				paras: [m.methods_own_text({}, o)],
 			},
+			methodsDifference(locale),
 		],
 	};
 }

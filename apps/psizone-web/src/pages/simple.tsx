@@ -1,17 +1,17 @@
 import { AmbientField, Picture, Prose } from "@psi/ui";
 import type { Child } from "hono/jsx";
 import type { JSX } from "hono/jsx/jsx-runtime";
-import { TEAM_SECTIONS } from "../content/own/story-team";
+import { TEAM_PHOTO, TEAM_SECTIONS } from "../content/own/story-team";
 import { ROOM_PHOTOS } from "../content/rooms";
 import { at, base, type Locale } from "../i18n";
 import { oldSitePicture, teamPicture } from "../imagery";
 import { Layout } from "../layout";
 import { teamDoc } from "../own-docs";
 import { m } from "../paraglide/messages.js";
-import { Rest } from "../sections/blocks";
+import { OtherBlocks, Rest } from "../sections/blocks";
 import { Closing, Footer } from "../sections/closing";
 import { Header } from "../sections/header";
-import { MemberCard, memberOf } from "../sections/member-card";
+import { isMember, MemberCard, memberOf } from "../sections/member-card";
 import type { Theme } from "../theme";
 
 interface PageProps {
@@ -75,7 +75,13 @@ export function TeamPage(props: PageProps): JSX.Element {
 	const { locale } = props;
 	const o = at(locale);
 	const doc = teamDoc(locale);
-	const team = doc.others(TEAM_SECTIONS).map(memberOf);
+	const others = doc.others(TEAM_SECTIONS);
+	const team = others.filter(isMember).map(memberOf);
+	// A section that opens with a text ("Fondatorii") keeps its place: before the people, or after.
+	const first = others.findIndex(isMember);
+	const before = others.filter((s, i) => !isMember(s) && i < first);
+	const after = others.filter((s, i) => !isMember(s) && i >= first);
+	const photo = doc.block(TEAM_PHOTO);
 	const withBio = team.filter((p) => p.bio.length > 0 || p.trainings.length > 0);
 	const bios = doc.block("formare");
 	const rooms = doc.block("spatii");
@@ -88,9 +94,20 @@ export function TeamPage(props: PageProps): JSX.Element {
 			seoTitle={doc.seoTitle}
 			description={doc.seoDescription}
 		>
+			<OtherBlocks blocks={before} />
 			<section class="mx-auto max-w-6xl px-5 py-20">
 				<figure class="pz-photo pz-rise mb-12 aspect-[3/2] sm:aspect-[2/1]">
-					<Picture {...teamPicture(locale)} />
+					{photo.photo === null ? (
+						<Picture {...teamPicture(locale)} />
+					) : (
+						<img
+							class="pz-picture__img"
+							src={photo.photo.src}
+							width={photo.photo.width}
+							height={photo.photo.height}
+							alt={photo.photo.alt}
+						/>
+					)}
 				</figure>
 				<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 					{team.map((p) => (
@@ -98,6 +115,7 @@ export function TeamPage(props: PageProps): JSX.Element {
 					))}
 				</div>
 			</section>
+			<OtherBlocks blocks={after} />
 			<section class="border-t border-line bg-surface-1" aria-labelledby="formare">
 				<div class="mx-auto max-w-6xl px-5 py-20">
 					<h2 id="formare" class="display text-display-md text-ink">

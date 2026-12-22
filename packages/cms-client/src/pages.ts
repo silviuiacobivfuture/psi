@@ -117,7 +117,8 @@ const lines = (s: string): string[] =>
 	s
 		.split("\n")
 		.map((l) => l.replace(/^\s*[-•*]\s*/, "").trim())
-		.filter((l) => l !== "");
+		// "{}" is what an empty list was stored as by an outside writer; it is never a list item.
+		.filter((l) => l !== "" && l !== "{}");
 
 /** One stored page in one language; an anchor is derived from the heading when none was set. */
 export function pageIn(p: PayloadPage, locale: PageLocale): SitePage {

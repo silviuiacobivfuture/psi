@@ -95,15 +95,7 @@ export const TEAM: ReadonlyArray<Member> = [
 			en: "In recovery therapy she puts the emphasis on calm, patience and empathy, backed by organisation and perseverance, and supports progress through a clear approach adapted to each person.",
 		},
 	},
-	{
-		name: "Marica Sîrbu",
-		role: text({ ro: "Terapeut de recuperare", en: "Recovery therapist" }),
-		portrait: { file: "team-marica-sirbu-square", width: 320, height: 320 },
-		bio: {
-			ro: "Aplică programele de intervenție stabilite, adaptându-le nevoilor fiecărei persoane și susținând recuperarea pas cu pas, într-un cadru sigur și echilibrat.",
-			en: "She applies the intervention programmes that have been set, adapting them to each person's needs and supporting recovery step by step, in a safe and balanced setting.",
-		},
-	},
+
 	{
 		name: "Georgiana Gheorghiță",
 		role: text({ ro: "Recuperare motrică și masaj", en: "Motor recovery and massage" }),

@@ -7,7 +7,7 @@ import { cardOf, methodsDoc, teamDoc } from "../own-docs";
 import type { PageDoc } from "../page-doc";
 import { m } from "../paraglide/messages.js";
 import { Rest } from "./blocks";
-import { MemberCard, memberOf } from "./member-card";
+import { isMember, MemberCard, memberOf } from "./member-card";
 
 /** The clinical methods as doors to their pages; the own methods named only on `/metode`. */
 export function Methods({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.Element {
@@ -49,7 +49,7 @@ export function Methods({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.
 
 export function Team({ locale, doc }: { locale: Locale; doc: PageDoc }): JSX.Element {
 	const t = doc.block("echipa");
-	const members = teamDoc(locale).others(TEAM_SECTIONS).map(memberOf);
+	const members = teamDoc(locale).others(TEAM_SECTIONS).filter(isMember).map(memberOf);
 	return (
 		<section id="echipa" class="mx-auto max-w-6xl px-5 py-24 md:py-36">
 			<div class="flex flex-wrap items-end justify-between gap-6">

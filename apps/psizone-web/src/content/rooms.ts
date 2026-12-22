@@ -7,10 +7,6 @@ import type { Localised } from "./localised";
  */
 export const ROOMS: ReadonlyArray<Localised> = [
 	{ ro: "Cabinete de psihoterapie", en: "Psychotherapy rooms" },
-	{
-		ro: "Cabinet de TMS (stimulare magnetică transcraniană)",
-		en: "A TMS (transcranial magnetic stimulation) room",
-	},
 	{ ro: "Cabinete pentru terapia ABA", en: "Rooms for ABA therapy" },
 	{ ro: "Cabinete de logopedie", en: "Speech therapy rooms" },
 	{

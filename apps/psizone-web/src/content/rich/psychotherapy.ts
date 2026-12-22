@@ -186,8 +186,8 @@ export const PSIHOTERAPIE: RichPage = {
 			},
 			paras: [
 				{
-					ro: "În centrul nostru din Galați, care are două cabinete de psihoterapie și o sală pentru terapia de grup și workshop-uri. Psihoterapia poate fi combinată cu TMS sau EQ-SYNC, dacă evaluarea arată că ajută.",
-					en: "In our centre in Galați, which has two psychotherapy rooms and a room for group therapy and workshops. Psychotherapy can be combined with TMS or EQ-SYNC if the evaluation shows it helps.",
+					ro: "În centrul nostru din Galați, care are două cabinete de psihoterapie și o sală pentru terapia de grup și workshop-uri. Psihoterapia poate fi combinată cu EQ-SYNC, dacă evaluarea arată că ajută.",
+					en: "In our centre in Galați, which has two psychotherapy rooms and a room for group therapy and workshops. Psychotherapy can be combined with EQ-SYNC if the evaluation shows it helps.",
 				},
 			],
 		},

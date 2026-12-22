@@ -20,6 +20,9 @@ import { decode } from "./test-flow";
  *   OP11 Race Me Up takes its words from the CMS page and keeps its photographs
  *   OP12 an image or text put in a section whose layout has no place for it is still shown
  *   OP13 a home question reworded on the FAQ page leaves no gap in the home's questions
+ *   OP14 /echipa: an uploaded portrait shows on the card, here and at home; the large photograph
+ *        can be replaced; a section opening with a text ("Fondatorii") is a text, not a person
+ *   OP15 a colleague who left (Marica Sîrbu) is on no page, in either language
  */
 vi.hoisted(() => {
 	process.env.SITE_ENV = "production";
@@ -161,7 +164,7 @@ describe("the site's own pages from the CMS", () => {
 	it("OP5 reads /echipa's members from its sections; a removed one is gone, the cards keep the portraits", async () => {
 		const team = seed("/echipa");
 		const sections = (team.sections as Array<Record<string, unknown>>)
-			.filter((s) => s.anchor !== "marica-sirbu")
+			.filter((s) => s.anchor !== "ecaterina-dragan")
 			.map((s) =>
 				s.anchor === "daniela-turcu" ? { ...s, text: t("Psiholog, fondator\n\nBio nouă.") } : s,
 			);
@@ -169,7 +172,7 @@ describe("the site's own pages from the CMS", () => {
 			{ ...team, sections: [...sections, { heading: t("Ana Pop"), text: t("Logoped") }] },
 		]);
 		const body = (await get("/echipa")).body;
-		expect(body).not.toContain("Marica Sîrbu");
+		expect(body).not.toContain("Ecaterina Drăgan");
 		expect(body).toContain("Psiholog, fondator");
 		expect(body).toContain("Bio nouă.");
 		expect(body).toContain("team-daniela-turcu-square");
@@ -179,7 +182,7 @@ describe("the site's own pages from the CMS", () => {
 		const home = (await get("/")).body;
 		expect(home).toContain("Psiholog, fondator");
 		await show([]);
-		expect((await get("/echipa")).body).toContain("Marica Sîrbu");
+		expect((await get("/echipa")).body).toContain("Ecaterina Drăgan");
 	});
 
 	it("OP6 reads /povestea's chapters, full story and quote from the CMS", async () => {
@@ -339,6 +342,83 @@ describe("the site's own pages from the CMS", () => {
 		const body = (await get("/")).body;
 		for (const q of ["Întâi?", "Apoi?", "La final?"]) expect(body).toContain(q);
 		expect(body).not.toContain("În plus?");
+		await show([]);
+	});
+
+	it("OP14 shows uploaded portraits and the team photograph, and a founders' text as a text", async () => {
+		const img = (n: string) => ({
+			url: `https://cms.example/${n}.jpg?prefix=media`,
+			width: 800,
+			height: 800,
+			alt: t(n),
+		});
+		const text =
+			"Daniela și Adrian Turcu, psihologi și psihoterapeuți, au pornit centrul acum mai bine de douăzeci de ani, împreună.";
+		await show([
+			{
+				path: "/echipa",
+				title: t("Echipa"),
+				sections: [
+					{ heading: t("Fotografia echipei"), image: img("grup") },
+					{ heading: t("Fondatorii"), text: t(text), image: img("fondatori") },
+					{ heading: t("Daniela Turcu"), text: t("Psihoterapeut\n\nBio."), image: img("daniela") },
+					{ heading: t("Irina Pavel"), text: t("Psiholog clinician"), image: img("irina") },
+				],
+			},
+		]);
+		for (const path of ["/echipa", "/en/echipa"]) {
+			const body = (await get(path)).body;
+			for (const n of ["grup", "fondatori", "daniela", "irina"])
+				expect(body, n).toContain(`https://cms.example/${n}.jpg?prefix=media`);
+			expect(body).not.toContain("team-daniela-turcu-square");
+			expect(body).not.toContain(">Fotografia echipei<");
+			expect(body).toContain(`<p>${text}</p>`);
+			expect(body).not.toMatch(/pz-person__name">Fondatorii/);
+			expect(body.indexOf(">Fondatorii<")).toBeLessThan(body.indexOf('pz-person__name">'));
+		}
+		const home = (await get("/")).body;
+		expect(home).toContain("https://cms.example/irina.jpg");
+		expect(home).not.toMatch(/pz-person__name">Fondatorii/);
+		await show([]);
+	});
+
+	it("OP15 names no colleague who left, on any page", async () => {
+		await show([]);
+		for (const p of ["/", "/echipa", "/povestea", "/contact"])
+			for (const path of [p, p === "/" ? "/en" : `/en${p}`])
+				expect((await get(path)).body, path).not.toMatch(/Marica|S[îâ]rbu/i);
+		expect(JSON.stringify(seedPages())).not.toMatch(/Marica/i);
+	});
+
+	it("OP16 /metode shows the clinic's own text and a card for each method page it added", async () => {
+		await show([
+			{ path: "/metode/terapie-asistata-de-animale", title: t("Terapie asistată de animale") },
+			{ path: "/metode/noua", title: t("Metodă nouă"), summary: t("Rezumatul ei.") },
+		]);
+		const ro = (await get("/metode")).body;
+		expect(ro).toContain("Evaluare, terapii și tehnologii moderne, într-un singur plan.");
+		expect(ro).toContain('href="/metode/terapie-asistata-de-animale"');
+		expect(ro).toContain("Coterapeuți cu blăniță, la cerere: cățelușa Biju");
+		expect(ro).toContain("Metodă nouă");
+		expect(ro).toContain("Rezumatul ei.");
+		expect(ro.indexOf("Ce ne deosebește")).toBeGreaterThan(ro.indexOf("Coterapeuți"));
+		const en = (await get("/en/metode")).body;
+		expect(en).toContain("What sets us apart");
+		expect(en).toContain('href="/en/metode/noua"');
+		await show([]);
+		expect((await get("/metode")).body).not.toContain("/metode/noua");
+	});
+
+	it("OP17 Race Me Up shows no price once the clinic's own page is published", async () => {
+		await show([]);
+		const title = (await get("/programe/race-me-up")).body;
+		await show([
+			{ path: "/programe/race-me-up", title: t("Race Me Up"), lead: t("Textul nostru.") },
+		]);
+		const { body } = await get("/programe/race-me-up");
+		expect(body).toContain("Textul nostru.");
+		expect(body).not.toMatch(/\b\d+\s*(lei|RON)\b/i);
+		expect(body.length).toBeLessThan(title.length);
 		await show([]);
 	});
 });

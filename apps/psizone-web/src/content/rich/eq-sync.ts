@@ -26,8 +26,8 @@ export const EQ_SYNC: RichPage = {
 					en: "EQ-SYNC uses specially prepared sounds played through headphones. It is based on binaural beats: in one ear you hear one frequency, in the other a slightly different one, and the brain perceives the difference between them as a rhythm. For example, 200 Hz in one ear and 208 Hz in the other give a perceived rhythm of 8 Hz.",
 				},
 				{
-					ro: "La Psizone îl folosim într-un spațiu senzorial amenajat, ca să ajute la relaxare și la reglarea stării. Nu cere niciun efort: stai și asculți. Îl putem integra în ședințe de TMS sau de terapie ocupațională.",
-					en: "At Psizone we use it in a sensory space set up for it, to support relaxation and the regulation of your state. It asks for no effort: you rest and listen. We can build it into TMS or occupational therapy sessions.",
+					ro: "La Psizone îl folosim într-un spațiu senzorial amenajat, ca să ajute la relaxare și la reglarea stării. Nu cere niciun efort: stai și asculți. Îl putem integra în ședințe de terapie ocupațională.",
+					en: "At Psizone we use it in a sensory space set up for it, to support relaxation and the regulation of your state. It asks for no effort: you rest and listen. We can build it into occupational therapy sessions.",
 				},
 			],
 		},
@@ -175,8 +175,8 @@ export const EQ_SYNC: RichPage = {
 			h2: { ro: "Unde folosim EQ-SYNC la Psizone?", en: "Where do we use EQ-SYNC at Psizone?" },
 			paras: [
 				{
-					ro: "Apare în planurile care combină mai multe metode, de exemplu alături de TMS, terapie senzorială sau psihoterapie. Pe paginile de temă nu îl prezentăm ca metodă clinică de sine stătătoare.",
-					en: "It appears in plans that combine several methods, for example alongside TMS, sensory therapy or psychotherapy. On the topic pages we do not present it as a stand-alone clinical method.",
+					ro: "Apare în planurile care combină mai multe metode, de exemplu alături de terapie senzorială sau psihoterapie. Pe paginile de temă nu îl prezentăm ca metodă clinică de sine stătătoare.",
+					en: "It appears in plans that combine several methods, for example alongside sensory therapy or psychotherapy. On the topic pages we do not present it as a stand-alone clinical method.",
 				},
 				{
 					ro: "Pentru că programul se așază de obicei într-un plan mai larg, ritmul lui îl stabilim împreună cu tine și cu ceilalți specialiști: cât de des, în ce moment al zilei și după ce alte ședințe. Ajustăm după cum te simți, nu după un calendar rigid.",
@@ -236,7 +236,6 @@ export const EQ_SYNC: RichPage = {
 		},
 	],
 	links: [
-		{ label: { ro: "TMS", en: "TMS" }, href: "/metode/tms" },
 		{
 			label: { ro: "Integrare neurosenzorială", en: "Neurosensory integration" },
 			href: "/metode/integrare-neurosenzoriala",

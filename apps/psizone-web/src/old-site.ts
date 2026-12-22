@@ -59,7 +59,7 @@ export const OLD_SITE_REDIRECTS: Readonly<Record<string, Target>> = {
 	"/qeeg-mapping-cerebral": here("/metode"),
 	"/conceptul-eq-sync": here("/metode"),
 	"/terapia-2h": here("/metode"),
-	"/tms": here("/metode/tms"),
+	"/tms": here("/metode"),
 	"/terapie-cognitiv-comportamentala": here("/metode/psihoterapie"),
 	"/terapia-prin-hipnoza": here("/metode/psihoterapie"),
 	"/hipnoza": here("/metode/psihoterapie"),

@@ -1,3 +1,4 @@
+import { EQ_SYNC } from "./eq-sync";
 import { ADHD } from "./hub-adhd";
 import { ADULTS } from "./hub-anxiety";
 import { AUTISM } from "./hub-autism";
@@ -6,13 +7,11 @@ import { SPEECH } from "./hub-speech";
 import { TEENS } from "./hub-teens";
 import { COUPLE, ONCOLOGY, STROKE } from "./hubs-adults";
 import { SPORT } from "./hubs-sport";
-import { EQ_SYNC, TMS } from "./methods-neuro";
 import { ABA, LOGOPEDIE, PSIHOTERAPIE, SENSORY } from "./methods-therapies";
 import type { RichPage } from "./types";
 
 /** Rich method pages by method id (`content/methods.ts`); a method without one keeps its draft layout. */
 export const RICH_METHODS: Readonly<Record<string, RichPage>> = {
-	tms: TMS,
 	"eq-sync": EQ_SYNC,
 	aba: ABA,
 	logopedie: LOGOPEDIE,

@@ -91,30 +91,6 @@ export const METHODS: ReadonlyArray<Method> = [
 		todo: [SESSION, NOT_SUITABLE, PRACTITIONERS],
 	},
 	{
-		id: "tms",
-		path: "/metode/tms",
-		own: false,
-		clinical: true,
-		compass: true,
-		name: { ro: "TMS", en: "TMS" },
-		lead: {
-			ro: "Stimularea magnetică transcraniană.",
-			en: "Transcranial magnetic stimulation.",
-		},
-		what: [],
-		atPsizone: [],
-		hubs: ["stroke"],
-		todo: [
-			WHAT,
-			{
-				ro: "Cine o recomandă și cine o efectuează.",
-				en: "Who recommends it and who carries it out.",
-			},
-			SESSION,
-			NOT_SUITABLE,
-		],
-	},
-	{
 		id: "aba",
 		path: "/metode/aba",
 		own: false,

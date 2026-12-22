@@ -1,8 +1,10 @@
 import { Button, HubCard, type Hue, Prose } from "@psi/ui";
 import type { JSX } from "hono/jsx/jsx-runtime";
+import { cmsPagePaths } from "../cms";
 import { cmsRich } from "../cms-page";
 import { HUBS } from "../content/hubs";
 import { METHODS, type Method } from "../content/methods";
+import { METHOD_CARD_TEXT } from "../content/own/methods-difference";
 import { METHODS_SECTIONS } from "../content/own/pages";
 import { RICH_METHODS } from "../content/rich";
 import { at, base } from "../i18n";
@@ -20,6 +22,13 @@ const HUES: ReadonlyArray<Hue> = [1, 2, 3];
 
 function hue(i: number): Hue {
 	return HUES[i % HUES.length] ?? 1;
+}
+
+/** The method pages the clinic added in the CMS: each gets a card on `/metode` once published. */
+function addedMethods(): ReadonlyArray<string> {
+	return cmsPagePaths().filter(
+		(p) => /^\/metode\/[^/]+$/.test(p) && !METHODS.some((x) => x.path === p),
+	);
 }
 
 /** `/metode`: every method, the clinical ones first, then Psizone's own two. */
@@ -58,6 +67,18 @@ export function MethodsIndexPage(props: Props): JSX.Element {
 				</h2>
 				<div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 					{METHODS.filter((x) => !x.own).map(card)}
+					{addedMethods().map((path, i) => (
+						<HubCard
+							class="pz-rise"
+							hue={hue(METHODS.length + i)}
+							{...cardOf(path, locale, {
+								eyebrow: m.method_eyebrow({}, o),
+								title: "",
+								text: METHOD_CARD_TEXT[path]?.[locale] ?? "",
+							})}
+							href={`${b}${path}`}
+						/>
+					))}
 				</div>
 				<Rest bare block={clinical} shown={["heading"]} />
 			</section>

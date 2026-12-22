@@ -109,12 +109,14 @@ export function RaceMeUpPage(props: Props & { cms: ReturnType<typeof cmsRich> })
 					))}
 				</div>
 			</section>
-			<section class="mx-auto grid max-w-6xl gap-10 px-5 pb-24 lg:grid-cols-[1.2fr_1fr]">
-				<p class="display text-display-md text-glow-1">{m.programmes_section_title({}, o)}</p>
-				<div class="space-y-8">
-					<OfferingPrices items={prices(locale, ["race-me-up"])} />
-				</div>
-			</section>
+			{cms ? null : (
+				<section class="mx-auto grid max-w-6xl gap-10 px-5 pb-24 lg:grid-cols-[1.2fr_1fr]">
+					<p class="display text-display-md text-glow-1">{m.programmes_section_title({}, o)}</p>
+					<div class="space-y-8">
+						<OfferingPrices items={prices(locale, ["race-me-up"])} />
+					</div>
+				</section>
+			)}
 			<Closing locale={locale} />
 		</PageShell>
 	);

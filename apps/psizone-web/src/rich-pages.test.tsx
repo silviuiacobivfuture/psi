@@ -14,7 +14,6 @@ interface Entry {
 }
 
 const PATHS = [
-	"/metode/tms",
 	"/metode/eq-sync",
 	"/metode/aba",
 	"/metode/logopedie",

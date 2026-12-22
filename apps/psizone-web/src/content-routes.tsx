@@ -22,6 +22,7 @@ import { type Theme, themeFrom } from "./theme";
 const MOVED_METHODS: ReadonlyArray<readonly [from: string, to: string]> = [
 	["/metode/evaluare-qeeg", "/metode/evaluare"],
 	["/metode/neurofeedback", "/metode"],
+	["/metode/tms", "/metode"],
 ];
 
 interface PageContext {

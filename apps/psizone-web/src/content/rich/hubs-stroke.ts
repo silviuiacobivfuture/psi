@@ -54,7 +54,6 @@ const STROKE_RO: HubSide = {
 			list: [
 				"Evaluarea este punctul de pornire al planului.",
 				"Psihoterapia: terapie de sprijin, psihoterapie cognitivă și existențială, consiliere pentru familie.",
-				"TMS (stimularea magnetică transcraniană) poate face parte din protocoale mixte pentru recuperare cognitivă; se discută după evaluare.",
 				"EQ-SYNC, un program de sunet ghidat, ca sprijin pentru relaxare și reglare. Nu este un tratament medical.",
 			],
 		},
@@ -155,7 +154,6 @@ const STROKE_EN: HubSide = {
 			list: [
 				"The evaluation is the starting point of the plan.",
 				"Psychotherapy: supportive therapy, cognitive and existential psychotherapy, counselling for the family.",
-				"TMS (transcranial magnetic stimulation) can be part of mixed protocols for cognitive recovery; this is discussed after the evaluation.",
 				"EQ-SYNC, a sound-guided programme, as support for relaxation and regulation. It is not a medical treatment.",
 			],
 		},
@@ -207,7 +205,6 @@ const STROKE_EN: HubSide = {
 
 export const STROKE: RichPage = buildHub(STROKE_RO, STROKE_EN, [
 	["/metode/evaluare", "Evaluare", "Evaluation"],
-	["/metode/tms", "TMS", "TMS"],
 	["/metode/psihoterapie", "Psihoterapia la Psizone", "Psychotherapy at Psizone"],
 	["/metode/eq-sync", "EQ-SYNC, programul de sunet", "EQ-SYNC, the sound programme"],
 	["/adulti/psiho-oncologie", "Psiho-oncologie", "Psycho-oncology"],

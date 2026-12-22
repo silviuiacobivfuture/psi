@@ -18,6 +18,12 @@ export interface TeamMember {
 
 const key = (s: string) => s.normalize("NFC").trim().toLowerCase();
 
+/** The longest first paragraph that still reads as a role ("Psiholog clinician, psihoterapeut"). */
+const ROLE_MAX = 100;
+
+/** Whether a section of /echipa is a person: it opens with a role, not with a text ("Fondatorii"). */
+export const isMember = (s: Block): boolean => (s.paras[0] ?? "").length <= ROLE_MAX;
+
 /** A section of /echipa as a member: the heading is the name, the first paragraph the role. */
 export function memberOf(s: Block): TeamMember {
 	const known = TEAM.find((p) => key(p.name) === key(s.heading))?.portrait;
@@ -68,7 +74,7 @@ export function MemberCard({
 										height: p.height,
 										placeholder: "var(--surface-2)",
 										avif: [],
-										webp: [],
+										webp: [{ width: p.width, src: p.src }],
 										jpeg: [{ width: p.width, src: p.src }],
 									},
 									alt,

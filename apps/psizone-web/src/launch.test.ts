@@ -211,7 +211,7 @@ describe("LANSARE-5: the old site's addresses", () => {
 
 	it("an unknown address is still 404, and today's pages are untouched", async () => {
 		expect((await app.request("/nu-a-existat-niciodata")).status).toBe(404);
-		for (const path of ["/copii/autism", "/metode/tms", "/contact"]) {
+		for (const path of ["/copii/autism", "/metode/aba", "/contact"]) {
 			expect((await app.request(path)).status, path).toBe(200);
 		}
 	});

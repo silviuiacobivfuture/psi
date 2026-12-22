@@ -47,8 +47,14 @@ export function storyDefaults(locale: Locale): PageDefaults {
 	};
 }
 
-/** /echipa's own sections; every other section is a member of the team. */
-export const TEAM_SECTIONS: ReadonlyArray<string> = ["formare", "spatii"];
+/** The section whose image is /echipa's large photograph (its heading is not printed). */
+export const TEAM_PHOTO = "fotografia-echipei";
+
+/** What that section is called in the CMS. */
+const TEAM_PHOTO_LABEL = { ro: "Fotografia echipei", en: "Team photograph" } as const;
+
+/** /echipa's own sections; the others are the team's members, or texts (member-card.tsx). */
+export const TEAM_SECTIONS: ReadonlyArray<string> = [TEAM_PHOTO, "formare", "spatii"];
 
 /**
  * /echipa: each member is a section (the name as its heading, the role as the first paragraph,
@@ -62,6 +68,7 @@ export function teamDefaults(locale: Locale): PageDefaults {
 		seoTitle: m.team_seo_title({}, o),
 		seoDescription: m.team_seo_description({}, o),
 		sections: [
+			{ anchor: TEAM_PHOTO, heading: TEAM_PHOTO_LABEL[locale] },
 			...TEAM.map((p) => ({
 				anchor: slugOf(p.name),
 				heading: p.name,
