@@ -6,7 +6,8 @@ ARG REGISTRY_HOST
 ARG REGISTRY_PROJECT_MIRROR
 FROM ${REGISTRY_HOST}/${REGISTRY_PROJECT_MIRROR}/docker.io/library/node:24-alpine AS build
 WORKDIR /repo
-RUN corepack enable
+# util-linux-misc: taskset, for the build below.
+RUN corepack enable && apk add --no-cache util-linux-misc
 COPY . .
 RUN pnpm install --frozen-lockfile --filter "@psi/cms..."
 # Two cores: each more compiles more at once and takes more memory.
